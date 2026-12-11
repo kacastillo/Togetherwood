@@ -3,6 +3,7 @@ const Economy = (() => {
     const data = Nature.data.economy ||= { coins: 150, claimed: {}, daily: {}, gifts: {}, stock: {} };
     data.claimed ||= {}; data.daily ||= {}; data.gifts ||= {}; data.stock ||= {};
     const shops = {
+        'Restaurant': { accepts: [], goods: [['Mushroom Soup',32],['Garden Boba',24],['Berry Pastry',28]] },
         'Grocery': { accepts: ['Fruit','Material','Crop'], goods: [['Berry Tea',18],['Honey Toast',25],['Fruit Basket',35]] },
         'General Store': { accepts: ['Gem'], goods: [['Wooden Chair',65],['Petal Rug',90],['Reading Lamp',80],['Cozy Sofa',180],['Flower Shelf',110]] },
         'Nursery': { accepts: [], goods: [['Blossom Seeds',20],['Fern Seeds',15],['Flower Pot',35],['Fruit Sapling',75],['Hydrangea Bush',55],['Tulip Seeds',20],['Sunflower Seeds',25],['Lavender Seeds',30],['Carrot Seeds',15],['Basil Seeds',18],['Mint Seeds',18],['Tomato Seeds',22]] }
@@ -11,7 +12,7 @@ const Economy = (() => {
     const villageFruits = ['Blushbell','Lychee','Strawberry','Bumbleberry','Mulberry','Fig','Moonplum','Blueberry','Blackberry','Sunpetal','Guava','Apricot','Cloudberry Puff','White strawberry','Raspberry','Jadewisp','Kiwi','Gooseberry'];
     const special = ['Petalpear','Amberfig','Frostberry','Starplum','Honeydrop','Mistberry'];
     function merchandise(name) { return Object.values(shops).some(s=>s.goods.some(([n])=>n===name)); }
-    function type(name) { return merchandise(name) ? (/Seeds|Sapling|Bush/.test(name)?'Plant':/Tea|Toast|Basket/.test(name)?'Food':'Decor') : special.includes(name)||villageFruits.includes(name)?'Fruit':Journal.itemType(name); }
+    function type(name) { return merchandise(name) ? (/Seeds|Sapling|Bush/.test(name)?'Plant':/Tea|Toast|Basket|Soup|Boba|Pastry/.test(name)?'Food':'Decor') : special.includes(name)||villageFruits.includes(name)?'Fruit':Journal.itemType(name); }
     function price(name) { if(merchandise(name))return 0; if(Object.hasOwn(prices,name))return prices[name]; if(special.includes(name))return 28; if(villageFruits.includes(name))return 10; return 0; }
     function allowed() { return !Developer.active; }
     function validCount(n) { return Number.isSafeInteger(n)&&n>0; }
@@ -35,6 +36,23 @@ const Economy = (() => {
     }
     function claimed(task,daily=false) { return daily?data.daily.date===Nature.civilDay()&&!!data.daily.claimed?.[task.key]:!!data.claimed[task.key]; }
     function gift(id) { if(!allowed()||id!=='welcome'||!Journal.data.mail[id]||data.gifts[id])return false;data.gifts[id]=true;data.coins+=100;Nature.save();return true; }
+    // Reward exchange uses the existing bag and never consumes coins.
+    const exchanges = {
+        Grocery: ['Market Coupon', [['Fruit Basket',2],['Berry Tea',1]]],
+        Restaurant: ['Meal Voucher', [['Garden Boba',1],['Mushroom Soup',1],['Berry Pastry',1]]],
+        'General Store': ['Furniture Voucher', [['Wooden Chair',3],['Petal Rug',4],['Reading Lamp',3]]],
+        Library: ['Knowledge Token', [['Woodland Field Guide',2],['Botanical Journal',3]]],
+        Hotel: ['Guest Souvenir', [['Travel Postcard',2],['Robin Keepsake',3]]],
+        Arcade: ['Arcade Ticket', [['Star Plush',3],['Cloud Plush',5]]]
+    };
+    function redeem(shop,item) {
+        const exchange=exchanges[shop];
+        const offer=exchange?.[1].find(([name])=>name===item);
+        if(!allowed()||!offer||(Nature.data.bag[exchange[0]]||0)<offer[1])return false;
+        Nature.data.bag[exchange[0]]-=offer[1];
+        Nature.data.bag[item]=(Nature.data.bag[item]||0)+1;
+        Nature.save();return true;
+    }
     Nature.save();
-    return {data,shops,type,price,sell,buy,stock,claim,claimed,gift};
+    return {data,shops,type,price,sell,buy,stock,claim,claimed,gift,exchanges,redeem};
 })();

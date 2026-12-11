@@ -35,7 +35,7 @@ const Journal = (() => {
         { title:'Water a plant', key:'water', target:1 },
         { title:'Harvest a garden crop', key:'gardenHarvest', target:1 },
         { title:'Sell a garden crop', key:'gardenSale', target:1 },
-        { title:'Complete a nursery activity', key:'activity', target:1 },
+        { title:'Complete a shop activity', key:'activity', target:1 },
         { title:'Apply your first fertilizer', key:'fertilize', target:1 }
     ];
     const dailies = [
@@ -46,6 +46,8 @@ const Journal = (() => {
         { title:'Complete a shop activity', key:'activity', target:1 }
     ];
     function itemType(name) {
+        if (["Woodland Field Guide","Botanical Journal","Travel Postcard","Robin Keepsake","Star Plush","Cloud Plush"].includes(name)) return "Collectible";
+        if (["Market Coupon","Meal Voucher","Furniture Voucher","Knowledge Token","Guest Souvenir","Arcade Ticket"].includes(name)) return "Collectible";
         if (["Sprout Mix","Bloom Boost","Stardust Compost"].includes(name)) return "Fertilizer";
         if (["Blossom Flower","Fern Frond","Tulip","Sunflower","Lavender","Carrot","Basil","Mint","Tomato"].includes(name)) return "Crop";
         if (typeof Economy !== 'undefined') {

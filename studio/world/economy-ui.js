@@ -13,12 +13,16 @@
     function action(text,fn,disabled=false){const b=el('button',text);b.disabled=disabled;b.type='button';b.onclick=()=>{status.textContent=fn()?'Transaction complete.':'Unable to complete transaction.';render();};return b;}
     function render(){
         update();title.textContent=shop;subtitle.textContent='◉ '+Economy.data.coins+' coins available';content.replaceChildren();
+        if(Economy.shops[shop]) {
         content.append(el('h3','Today’s merchandise'));
         for(const [name,price] of Economy.stock(shop))row(name,price+' coins',[action('Buy',()=>Economy.buy(shop,name),Economy.data.coins<price)]);
         content.append(el('h3','Sell from your bag'));
         const items=Journal.inventory().filter(([name])=>Economy.price(name)&&Economy.shops[shop].accepts.includes(Economy.type(name)));
         if(!items.length)content.append(el('p','No eligible items to sell here.'));
         for(const [name,count] of items)row(name,'× '+count+' · '+Economy.price(name)+' coins each',[action('Sell 1',()=>Economy.sell(shop,name)),action('Sell all',()=>Economy.sell(shop,name,count))]);
+        }
+        const exchange=Economy.exchanges[shop];
+        if(exchange){const [currency,offers]=exchange;content.append(el('h3','Reward exchange'));content.append(el('p',currency+' available: '+(Nature.data.bag[currency]||0)));for(const [name,cost] of offers)row(name,cost+' '+currency,[action('Redeem',()=>Economy.redeem(shop,name),(Nature.data.bag[currency]||0)<cost)]);}
     }
-    window.addEventListener('togetherwood-shop',event=>{if(!Object.hasOwn(Economy.shops,event.detail))return;shop=event.detail;status.textContent='';render();if(!dialog.open)dialog.showModal();});
+    window.addEventListener('togetherwood-shop',event=>{if(!Object.hasOwn(Economy.shops,event.detail)&&!Object.hasOwn(Economy.exchanges,event.detail))return;shop=event.detail;status.textContent='';render();if(!dialog.open)dialog.showModal();});
 })();
