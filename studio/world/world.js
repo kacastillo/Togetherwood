@@ -47,7 +47,71 @@
         for(let i=0;i<12;i++)flower(g,10+(i*13)%36,12+(i*7)%30,'#fff1e6');
     }));
     function flower(g,x,y,color='#fff2d5') { box(g,x+2,y+3,1,5,'#648c49'); box(g,x,y+1,5,3,color); box(g,x+1,y,3,5,color); box(g,x+2,y+2,1,1,'#e5ac4c'); }
+    // Public buildings use distinct silhouettes and display items within their existing lots.
+    function storefront(p) {
+        const designs = {
+            'Nursery': ['#588d76','#b9ded0','#e9b3c2','NURSERY'],
+            'Grocery': ['#d6a34f','#fff0bb','#b85e43','GROCERY'],
+            'General Store': ['#805c48','#e0b88b','#ab805c','GENERAL STORE'],
+            'Restaurant': ['#a85d50','#f5d0a5','#e89978','RESTAURANT'],
+            'Library': ['#526e99','#e8d9bb','#8b9d72','LIBRARY'],
+            'Hotel': ['#957198','#f3d8ca','#c08a92','HOTEL'],
+            'Arcade': ['#65518b','#e0b5d8','#f4ce71','ARCADE']
+        };
+        const [roof,wall,accent,label] = designs[p.name];
+        const w=142,h=142, mid=71;
+        const image=sprite(w,h,g=>{
+            const rect=(x,y,a,b,c)=>box(g,x,y,a,b,c);
+            const poly=(pts,c)=>polygon(g,pts,c);
+            const windowAt=(x,y,a=24,b=26)=>{
+                rect(x-2,y-2,a+4,b+4,'#594b47');rect(x,y,a,b,'#93c6cc');
+                rect(x+3,y+3,a-6,3,'#e0f1db');rect(x+a/2-1,y,2,b,'#f3dfbd');
+                rect(x,y+b/2, a,2,'#f3dfbd');rect(x-3,y+b,a+6,4,'#966f53');
+            };
+            const pot=(x,y,c)=>{rect(x,y,13,11,'#986044');rect(x-2,y,17,3,'#d59c71');ellipse(g,x+6,y-4,9,6,'#55845a');flower(g,x+2,y-11,c);flower(g,x+8,y-8,c);};
+            ellipse(g,71,135,68,6,'#4d704955');
+            rect(8,51,126,83,'#594b47');rect(11,54,120,77,wall);
+            for(let y=57;y<131;y+=9)rect(13,y,116,1,'#85694b22');
+            if(p.name==='Hotel'){
+                rect(21,15,100,47,'#594b47');rect(24,19,94,43,wall);
+                poly([[12,21],[35,2],[107,2],[130,21]],'#594b47');poly([[19,19],[38,5],[104,5],[123,19]],roof);
+                windowAt(34,27,20,17);windowAt(88,27,20,17);
+                rect(27,47,88,4,'#a77e65');for(let x=29;x<115;x+=8)rect(x,43,2,10,'#f3dfbd');
+            }else if(p.name==='Nursery'){
+                poly([[3,54],[22,20],[120,20],[139,54]],'#435f54');poly([[8,51],[25,24],[117,24],[134,51]],'#a9d4c6');
+                for(let x=25;x<125;x+=15)path(g,[[x,24],[x,51]],'#588d76',3);
+                rect(10,37,122,2,'#588d76');
+            }else if(p.name==='Arcade'){
+                rect(4,27,134,29,'#453e66');rect(7,30,128,22,roof);rect(11,33,120,3,'#f0afcf');rect(11,47,120,3,'#8cd8cd');
+                for(let x=15;x<130;x+=15)rect(x,28,4,4,accent);
+            }else{
+                poly([[1,55],[22,25],[120,25],[141,55]],'#594b47');poly([[6,52],[25,29],[117,29],[136,52]],roof);
+                for(let y=32;y<52;y+=6){const inset=(52-y)*.65;rect(9+inset,y,124-2*inset,1,'#543c4244');}
+                if(p.name==='Library'){poly([[48,29],[71,4],[94,29]],'#594b47');poly([[53,28],[71,10],[89,28]],roof);ellipse(g,71,24,6,7,'#f2dca4');}
+                if(p.name==='Restaurant'){rect(109,13,14,25,'#885d4b');rect(106,12,20,5,'#594b47');}
+            }
+            rect(19,58,104,17,'#594b47');rect(21,60,100,13,'#fff0d1');
+            g.fillStyle='#594638';g.font='bold 10px monospace';g.textAlign='center';g.fillText(label,71,70);
+            windowAt(23,85);windowAt(95,85);
+            rect(58,92,26,42,'#594b47');rect(61,95,20,36,roof);rect(65,98,12,16,'#b8d9cf');rect(76,119,3,3,'#f5d184');
+            if(['Grocery','Restaurant'].includes(p.name)){
+                rect(10,75,122,12,'#fff0ce');for(let x=10;x<132;x+=16)rect(x,75,8,12,accent);
+                for(let x=10;x<132;x+=8)ellipse(g,x+4,87,4,3,(x-10)%16===0?accent:'#fff0ce');
+            }
+            if(p.name==='Nursery'){for(const x of [12,31,99,118])pot(x,121,accent);}
+            else if(p.name==='Grocery'){for(const x of [13,101]){rect(x,119,28,12,'#986a45');rect(x+2,121,24,3,'#d5a36a');for(let j=0;j<5;j++)ellipse(g,x+4+j*5,118,3,4,j%2?'#d6774a':'#9bb75a');}}
+            else if(p.name==='General Store'){rect(16,116,24,7,'#9b714e');rect(18,123,4,8,'#79563d');rect(34,123,4,8,'#79563d');rect(103,114,22,17,'#bc9364');rect(105,116,18,2,'#e3c18c');}
+            else if(p.name==='Restaurant'){for(const x of [26,112]){rect(x-1,117,3,14,'#79563d');ellipse(g,x,117,13,5,'#bd9164');rect(x-2,111,5,5,'#fff0ce');}}
+            else if(p.name==='Library'){for(const x of [14,121]){for(let y=81;y<125;y+=8)ellipse(g,x+(y%3)*2,y,5,7,'#74985e');}rect(18,123,29,6,'#a77e57');}
+            else if(p.name==='Hotel'){pot(18,121,accent);pot(110,121,accent);rect(95,117,12,12,'#b48654');rect(98,114,6,4,'#805a42');}
+            else {for(const x of [18,116]){rect(x,113,9,17,'#55426c');rect(x+2,115,5,7,'#e9c66e');rect(x+2,124,5,2,'#d7a8e1');}}
+        });
+        place(image,p.x-w/2,p.y-h+15);
+        // Match the original shop footprint so story routes and doorway triggers remain unchanged.
+        solid(p.x-62,p.y-61,124,75);
+    }
     function cottage(p) {
+        if (p.kind === 'shop') return storefront(p);
         const shop=p.kind==='shop', w=shop?142:106, h=shop?116:100;
         const image=sprite(w,h,g=>{
             ellipse(g,w/2,h-7,w/2-3,7,'#547a4866');
