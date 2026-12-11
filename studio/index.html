@@ -1,1 +1,113 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Togetherwood · Character Studio v0.6.1</title><link rel="stylesheet" href="css/studio.css"></head><body><main class="shell"><header><div class="brand"><div class="mark">🌿</div><div><h1>Togetherwood</h1><small>Character studio</small></div></div><button class="pill" id="dialogueBtn">Dialogue preview</button></header><div class="layout"><section class="stage"><img class="room" src="assets/cozy-room.webp" alt="" aria-hidden="true"><div class="stage-label" id="previewLabel">Your villager · Front view</div><div class="avatar" id="avatar"></div><div class="stage-footer"><button id="zoom">Zoom face</button><span id="speciesLabel">Human</span><button id="expression">Expression</button></div><div class="dialogue" id="dialogue"><div class="portrait" id="portrait"></div><div class="bubble"><strong id="speaker">Your villager</strong><p>I'm so happy to be here. I wonder what we'll discover in Togetherwood today!</p><button id="closeDialogue">Close</button></div></div></section><section class="editor"><nav class="tabs" id="tabs" aria-label="Customization categories"></nav><div class="panel" id="panel"></div><div class="mini-actions"><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button><button id="reset">Reset</button></div></section></div><div class="actions"><button id="random">⚄ Randomize</button><input class="name" id="name" maxlength="24" aria-label="Character name" placeholder="Name your villager"><button class="primary" id="save">✓ Save character</button></div><p class="notice" id="notice" role="status">Make a little character of your own. · v0.6.1</p></main><script src="js/character.js"></script><script src="js/renderer.js"></script><script src="js/interface.js"></script><script src="js/studio.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8">
+  <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport">
+  <title>
+   Togetherwood &middot; Character Studio v0.6.2
+  </title>
+  <link href="css/studio.css" rel="stylesheet">
+ </head>
+ <body>
+  <main class="shell">
+   <header>
+    <div class="brand">
+     <div class="mark">
+      🌿
+     </div>
+     <div>
+      <h1>
+       Togetherwood
+      </h1>
+      <small>
+       Character studio
+      </small>
+     </div>
+    </div>
+    <div class="header-actions">
+     <a class="home-button" href="./home/">
+      🏠 Home
+     </a>
+     <button class="pill" id="dialogueBtn">
+      Dialogue preview
+     </button>
+    </div>
+   </header>
+   <div class="layout">
+    <section class="stage">
+     <img alt aria-hidden="true" class="room" src="assets/cozy-room.webp">
+     <div class="stage-label" id="previewLabel">
+      Your villager &middot; Front view
+     </div>
+     <div class="avatar" id="avatar">
+     </div>
+     <div class="stage-footer">
+      <button id="zoom">
+       Zoom face
+      </button>
+      <span id="speciesLabel">
+       Human
+      </span>
+      <button id="expression">
+       Expression
+      </button>
+     </div>
+     <div class="dialogue" id="dialogue">
+      <div class="portrait" id="portrait">
+      </div>
+      <div class="bubble">
+       <strong id="speaker">
+        Your villager
+       </strong>
+       <p>
+        I'm so happy to be here. I wonder what we'll discover in Togetherwood today!
+       </p>
+       <button id="closeDialogue">
+        Close
+       </button>
+      </div>
+     </div>
+    </section>
+    <section class="editor">
+     <nav aria-label="Customization categories" class="tabs" id="tabs">
+     </nav>
+     <div class="panel" id="panel">
+     </div>
+     <div class="mini-actions">
+      <button id="undo">
+       &curvearrowleft; Undo
+      </button>
+      <button id="redo">
+       &curvearrowright; Redo
+      </button>
+      <button id="reset">
+       Reset
+      </button>
+     </div>
+    </section>
+   </div>
+   <div class="actions">
+    <button id="random">
+     ⚄ Randomize
+    </button>
+    <input aria-label="Character name" class="name" id="name" maxlength="24" placeholder="Name your villager">
+    <button class="primary" id="save">
+     &checkmark; Save character
+    </button>
+    <button class="primary" id="begin">Begin adventure</button>
+   </div>
+   <p class="notice" id="notice" role="status">
+    Make a little character of your own. &middot; v0.6.2
+   </p>
+  </main>
+  <script src="js/character.js">
+  </script>
+  <script src="js/renderer.js">
+  </script>
+  <script src="js/interface.js">
+  </script>
+  <script src="js/studio.js">
+  </script>
+ </body>
+</html>
+

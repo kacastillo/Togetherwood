@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Togetherwood · First arrival</title>
+    <link rel="stylesheet" href="world.css">
+</head>
+<body>
+    <main class="game">
+        <canvas id="world" width="480" height="300" aria-label="Pixel-art village exploration area"></canvas>
+        <header class="hud">
+            <div class="player panel"><div id="avatar"></div><div><strong id="playerName">Villager</strong><small>Energy</small><div class="energy"><i></i></div></div></div>
+            <div class="date panel"><strong>Spring · Day 1</strong><small>☀ 8:00 AM</small></div>
+            <div class="panel resources"><strong>◈ 0</strong><a href="../home/">Home</a></div>
+        </header>
+        <aside class="quest panel"><small>YOUR FIRST DAY</small><strong id="quest">Meet your neighbor</strong><span id="hint">Walk toward Maple and say hello.</span></aside>
+        <div class="controls">
+            <div class="pad" aria-label="Movement controls">
+                <button data-dir="up" aria-label="Move up">↑</button><button data-dir="left" aria-label="Move left">←</button><button data-dir="down" aria-label="Move down">↓</button><button data-dir="right" aria-label="Move right">→</button>
+            </div>
+            <div class="toolbar panel"><button id="bag">🎒<small>Bag</small></button><button id="journal">📖<small>Journal</small></button></div>
+            <button id="interact" class="action">Talk <small>E / Space</small></button>
+        </div>
+        <section class="dialogue panel" id="dialogue" hidden><div id="portrait"></div><div><small>MAPLE · VILLAGE GUIDE</small><h2>Welcome to Togetherwood!</h2><p id="speech"></p><button id="close">Continue</button></div></section>
+        <dialog id="menu"><h2 id="menuTitle"></h2><p id="menuText"></p><form method="dialog"><button>Close</button></form></dialog>
+        <footer>Prototype village · WASD / arrow keys to move · E to interact</footer>
+    </main>
+    <script src="../js/character.js"></script>
+    <script src="../js/renderer.js"></script>
+    <script src="world.js"></script>
+</body>
+</html>
