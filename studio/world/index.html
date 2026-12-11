@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Togetherwood · Village</title>
+    <title>Togetherwood · Village v0.8.1</title>
     <link rel="stylesheet" href="world.css">
 </head>
 <body>
@@ -34,8 +34,15 @@
         <dialog id="mapDialog"><header><h2>❧ Togetherwood</h2><button id="closeMap">Close ×</button></header><canvas id="full" width="720" height="720" aria-label="Full world map"></canvas><p>◆ You &nbsp; · &nbsp; Named destinations and neighbor houses</p></dialog>
         <dialog id="bagDialog"><h2>Your bag</h2><p>Inventory mechanics are coming later.</p><form method="dialog"><button>Close</button></form></dialog>
     </main>
-    <script src="../js/character.js"></script>
-    <script src="../js/renderer.js"></script>
+    <script>
+        window.addEventListener('error', (event) => {
+            const notice = document.getElementById('toast');
+            notice.textContent = 'Village error: ' + (event.message || event.target?.src || 'A required file failed to load.');
+            notice.hidden = false;
+        }, true);
+    </script>
+    <script src="character-profile.js"></script>
+    <script src="character-renderer.js"></script>
     <script src="village.js"></script>
     <script src="world.js"></script>
 </body>
