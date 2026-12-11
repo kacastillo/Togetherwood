@@ -75,6 +75,21 @@
     // Main paths connect every destination, with grass shoulders.
     for(const r of routes){path(t,r,'#c1ac7c',39);path(t,r,'#e8d4a5',33);}
     for(let i=0;i<locations.length;i++){const p=locations[i]; if(['house','shop','farm'].includes(p.kind)){ellipse(t,p.x,p.y+17,p.kind==='shop'?91:72,41,'#c1d58d');path(t,[[p.x,p.y+8],[p.x,p.y+75]],'#e8d4a5',22);cottage(p);fence(p.x-70,p.y+30,49);fence(p.x+22,p.y+30,49);for(let j=0;j<12;j++){flower(t,p.x-65+j*12,p.y+25,j%2?'#f1b2c0':'#fff5dc');}}}
+    // Fernbrook: shallow creek with a wide crossing for both garden paths.
+    path(t,Waterways.creek,'#799b63',65);
+    path(t,Waterways.creek,'#d6c49a',55);
+    path(t,Waterways.creek,'#518dab',46);
+    path(t,Waterways.creek,'#83bfd0',38);
+    const bridge = Waterways.bridge;
+    box(t,bridge.left-2,bridge.top,90,64,'#795b40');
+    for(let y=bridge.top+2;y<bridge.bottom;y+=6){
+        box(t,bridge.left+3,y,80,5,'#c99d68');
+        box(t,bridge.left+5,y,76,1,'#e6c38d');
+    }
+    for(const x of [bridge.left,bridge.right-4]){
+        box(t,x,bridge.top,4,64,'#76553e');
+        for(let y=bridge.top;y<bridge.bottom;y+=15)box(t,x-2,y,8,6,'#e0b67f');
+    }
     // Plaza gazebo and stone courtyard.
     ellipse(t,1024,1040,125,104,'#b8a48d');ellipse(t,1024,1040,119,98,'#e6d4b5');
     for(let y=950;y<1130;y+=10)for(let x=910;x<1140;x+=16)if(Math.hypot((x-1024)/1.2,y-1040)<90){box(t,x,y,13,7,(x+y)%3?'#d6c5a7':'#f2e0c2');}
@@ -128,7 +143,7 @@
         box(g,x-2,y-2,2,2,'#fff5df'); box(g,x,y-5,2,2,'#567b45');
         if(type===0){box(g,x-4,y,2,3,color);box(g,x+3,y,2,3,color);}
     }
-    for(let j=0;j<1500;j++){const x=30+random()*(SIZE-60),y=65+random()*(SIZE-100);if((x>1320&&x<1790&&y>1580&&y<1770)||(x>245&&x<385&&y>1350&&y<1505)||fruitTrees.some(f=>Math.hypot(x-f.baseX,y-f.baseY)<55)||locations.some(p=>Math.hypot(x-p.x,y-p.y)<145)||routes.some(r=>segmentDistance(x,y,r[0],r[1])<40||segmentDistance(x,y,r[1],r[2])<40)||obstacles.some(o=>Math.abs(x-o.x)<48&&Math.abs(y-o.y)<48))continue;const img=trees[Math.floor(random()*trees.length)];place(img,x-28,y-69);solid(x-12,y-17,24,18);}
+    for(let j=0;j<1500;j++){const x=30+random()*(SIZE-60),y=65+random()*(SIZE-100);if(Waterways.distance(x,y)<65||(x>1320&&x<1790&&y>1580&&y<1770)||(x>245&&x<385&&y>1350&&y<1505)||fruitTrees.some(f=>Math.hypot(x-f.baseX,y-f.baseY)<55)||locations.some(p=>Math.hypot(x-p.x,y-p.y)<145)||routes.some(r=>segmentDistance(x,y,r[0],r[1])<40||segmentDistance(x,y,r[1],r[2])<40)||obstacles.some(o=>Math.abs(x-o.x)<48&&Math.abs(y-o.y)<48))continue;const img=trees[Math.floor(random()*trees.length)];place(img,x-28,y-69);solid(x-12,y-17,24,18);}
     // Waterfall overlook: a separate rocky pool, east of the fishing pond.
     const falls = {x:1700,y:1680};
     path(t,[[1350,1740],[1650,1740],[1650,1718]],'#c1ac7c',31);
@@ -172,7 +187,7 @@
         ellipse(g,35,12,2,3,'#a77e55');box(g,12,4,10,3,'#87a65e');
     });
     function clearScenery(x,y,r){
-        return !onPath(x,y,r+24) && !(x>1320&&x<1785&&y>1580&&y<1765)
+        return Waterways.distance(x,y)>r+40 && !onPath(x,y,r+24) && !(x>1320&&x<1785&&y>1580&&y<1765)
             && !locations.some(p=>Math.hypot(x-p.x,y-p.y)<80+r)
             && !objects.some(o=>Math.abs(x-(o.x+o.img.width/2))<r+o.img.width/2+5&&Math.abs(y-(o.y+o.img.height))<r+12)
             && !obstacles.some(o=>x+r>o.x&&x-r<o.x+o.w&&y+r>o.y&&y-r<o.y+o.h);
@@ -188,9 +203,52 @@
         const x=p.x-100,y=p.y+95;
         if(clearScenery(x+17,y+23,22))bench(x,y);
     }
+    // Small mushroom clusters and picnic details, using the same placement rules.
+    const mushrooms=sprite(20,15,g=>{
+        for(const [x,y,c] of [[5,8,'#c77d68'],[13,5,'#d4a16d'],[16,11,'#c77d68']]){
+            box(g,x,y,2,5,'#f1dfbd');ellipse(g,x+1,y,4,3,c);box(g,x,y-1,2,1,'#f9e8ce');
+        }
+    });
+    for(let i=0;i<180;i++){
+        const x=35+random()*(SIZE-70),y=45+random()*(SIZE-90);
+        if(clearScenery(x,y,12))place(mushrooms,x-10,y-13);
+    }
+    // A picnic blanket on the west creek bank, away from the crossing.
+    const picnic=sprite(50,37,g=>{
+        box(g,0,0,50,37,'#f6e7cf');
+        for(let y=2;y<35;y+=8)for(let x=2;x<48;x+=8)box(g,x,y,4,4,'#dca6aa');
+        box(g,8,8,15,10,'#a6754c');box(g,9,7,13,3,'#e3ba82');
+        ellipse(g,35,23,6,5,'#fff8df');ellipse(g,35,23,3,2,'#ba885b');
+    });
+    for(const [x,y] of [[255,1320],[250,1350],[190,1320],[300,1310]]){
+        if(clearScenery(x,y,28)){place(picnic,x-25,y-37);break;}
+    }
+    // Ambient wildlife is decorative, not yet catchable.
+    function drawWaterLife(now){
+        for(let i=0;i<24;i++){
+            const x=15+(i*43+now/160)%565;
+            const y= x<100?1190+(x+30)*10/130:x<205?1200+(x-100)*40/105:x<320?1240+(x-205)*10/115:x<490?1250:x<555?1250+(x-490)*20/65:1270+(x-555)*30/35;
+            if(x>bridge.left-10&&x<bridge.right+10)continue;
+            box(ctx,x,y+Math.sin(i*4)*12,7,1,'#c4e5e3');
+        }
+        for(let i=0;i<3;i++){
+            const x=1350+Math.cos(now/4300+i*2.1)*57,y=1640+Math.sin(now/4300+i*2.1)*34;
+            ellipse(ctx,x,y+3,9,2,'#c4e5e3');ellipse(ctx,x,y,6,4,'#f9e9bd');
+            ellipse(ctx,x+4,y-4,3,3,'#fff4d3');box(ctx,x+7,y-4,3,2,'#da9b55');box(ctx,x+5,y-5,1,1,'#554b40');
+        }
+    }
+    function drawButterflies(now){
+        for(const [i,p] of locations.filter(p=>['garden','plaza','camp','woods'].includes(p.kind)).entries()){
+            for(let j=0;j<4;j++){
+                const a=now/1900+j*1.6+i,x=p.x+Math.cos(a)* (45+j*12),y=p.y+45+Math.sin(a*1.3)*24;
+                const w=1+Math.round(Math.abs(Math.sin(now/100+j))*3),c=['#f4d5a0','#eab0c7','#d2c5f1'][j%3];
+                box(ctx,x-w,y-2,w,4,c);box(ctx,x+1,y-2,w,4,c);box(ctx,x,y-1,1,3,'#785d51');
+            }
+        }
+    }
     const player={x:1024,y:1155,dir:0};
     try{const saved=JSON.parse(localStorage.getItem('togetherwood.world.position.v1'));if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)&&saved.x>20&&saved.y>20&&saved.x<SIZE-20&&saved.y<SIZE-20)Object.assign(player,saved);}catch{}
-    function blocked(x,y){return x<18||y<18||x>SIZE-18||y>SIZE-18||obstacles.some(o=>x+6>o.x&&x-6<o.x+o.w&&y+3>o.y&&y-3<o.y+o.h);}
+    function blocked(x,y){return Waterways.blocked(x,y)||x<18||y<18||x>SIZE-18||y>SIZE-18||obstacles.some(o=>x+6>o.x&&x-6<o.x+o.w&&y+3>o.y&&y-3<o.y+o.h);}
     if(blocked(player.x,player.y))Object.assign(player,{x:1024,y:1155});
     function actorImage(profile) {
         const img = new Image();
@@ -258,10 +316,12 @@
         cameraX+=(player.x-cameraX)*Math.min(1,dt*9);cameraY+=(player.y-cameraY)*Math.min(1,dt*9);const cx=Math.round(Math.max(0,Math.min(SIZE-canvas.width,cameraX-canvas.width/2))),cy=Math.round(Math.max(0,Math.min(SIZE-canvas.height,cameraY-canvas.height/2)));
         ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(terrain,cx,cy,canvas.width,canvas.height,0,0,canvas.width,canvas.height);ctx.save();ctx.translate(-cx,-cy);
         drawWaterfall(now);
+        drawWaterLife(now);
         const visible=objects.filter(o=>o.x+o.img.width>cx&&o.x<cx+canvas.width&&o.y+o.img.height>cy&&o.y<cy+canvas.height).map(o=>({...o,depth:o.y+o.img.height}));
         for(const a of [...actors,{...player,name:'',img:avatarImage}])visible.push({...a,actor:true,depth:a.y});visible.sort((a,b)=>a.depth-b.depth);
         for(const o of visible){if(!o.actor){const sway=o.fruit&&o.shake>now?Math.round(Math.sin(now/25)*3):0;ctx.drawImage(o.img,Math.round(o.x+sway),Math.round(o.y));if(o.fruit&&ripe(o)){for(const [dx,dy] of [[-12,-43],[11,-38],[0,-52]])fruitIcon(ctx,o.baseX+dx+sway,o.baseY+dy,o.type);}continue;}ellipse(ctx,o.x,o.y,10,3,'#52694777');if(o.img.complete&&o.img.naturalWidth){const bob=(o.name||moving)?Math.round(Math.sin(now/140)*1.4):0;ctx.drawImage(o.img,Math.round(o.x-15),Math.round(o.y-39+bob),30,39);}if(o.name&&Math.hypot(o.x-player.x,o.y-player.y)<120){ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff5df';ctx.fillRect(o.x-ctx.measureText(o.name).width/2-2,o.y-49,ctx.measureText(o.name).width+4,10);ctx.fillStyle='#594638';ctx.fillText(o.name,o.x,o.y-41);}}
         for(const drop of Object.values(Nature.data.drops)){for(let j=0;j<3;j++)fruitIcon(ctx,drop.x-8+j*8,drop.y+(j%2)*3,drop.type);}
+        drawButterflies(now);
         ctx.restore();if(now-mapTime>180){mapTime=now;drawMap($('mini'),false);const near=[...locations].sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y));$('area').textContent=near[0].name; $('interact').innerHTML=near[0].name==='Your Home'&&Math.hypot(player.x-near[0].x,player.y-near[0].y)<85?'Enter home <small>E</small>':'Explore <small>E</small>'; const fruit=nearbyFruit();if(fruit)$('interact').innerHTML=(fruit.drop?'Collect fruit':ripe(fruit.tree)?'Shake tree':'Inspect tree')+' <small>E</small>'; $('nearby').textContent='Nearby: '+near.slice(1,4).map(p=>p.name).join(' · ');}
         requestAnimationFrame(frame);
     }
