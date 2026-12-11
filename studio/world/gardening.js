@@ -31,7 +31,7 @@ const Gardening = (() => {
         for (let day = plot.planted; day < today && count < needed; day++) {
             if (plot.watered?.includes(day) || (!plot.indoor && ['Rain','Storm'].includes(Climate.weatherForDay(day)))) count++;
         }
-        return count;
+        return Math.min(needed, count + (plot.boostHours || 0)/24);
     }
     function state(id) { return data.plots[id] || {}; }
     function valid(id) { return plots.some(p => p.id === id) && !Developer.active && Story.data.finished && data.lesson; }
@@ -56,13 +56,19 @@ const Gardening = (() => {
         Nature.data.bag[name]=(Nature.data.bag[name]||0)+1;
         data.plots[id]={dug:true}; Journal.record('gardenHarvest'); Nature.save(); return name;
     }
+    function fertilize(id, item) {
+        const p=state(id), hours=Activities.fertilizers[item];
+        if (!valid(id) || !p.seed || !hours || !p.watered?.length || !(Nature.data.bag[item]>0) || (p.boostUses||0)>=3 || growth(p)>=plants[p.seed].days) return false;
+        Nature.data.bag[item]--; p.boostHours=(p.boostHours||0)+hours; p.boostUses=(p.boostUses||0)+1;
+        Journal.record('fertilize'); Nature.save(); return true;
+    }
     function action(id) {
         const p=state(id);
         if (!data.lesson) return 'Learn gardening at Nursery';
         if (!p.dug) return 'Dig plot';
         if (!p.seed) return 'Plant seed';
         if (growth(p)>=plants[p.seed].days) return 'Harvest '+plants[p.seed].crop;
-        return p.watered.includes(Nature.civilDay())?'Inspect growing plant':'Water plant';
+        return 'Care for plant';
     }
-    return { data, plants, plots, lesson, state, growth, dig, plant, water, harvest, action };
+    return { data, plants, plots, lesson, state, growth, dig, plant, water, harvest, fertilize, action };
 })();
