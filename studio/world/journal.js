@@ -30,14 +30,20 @@ const Journal = (() => {
         { title:'First harvest', key:'fruit', target:3 },
         { title:'Into the Deep Woods', key:'visit', target:1 },
         { title:'Woodland explorer', key:'discovery', target:5 },
-        { title:'Trial champion', key:'trial', target:1 }
+        { title:'Trial champion', key:'trial', target:1 },
+        { title:'Plant your first seed', key:'plant', target:1 },
+        { title:'Water a plant', key:'water', target:1 },
+        { title:'Harvest a garden crop', key:'gardenHarvest', target:1 },
+        { title:'Sell a garden crop', key:'gardenSale', target:1 }
     ];
     const dailies = [
         { title:'Gather 3 village fruits', key:'fruit', target:3 },
         { title:'Visit Deep Woods', key:'visit', target:1 },
-        { title:'Make a woodland discovery', key:'discovery', target:1 }
+        { title:'Make a woodland discovery', key:'discovery', target:1 },
+        { title:'Water a garden plant', key:'water', target:1 }
     ];
     function itemType(name) {
+        if (["Blossom Flower","Fern Frond","Tulip","Sunflower","Lavender","Carrot","Basil","Mint","Tomato"].includes(name)) return "Crop";
         if (typeof Economy !== 'undefined') {
             if (Object.values(Economy.shops).some(shop=>shop.goods.some(([item])=>item===name))) return Economy.type(name);
             if (Economy.price(name) && /petalpear|honeydrop/i.test(name)) return 'Fruit';

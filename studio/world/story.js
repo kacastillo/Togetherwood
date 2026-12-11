@@ -11,19 +11,18 @@ const Story = (() => {
         ['Library', 815, 810, 'Discover books and learn about the world here.'],
         ['Hotel', 1500, 810, 'Travelers will stay at our hotel.'],
         ['Deep Woods', 1024, 260, 'Beyond these trees, a different mystery awaits every day.'],
-        ['Your Home', 990, 1855, 'This is your new home! Here are your first tools: a watering can and shovel.']
+        ['Your Home', 990, 1855, 'This is your new home! Visit the Nursery to learn gardening and receive your first tools.']
     ];
     const tools = ['Watering Can','Shovel','Fishing Rod','Bug Net','Axe','Honey Collector','Gem Pickaxe','Wishing Lantern'];
     function finish() {
         if (data.finished) return;
         data.finished = true;
-        data.tools = [...new Set([...data.tools, ...tools.slice(0,2)])];
         Nature.save();
     }
     function rank() {
         const tasks = Journal.tasks.filter(t => (Journal.data.totals[t.key] || 0) >= t.target).length;
         const daily = Journal.data.totalDailyCompleted || 0;
-        if (data.finished && tasks >= 5 && daily >= 3 && data.tools.length >= 2) data.stars = Math.max(2,data.stars);
+        if (data.finished && Nature.data.garden?.lesson && (Journal.data.totals.plant||0)>=1 && (Journal.data.totals.water||0)>=1 && (Journal.data.totals.gardenHarvest||0)>=1 && (Journal.data.totals.gardenSale||0)>=1 && tasks >= 5 && daily >= 3 && data.tools.length >= 2) data.stars = Math.max(2,data.stars);
         Nature.save();
         return { tasks, daily, stars: data.stars };
     }

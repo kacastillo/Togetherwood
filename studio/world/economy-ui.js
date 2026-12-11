@@ -1,7 +1,7 @@
 // Shop counter interface; furnished walkable interiors will use these same APIs.
 (() => {
     const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
-    const balance=el('small');balance.id='coinBalance';document.querySelector('.identity > div:last-child').append(balance);
+    const balance=el('small');balance.id='coinBalance';document.querySelector('.identity > div:last-child')?.append(balance);
     function update(){balance.textContent='◉ '+Economy.data.coins+' coins';}
     update();setInterval(update,250);
     const dialog=el('dialog');dialog.className='journal-dialog shop-dialog';
