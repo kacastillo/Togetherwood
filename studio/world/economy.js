@@ -14,7 +14,7 @@ const Economy = (() => {
     const special = ['Petalpear','Amberfig','Frostberry','Starplum','Honeydrop','Mistberry'];
     function merchandise(name) { return Object.values(shops).some(s=>s.goods.some(([n])=>n===name)); }
     function type(name) { return merchandise(name) ? (/Seeds|Sapling|Bush/.test(name)?'Plant':/Tea|Toast|Basket|Soup|Boba|Pastry/.test(name)?'Food':'Decor') : special.includes(name)||villageFruits.includes(name)?'Fruit':Journal.itemType(name); }
-    function price(name) { if(merchandise(name))return 0; if(Object.hasOwn(prices,name))return prices[name]; if(special.includes(name))return 28; if(villageFruits.includes(name))return 10; return 0; }
+    function price(name) { if(merchandise(name))return 0; if(Object.hasOwn(prices,name))return prices[name]; if(special.includes(name)||villageFruits.includes(name))return 10; return 0; }
     function allowed() { return !Developer.active; }
     function validCount(n) { return Number.isSafeInteger(n)&&n>0; }
     function sell(shop,name,n=1) {

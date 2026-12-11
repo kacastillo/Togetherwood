@@ -1,8 +1,8 @@
 # Togetherwood 🌿
 
-Togetherwood is a cozy life simulation game about finding a home in a charming woodland village, meeting neighbors, discovering magical places, and growing at your own pace. Explore a pixel-art world, customize a chibi character, tend a garden, collect rare resources, play shop-themed mini-games, and gradually become a Woodland Keeper.
+Togetherwood is a cozy woodland life simulation about collaborative research and personal dreams. Investigate magical environments, help neighbors fulfill their Community Wishes, and shape a village whose businesses and gardens reflect the people who choose to live there.
 
-**Current version:** v0.10.6 — Shop Redesign & Activities  
+**Current version:** v0.10.9 — Research Trails & Community Chapters  
 **Status:** Early playable beta · Single-player · Active development
 
 ## Features
@@ -10,12 +10,12 @@ Togetherwood is a cozy life simulation game about finding a home in a charming w
 - **Character customization:** Eight playable species (Human, Cat, Dog, Rabbit, Fox, Bear, Deer, and Hybrid), customizable hair, facial features, body proportions, clothing, accessories, and colors.
 - **Village exploration:** Walkable village with neighbors, shops, a campground, a fishing pond, waterways, bridges, Willow Falls, and an interactive map.
 - **Real-time world:** Local device time, calendar-based seasons, changing daylight, fictional seasonal weather, and daily resets at local midnight.
-- **Story and progression:** Meet Maple, follow an introductory village tour, earn story tools, and complete tasks and dailies. The rank system starts at one star and is designed to reach five; the current chapter supports progression to two stars.
+- **Story and progression:** Meet Maple, follow an introductory village tour, earn story tools, and complete tasks and dailies. Community Chapters unlock through research and fulfilled wishes, without mandatory daily task quotas.
 - **Growing affinities:** Each save receives a persistent affinity with its own signature fantasy fruit and common produce.
 - **Gardening:** Prepare plots, plant seeds, water plants, harvest crops, and earn fertilizer through nursery challenges. Growth follows real-world calendar days.
-- **Deep Woods:** Eleven rotating destinations with distinct terrain layouts, daily discoveries, treasure, honey, gems, and survival challenges.
+- **Deep Woods:** Sixteen selectable trails, including six permanent research puzzles; supplies refresh daily without changing the selected trail.
 - **Village economy:** Earn coins, buy and sell items, claim task rewards, and exchange shop activity rewards.
-- **Village journal:** Story objectives, permanent tasks, daily tasks, mailbox, sortable inventory, and placeholders for Events and Friends.
+- **Village journal:** Story objectives, Community Wishes, permanent tasks, daily tasks, mailbox, sortable inventory, and placeholders for Events and Friends.
 - **Home:** An enterable illustrated bedroom. Additional rooms and furniture placement are planned.
 
 ## Getting started
@@ -83,7 +83,7 @@ Challenges are selected randomly. Up to three successful reward-earning challeng
 
 ## Deep Woods
 
-Approach the wooden arch at the northern edge of the village and press **E** to enter. The destination rotates according to the local calendar and the world's affinity. Daily rewards cannot normally be claimed twice.
+Approach the wooden arch at the northern edge of the village and press **E** to enter. Select Research trails to choose a destination and revisit it at any time. The selected trail is saved. Supplies refresh at local midnight and each trail has its own daily claim record. Six research puzzles have one-time permanent completion rewards.
 
 | Destination | Layout or activity |
 | --- | --- |
@@ -94,10 +94,29 @@ Approach the wooden arch at the northern edge of the village and press **E** to 
 | Honeybloom Woods | Winding meadow |
 | Fernwhistle Grove | Woodland corridors |
 | Mystery Wood | Square treasure clearing |
-| Honeycomb Wood | Connected honey groves |
+| Honeycomb Kingdom | Pollination network |
 | Gem Grove | Rocky quarry |
 | Timber Trouble | Avoid rolling logs for 10 seconds |
 | Petal Parade | Reach the correct flower every five seconds for 30 seconds |
+| Memory Forest | Reconstruct the reading-room story |
+| Whispering Garden | Arrange flower symbols |
+| Colorless Forest | Mix pigments and restore the palette |
+| Reflection Lake | Match a mirrored tile arrangement |
+| Cloud Garden | Guide a seed through cloud waypoints |
+
+## Community Chapters and Wishes
+
+| Chapter | Milestone |
+| --- | --- |
+| 1 · New Roots | Begin Maple’s introduction |
+| 2 · First Sprouts | Complete the tour and nursery lesson |
+| 3 · Branching Paths | Two different research puzzles and one fulfilled wish |
+| 4 · In Full Bloom | Four different research puzzles and two fulfilled wishes |
+| 5 · Evergrowing | All six research puzzles, with both wishes fulfilled |
+
+The owl becomes eligible for invitation after Chapter 2 and Memory Forest research. Its wish unlocks the library. Honey's wish unlocks Honeycloud Pastry. Existing earned star progress is migrated to the equivalent chapter; no stars are displayed. Wishes are permanent, and unfinished wishes do not expire. Unclaimed development plots are reserved for future residents; the full dynamic roster and natural maximum-population garden conversion are not yet playable.
+
+All fruits currently sell for 10 coins, irrespective of origin. This removes the premium on woodland fruit; research discoveries and personal wishes are the main reasons to explore.
 
 ## Growing affinities
 
@@ -134,7 +153,8 @@ togetherwood/
 │       ├── nature.js        # Affinity, inventory, shared save
 │       ├── climate.js       # Local time, seasons, weather
 │       ├── waterways.js     # Water and bridge geometry
-│       ├── story.js         # Story, tools, rank progression
+│       ├── story.js         # Story, tools, community chapters
+│       ├── community.js     # Wishes, plots, invitations
 │       ├── gardening.js     # Planting and growth
 │       ├── plant-care.js    # Plant care and fertilizer UI
 │       ├── activities.js    # Mini-game definitions and rewards
@@ -145,7 +165,7 @@ togetherwood/
 │       ├── developer*.js   # Local development previews
 │       ├── interiors/       # Player bedroom
 │       ├── shops/           # Shop layouts, decor, activity UI
-│       └── woods/           # Daily destinations, layouts, trials
+│       └── woods/           # Selectable trails, research puzzles, layouts, trials
 └── phaser/                  # Existing Phaser tooling (where installed)
 ```
 
@@ -153,7 +173,7 @@ togetherwood/
 
 The localhost Dev menu supports climate previews, introductory story replay, and Deep Woods previews. For example:
 
-- [Honeycomb Wood](http://localhost:5173/world/woods/?preview=7)
+- [Honeycomb Kingdom](http://localhost:5173/world/woods/?preview=7)
 - [Gem Grove](http://localhost:5173/world/woods/?preview=8)
 - [Timber Trouble](http://localhost:5173/world/woods/?preview=9)
 - [Petal Parade](http://localhost:5173/world/woods/?preview=10)
@@ -171,7 +191,7 @@ Use a single reusable backup outside the repository to avoid committing version-
 ```bash
 mkdir -p ../togetherwood-backup
 rsync -a --delete studio/ ../togetherwood-backup/studio/
-unzip -o ~/Downloads/togetherwood-world-v0106.zip -d .
+unzip -o ~/Downloads/togetherwood-world-v0109.zip -d .
 npm run studio
 ```
 
@@ -182,20 +202,25 @@ Run these commands from the project root. The `rsync --delete` command replaces 
 - [x] Character Studio and animated home screen
 - [x] Village exploration, real-world clock, and weather
 - [x] Growing affinities, fruit harvesting, and gardening
-- [x] Daily Deep Woods destinations and Woodland Trials
+- [x] Selectable Deep Woods trails and Woodland Trials
 - [x] Mail, journal, tasks, daily objectives, and sortable inventory
-- [x] Initial story tour, tool menu, and two-star progression
-- [x] Seven enterable shops, 22 mini-games, and reward exchanges
+- [x] Initial story tour, tool menu, and Community Chapters
+- [x] Six starting shops plus wish-unlocked library, 22 mini-games, and reward exchanges
+- [x] Six woodland research puzzles and two Community Wishes
 - [ ] High-quality illustrated shop interiors and merchandise assets
 - [ ] Fishing, bug catching, mining, and expanded tool mechanics
 - [ ] Discovery encyclopedia, library puzzles, and hotel guest services
 - [ ] Full crane, rhythm, racing, and cooking mini-games
 - [ ] Home decorating, movable furniture, additional rooms, and exterior customization
 - [ ] Neighbor relationships, requests, and bedroom decorating
-- [ ] Remaining story chapters and five-star progression
+- [ ] Additional Community Wishes, randomized neighbors and rare resident recruitment
 - [ ] Original dialogue portraits and rare Sugahboba encounter
 - [ ] Seasonal events, friends, multiplayer, and server-side saves
 - [ ] Audio, mobile optimization, and final artwork polish
+
+## Intellectual property and asset provenance
+
+This release differentiates the game design; it is not a legal clearance or a guarantee against claims. Review all original and generated artwork, music, fonts, code dependencies, names and branding before public distribution. Maintain records of sources, license terms, creation dates, and permitted commercial use. Obtain professional trademark and patent review before a commercial release. See `docs/originality-review.md` in the update package.
 
 ## Current limitations
 

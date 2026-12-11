@@ -1,4 +1,4 @@
-// A deterministic daily rotation. Claims are shared with the village inventory.
+// Persistent research trails, chosen by the player. Supplies refresh daily.
 const DailyWoods = (() => {
     const destinations = [
         { name:'Petal Hollow', ground:'#a9c38e', leaf:'#dba4bc', fruit:'Petalpear', color:'#f0a6be', description:'A quiet grove of pink blossoms.' },
@@ -20,18 +20,25 @@ const DailyWoods = (() => {
     ];
     function current(now = new Date()) {
         const day = Nature.civilDay(now);
-        const index = ((day + Nature.data.affinity) % destinations.length + destinations.length) % destinations.length;
-        const selected = Developer.active ? Developer.index : index;
+        const index = 7;
+        const route = Number(new URLSearchParams(location.search).get('trail'));
+        const selected = Developer.active ? Developer.index : (new URLSearchParams(location.search).has('trail') && Number.isInteger(route) && destinations[route] ? route : (destinations[Nature.data.trail] ? Number(Nature.data.trail) : index));
         return { ...destinations[selected], day, index: selected };
     }
     const previewClaims = {};
-    function claims(day) {
+    function claims(day, index = current().index) {
         const all = Developer.active ? previewClaims : (Nature.data.woodsClaims ||= {});
-        return all[day] ||= {};
+        const record = all[day] ||= {};
+        const legacyIndex = ((day + Nature.data.affinity) % destinations.length + destinations.length) % destinations.length;
+        if (!Developer.active && !record['trail:'+legacyIndex]) {
+            record['trail:'+legacyIndex] = Object.fromEntries(Object.entries(record).filter(([k,v])=>!k.startsWith('trail:') && v===true));
+        }
+        return record['trail:'+index] ||= {};
     }
     function claim(destination, id, item, count = 1) {
-        if (destination.day !== current().day) return false;
-        const record = claims(destination.day);
+        const live = current();
+        if (destination.day !== live.day || destination.index !== live.index) return false;
+        const record = claims(destination.day, destination.index);
         if (record[id]) return false;
         record[id] = true;
         Nature.data.bag[item] = (Nature.data.bag[item] || 0) + count;

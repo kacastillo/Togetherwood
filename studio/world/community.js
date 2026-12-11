@@ -6,7 +6,7 @@ const Community = (() => {
     // Until the dynamic roster is implemented the original eight standard residents remain.
     const standardCount = () => Array.isArray(Nature.data.standardResidents) ? Nature.data.standardResidents.length : 8;
     const full = () => standardCount() + data.residents.length >= totalCapacity;
-    const rareSlots = () => [0,0,1,2,3,5][Math.min(5,Math.max(1,Nature.data.story?.stars||1))];
+    const rareSlots = () => [0,0,1,2,3,5][Math.min(5,Math.max(1,Story.rank().chapter))];
     const plots = [
         { id: 'library', x: 815, y: 735, garden: 'Storybook Garden' },
         { id: 'north', x: 430, y: 735, garden: 'Moonflower Garden' },
@@ -36,7 +36,8 @@ const Community = (() => {
     function available(shop) { return shop !== 'Library' || !!data.completed.owl; }
     function invite(id) {
         const def = definitions[id];
-        if (!def?.plot || Developer.active || !Nature.data.story?.finished || (Nature.data.story.stars||1)<2 || data.residents.length>=rareSlots() || full() || data.residents.some(r=>r.id===id || r.plot===def.plot)) return false;
+        if (id==='owl' && !Nature.data.research?.memory) return false;
+        if (!def?.plot || Developer.active || !Nature.data.story?.finished || Story.rank().chapter<2 || data.residents.length>=rareSlots() || full() || data.residents.some(r=>r.id===id || r.plot===def.plot)) return false;
         data.residents.push({id,plot:def.plot}); data.wishes[id]=0; Nature.save(); return true;
     }
     function start(id) {

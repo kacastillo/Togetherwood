@@ -12,3 +12,14 @@
 #discoveryTab summary:focus-visible { outline: 2px solid #476c35; outline-offset: 2px; }
 #trialStatus { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); max-width: 42vw; text-align: center; pointer-events: none; z-index: 2; margin: 0; }
 @media(max-width: 700px) { #trialStatus { top: auto; bottom: 100px; max-width: 75vw; } }
+
+.research-dialog { max-width: min(440px, 88vw); max-height: 85dvh; overflow-y: auto; }
+.research-board { display: grid; gap: 8px; margin: 14px 0; }
+.research-board button { white-space: normal; }
+.research-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:5px; }
+.research-grid span,.research-grid button { min-height:38px; display:grid; place-items:center; background:#d7e5df; border-radius:7px; color:#45665d; font-weight:bold; }
+.research-grid.wind-grid { grid-template-columns:repeat(5, 1fr); font-size:11px; }
+.research-grid .sky-tile { background:#b6cadd; }
+.research-grid .cloud-tile { background:#f5f1ff; }
+.research-swatch { padding:18px; text-align:center; border-radius:10px; color:#38362c; }
+.research-board .selected { outline:2px solid #779a65; }

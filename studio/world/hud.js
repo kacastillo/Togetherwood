@@ -30,7 +30,7 @@
     }
     tools.prepend(button('Tools',()=>{window.dispatchEvent(new Event('blur'));renderTools();dialog.showModal();}));
     const stars=document.createElement('small');stars.id='storyStars';get('playerName').after(stars);
-    function rank(){const r=Story.rank();stars.textContent='★'.repeat(r.stars)+'☆'.repeat(5-r.stars)+' · '+['','Newcomer','Resident','Explorer','Guardian','Keeper'][r.stars];}
+    function rank(){const r=Story.rank();stars.textContent='Chapter '+r.chapter+' · '+r.name;}
     rank();setInterval(rank,3000);
     if(Developer.enabled){const dev=get('developerDialog');const replay=button('Replay introduction',()=>{if(!confirm('Replay the tour? Your items, coins and tools will be kept.'))return;Object.assign(Story.data,{step:0,met:false,finished:false});Nature.save();location.reload();});dev.append(replay);}
 })();

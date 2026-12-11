@@ -4,6 +4,7 @@
     const get = id => document.getElementById(id);
     const W = 760, H = 580;
     let destination = DailyWoods.current();
+    if (!Developer.active) { Nature.data.trail=destination.index; Nature.save(); }
     Journal.record("visit");
     const player = {x:380,y:500};
     const held = new Set();
@@ -48,6 +49,8 @@
     function tree(c,x,y,color){oval(c,x,y,25,7,'#42654b55');rect(c,x-5,y-35,10,35,'#795d46');rect(c,x-2,y-30,3,26,'#b89060');for(const [dx,dy,r] of [[-15,-36,20],[15,-37,20],[0,-53,25],[0,-31,24]]){oval(c,x+dx,y+dy,r,r*.8,'#48664e');oval(c,x+dx,y+dy-4,r-2,r*.7,color);oval(c,x+dx-4,y+dy-10,r*.45,r*.23,'#ffffff30');} }
     function build(){
         configure();seed=destination.day>>>0;obstacles=[];
+        const restored=destination.kind==='colorless'&&Research.done('colorless');
+        if(restored)destination={...destination,ground:'#b4c98b',leaf:'#d8a4c9'};
         rect(g,0,0,W,H,layout.water?'#568da8':'#365f49');
         function shape(s,color){if(s.oval)oval(g,s.x+s.w/2,s.y+s.h/2,s.w/2,s.h/2,color);else rect(g,s.x,s.y,s.w,s.h,color);}
         if(layout.water)for(let i=0;i<250;i++){const x=rand()*W,y=rand()*H;rect(g,x,y,5+rand()*15,1,'#95cbd2');}
@@ -59,21 +62,27 @@
         for(let i=0;i<2400;i++){const x=rand()*W,y=rand()*H;if(WoodsLayouts.walkable(layout,x,y))rect(g,x,y,2+rand()*4,1,i%3?'#577f5830':'#fff7c955');}
         if(destination.kind==='gem')for(const [x,y] of [[170,120],[610,340],[330,420]]){oval(g,x,y,20,9,'#7c887d');for(let j=0;j<3;j++){g.fillStyle=['#6b9ca5','#a7d9cd','#c5e8d9'][j];g.beginPath();g.moveTo(x-12+j*10,y);g.lineTo(x-8+j*10,y-28+j*5);g.lineTo(x+1+j*10,y-13);g.lineTo(x+4+j*10,y);g.fill();}obstacles.push({x,y,r:16});}
         for(let i=0;i<220;i++){const x=24+rand()*(W-48),y=55+rand()*(H-75);if(WoodsLayouts.walkable(layout,x,y)||objects.some(o=>Math.hypot(x-o.x,y-o.y)<65)||obstacles.some(o=>Math.hypot(x-o.x,y-o.y)<35))continue;if(layout.water)continue;tree(g,x,y,i%4?destination.leaf:'#284f3d');obstacles.push({x,y,r:18});}
-        for(let i=0;i<200;i++){const x=35+rand()*(W-70),y=35+rand()*(H-70);if(!WoodsLayouts.walkable(layout,x,y)||Math.abs(x-380)<28)continue;rect(g,x,y,2,5,'#668d59');oval(g,x,y-2,3,3,i%2?'#fff3cc':'#eca6be');}
+        for(let i=0;i<200;i++){const x=35+rand()*(W-70),y=35+rand()*(H-70);if(!WoodsLayouts.walkable(layout,x,y)||Math.abs(x-380)<28)continue;rect(g,x,y,2,5,'#668d59');oval(g,x,y-2,3,3,destination.kind==='colorless'&&!restored?'#b9bab8':i%2?'#fff3cc':'#eca6be');}
         if(destination.kind==='petal'){for(const f of WoodlandTrials.flowers)line(g,[[380,440],[f.x, f.y]],'#e0d3a6',14);}
         if(destination.kind==='timber'){for(let x=90;x<680;x+=30){rect(g,x,85,15,3,'#d6bd8d');rect(g,x,463,15,3,'#d6bd8d');}}
         get('destination').textContent=destination.name;
-        get('description').textContent=destination.description+' · '+layout.name;
+        get('description').textContent=destination.description+' · '+layout.name+(Research.done(destination.kind)?' · Research complete':'');
         get('date').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
     }
     function nearby(){return objects.find(o=>Math.hypot(player.x-o.x,player.y-o.y)<48);}
     function blocked(x,y){if(trial&&['countdown','running'].includes(trial.status))return x<88||x>672||y<90||y>465;return x<28||x>W-28||y<45||y>H-25||!WoodsLayouts.walkable(layout,x,y)||obstacles.some(o=>Math.hypot(x-o.x,y-o.y)<o.r)||objects.some(o=>o.id!=='exit'&&Math.hypot(x-o.x,y-o.y)<15);}
     let timer;
     function notify(text){get('toast').textContent=text;get('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>get('toast').hidden=true,3500);}
-    function interact(){if(trial&&['countdown','running'].includes(trial.status)){notify('Finish the trial first.');return;}const o=nearby();if(!o){notify('Follow the trails to discover something.');return;}if(o.id==='exit'){location.href='../';return;}if(o.id==='owl') {
+    function interact(){if(trial&&['countdown','running'].includes(trial.status)){notify('Finish the trial first.');return;}const o=nearby();if(!o){notify('Follow the trails to discover something.');return;}if(o.id==='exit'){location.href='../';return;}
+        if (Research.definitions[destination.kind] && (o.id==='chest' || o.id.startsWith('hive'))) {
+            if (!Research.done(destination.kind)) {
+                held.clear(); Research.open(destination.kind, () => { notify('Research recorded in your journal!'); build(); }); return;
+            }
+        }if(o.id==='owl') {
             if(Community.data.residents.some(r=>r.id==='owl')){notify('The library wish is waiting in your village journal.');return;}
             if(Developer.active){notify('Preview only: invitations are not saved.');return;}
-            if(!Nature.data.story?.finished||(Nature.data.story.stars||1)<2){notify('The owl hopes to meet you again when your village reaches two stars.');return;}
+            if(!Research.done('memory')){notify('Reconstruct the reading room story first, then return to the owl.');return;}
+            if(!Nature.data.story?.finished||Story.rank().chapter<2){notify('The owl hopes to meet you again after you reach First Sprouts.');return;}
             held.clear();const d=document.createElement('dialog');const h=document.createElement('h2');h.textContent='The keeper of forgotten stories';const p=document.createElement('p');p.textContent='I dream of a library where everyone can share the stories of these woods. Would you welcome me to your village?';d.append(h,p);
             for(const [label,yes] of [['Invite the owl',true],['Maybe later',false]]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{if(yes)notify(Community.invite('owl')?'Invitation accepted! Open Wishes in your village journal.':'No available resident slot.');d.close();};d.append(b);}d.onclose=()=>d.remove();document.body.append(d);d.showModal();return;
         }if(o.id==='trial'){
@@ -81,6 +90,17 @@
         player.x=380;player.y=410;trial=WoodlandTrials.create(destination.kind,performance.now(),destination.day);get('trialStatus').hidden=false;return;
         }const item=o.id==='fruit'?destination.fruit:o.item;if(DailyWoods.claim(destination,o.id,item,o.count||1)){if(o.id.startsWith('hive')){Nature.data.bag.Beeswax=(Nature.data.bag.Beeswax||0)+1;Nature.save();notify('Found 2 Honey and 1 Beeswax!');}else notify('Found '+(o.count||1)+' × '+item+'!');}else notify('Already discovered today. Come back tomorrow.');}
     get('interact').onclick=interact;
+    get('trails').onclick=()=>{
+        if (trial && ['countdown','running'].includes(trial.status)) return;
+        held.clear(); const d=document.createElement('dialog');
+        const h=document.createElement('h2'); h.textContent='Choose a woodland research trail'; d.append(h);
+        DailyWoods.destinations.forEach((t,i)=>{
+            const b=document.createElement('button'); b.textContent=t.name+(Research.done(t.kind)?' · Researched':'');
+            b.onclick=()=>{location.href='?'+(Developer.active?'preview':'trail')+'='+i;}; d.append(b);
+        });
+        const close=document.createElement('button'); close.textContent='Close'; close.onclick=()=>d.close(); d.append(close);
+        d.onclose=()=>d.remove(); document.body.append(d); d.showModal();
+    };
     get('bag').onclick=()=>{if(trial&&['countdown','running'].includes(trial.status)){notify('Finish the trial before opening your bag.');return;}held.clear();const list=get('fruitBag');list.replaceChildren();for(const [name,count] of Object.entries(Nature.data.bag)){const li=document.createElement('li');li.textContent=name+' × '+count;list.append(li);}get('bagDialog').showModal();};
     window.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;const k=keys[e.key]||keys[e.key.toLowerCase()];if(k){held.add(k);e.preventDefault();}if(e.key.toLowerCase()==='e'&&!e.repeat)interact();});
     window.addEventListener('keyup',e=>held.delete(keys[e.key]||keys[e.key.toLowerCase()]));
@@ -122,11 +142,11 @@
         }else if(trial.status==='lost'){get('trialStatus').textContent='Try again at the trial stone.';notify('Trial ended — no items lost.');player.x=380;player.y=440;}
     }
     build();let last=performance.now(),journalTime=0;
-    function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const next=DailyWoods.current();if(next.day!==destination.day){destination=next;player.x=380;player.y=500;build();notify('A new daily destination has arrived!');}
+    function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const next=DailyWoods.current();if(next.day!==destination.day){destination=next;player.x=380;player.y=500;build();notify('Trail supplies have refreshed.');}
         const dx=Number(held.has('right'))-Number(held.has('left')),dy=Number(held.has('down'))-Number(held.has('up'));const speed=110*dt/(Math.hypot(dx,dy)||1);if(!blocked(player.x+dx*speed,player.y))player.x+=dx*speed;if(!blocked(player.x,player.y+dy*speed))player.y+=dy*speed;
         updateTrial(now);
         const cw=Math.max(1,Math.round(canvas.clientWidth/2)),ch=Math.max(1,Math.round(canvas.clientHeight/2));if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}ctx.imageSmoothingEnabled=false;const fit=destination.kind==='timber'||destination.kind==='petal';const scale=fit?Math.min(cw/W,ch/H):Math.max(cw/W,ch/H);const vw=cw/scale,vh=ch/scale;const cx=Math.max(0,Math.min(W-vw,player.x-vw/2)),cy=Math.max(0,Math.min(H-vh,player.y-vh/2));ctx.resetTransform();rect(ctx,0,0,cw,ch,'#365f49');ctx.setTransform(scale,0,0,scale,fit?(cw-W*scale)/2:-cx*scale,fit?(ch-H*scale)/2:-cy*scale);ctx.drawImage(terrain,0,0);drawTrial(now);objects.filter(o=>o.y<=player.y).forEach(o=>drawObject(o,now));oval(ctx,player.x,player.y,10,3,'#42654b77');if(avatar.complete&&avatar.naturalWidth)ctx.drawImage(avatar,player.x-15,player.y-39,30,39);objects.filter(o=>o.y>player.y).forEach(o=>drawObject(o,now));ctx.resetTransform();const hour=new Date().getHours();if(hour<6||hour>=19)rect(ctx,0,0,cw,ch,'#27345b55');
-        const o=nearby();get('interact').textContent=(o?o.action:'Explore')+' · E';if(now-journalTime>200){journalTime=now;const journal=get('journal');journal.replaceChildren();for(const o of objects.filter(o=>o.id!=='exit')){const li=document.createElement('li');li.textContent=(DailyWoods.claims(destination.day)[o.id]?'✓ ':'○ ')+o.name;journal.append(li);}const mini=get('mini'),m=mini.getContext('2d');m.drawImage(terrain,0,0,mini.width,mini.height);for(const o of objects)oval(m,o.x/W*mini.width,o.y/H*mini.height,4,4,'#a67c54');oval(m,player.x/W*mini.width,player.y/H*mini.height,4,4,'#d65e66');}requestAnimationFrame(frame);
+        const o=nearby();get('interact').textContent=(o?o.action:'Explore')+' · E';if(now-journalTime>200){journalTime=now;const journal=get('journal');journal.replaceChildren();if(Research.definitions[destination.kind]){const entry=document.createElement('li');entry.textContent=(Research.done(destination.kind)?'✓ ':'○ ')+Research.definitions[destination.kind].title;journal.append(entry);}for(const o of objects.filter(o=>o.id!=='exit')){const li=document.createElement('li');li.textContent=(DailyWoods.claims(destination.day)[o.id]?'✓ ':'○ ')+o.name;journal.append(li);}const mini=get('mini'),m=mini.getContext('2d');m.drawImage(terrain,0,0,mini.width,mini.height);for(const o of objects)oval(m,o.x/W*mini.width,o.y/H*mini.height,4,4,'#a67c54');oval(m,player.x/W*mini.width,player.y/H*mini.height,4,4,'#d65e66');}requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
 })();

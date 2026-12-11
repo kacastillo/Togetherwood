@@ -1,4 +1,4 @@
-// Local development only. Preview URLs never change the daily destination.
+// Local development only. Preview URLs never change the saved research trail.
 const Developer = (() => {
     const enabled = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
     const params = new URLSearchParams(location.search);
