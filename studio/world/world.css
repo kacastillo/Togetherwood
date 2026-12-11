@@ -58,3 +58,6 @@ dialog h2 { font: bold 22px Georgia, serif; margin: 5px 0 12px; }
     .tools button { padding: 7px; font-size: 12px; }
     .action { min-width: 68px; font-size: 12px; padding: 9px; }
 }
+
+.affinity { border-top: 1px solid #d8c5a2; padding-top: 6px; color: #587440; font-weight: 700; }
+#fruitBag { padding-left: 22px; line-height: 1.8; }

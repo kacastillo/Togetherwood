@@ -24,10 +24,11 @@ const locations = [
     { name: "Poppy's House", x: 1810, y: 550, kind: 'house', color: '#c28477' },
     { name: "Luna's House", x: 1810, y: 1050, kind: 'house', color: '#a4a0c9' }
 ];
+locations.push({ name: 'Willow Falls', x: 1700, y: 1680, kind: 'waterfall', color: '#78b7cd' });
 const villagers = [
     ['Maple', 'Rabbit', 0, 1, 650, 1160], ['Oliver', 'Human', 2, 5, 815, 815],
     ['Mochi', 'Cat', 4, 2, 440, 1890], ['Finn', 'Hybrid', 2, 0, 390, 480],
     ['Honey', 'Bear', 2, 3, 1130, 815], ['Willow', 'Deer', 1, 0, 1024, 280],
     ['Poppy', 'Dog', 1, 8, 1560, 440], ['Luna', 'Hybrid', 0, 2, 400, 1530]
 ];
-const routes = locations.slice(1).map(p => [[p.x, p.y + (p.kind === 'woods' ? 30 : 75)], [p.x, 1040], [1024, 1040]]);
+const routes = locations.slice(1).filter(p => p.kind !== 'waterfall').map(p => [[p.x, p.y + (p.kind === 'woods' ? 30 : 75)], [p.x, 1040], [1024, 1040]]);

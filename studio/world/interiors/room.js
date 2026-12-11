@@ -6,7 +6,7 @@
     const action = document.getElementById('action');
     const player = { x: 50, y: 88 };
     const furniture = [
-        { name: 'Bed', rect: [2, 35, 26, 58], point: [29, 59], message: 'Your cozy bed. Sleeping will be added with the day system.' },
+        { name: 'Bed', rect: [2, 35, 26, 58], point: [29, 59], message: 'Sleep to begin a new day.' },
         { name: 'Nightstand', rect: [28, 29, 38, 41], point: [35, 45], message: 'A little lamp and flowers.' },
         { name: 'Teddy bear', rect: [38, 32, 46, 41], point: [43, 45], message: 'A soft little friend.' },
         { name: 'Plant', rect: [62, 30, 73, 41], point: [67, 45], message: 'A happy houseplant.' },
@@ -30,6 +30,7 @@
     function interact() {
         const item = nearby();
         if (item?.name === 'Outside') { location.href = '../'; return; }
+        if (item?.name === 'Bed') { Nature.nextDay(); status.textContent = 'Rested! Day ' + Nature.data.day; messageUntil = performance.now()+3000; return; }
         status.textContent = item?.message || 'Walk closer to a piece of furniture.';
         messageUntil = performance.now()+3000;
     }
