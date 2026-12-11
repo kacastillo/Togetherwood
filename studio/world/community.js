@@ -11,7 +11,7 @@ const Community = (() => {
         { id: 'library', x: 815, y: 735, garden: 'Storybook Garden' },
         { id: 'north', x: 430, y: 735, garden: 'Moonflower Garden' },
         { id: 'east', x: 1820, y: 790, garden: 'Butterfly Garden' },
-        { id: 'west', x: 350, y: 940, garden: 'Magnolia Grove' },
+        { id: 'west', x: 230, y: 940, garden: 'Magnolia Grove' },
         { id: 'south', x: 650, y: 1750, garden: 'Blossom Grove' },
         { id: 'orchard', x: 1500, y: 1840, garden: 'Golden Orchard' }
     ];

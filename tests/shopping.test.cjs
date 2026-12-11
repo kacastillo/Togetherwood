@@ -1,0 +1,42 @@
+// Run from repository root: node tests/shopping.test.cjs
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const root = path.join(__dirname, '../studio/world');
+const context = vm.createContext({ console, localStorage: { getItem: () => null, setItem: () => {} }, location: { hostname:'localhost',search:'' }, URLSearchParams });
+for (const name of ['developer.js','nature.js','journal.js','economy.js','story.js','errands.js','shops/shopping.js']) {
+    vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),context,{ filename:name });
+}
+const run = code => vm.runInContext(code,context);
+assert.equal(run('Errands.accept()'),false);
+run('Story.data.finished=true; Economy.data.coins=100');
+assert.equal(run('Errands.accept()'),true);
+assert.equal(run('Errands.accept()'),false);
+assert.equal(run("Shopping.add('Grocery',1,'Milk')"),false);
+assert.equal(run("Shopping.add('Grocery',0,'Milk')"),true);
+assert.equal(run("Shopping.add('Grocery',0,'Butter')"),true);
+assert.equal(run('Errands.ready()'),false);
+assert.equal(run("Shopping.total('Grocery')"),20);
+assert.equal(run('Economy.data.coins'),100);
+run('Economy.data.coins=19');
+assert.equal(run("Shopping.pay('Grocery')"),false);
+assert.equal(run('Economy.data.coins'),19);
+assert.equal(run("Shopping.basket('Grocery').Milk"),1);
+assert.equal(run('Nature.data.bag.Milk'),undefined);
+run('Economy.data.coins=100');
+assert.equal(run("Economy.checkout('Grocery',{Milk:1,FakeItem:1})"),false);
+assert.equal(run("Economy.checkout('Grocery',{Milk:-1})"),false);
+assert.equal(run('Economy.data.coins'),100);
+assert.equal(run("Shopping.pay('Grocery')"),true);
+assert.equal(run("Shopping.pay('Grocery')"),false);
+assert.equal(run('Economy.data.coins'),80);
+assert.equal(run('Errands.ready()'),true);
+assert.equal(run('Errands.deliver()'),true);
+assert.equal(run('Errands.deliver()'),false);
+assert.equal(run('Economy.data.coins'),115);
+assert.equal(run('Nature.data.bag.Milk'),0);
+assert.equal(run('Nature.data.bag.Butter'),0);
+assert.equal(run("Journal.itemType('Milk')"),'Food');
+assert.equal(run("Object.entries(Shopping.sections).every(([shop,sections])=>Economy.shops[shop].goods.every(([name])=>Object.values(sections).flat().includes(name)))"),true);
+console.log('Shopping and errand transaction checks passed.');

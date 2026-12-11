@@ -61,7 +61,17 @@
     function renderTasks(){
         content.replaceChildren();
         const tabs=el('div',undefined,'journal-filters');
-        for(const name of ['Story','Wishes','Tasks','Dailies']){const b=el('button',name);b.onclick=()=>{taskTab=name;renderTasks();};tabs.append(b);}content.append(tabs);
+        for(const name of ['Story','Wishes','Errands','Tasks','Dailies']){const b=el('button',name);b.onclick=()=>{taskTab=name;renderTasks();};tabs.append(b);}content.append(tabs);
+        if(taskTab==='Errands') {
+            content.append(el('h3','Maple · A little baking errand'));
+            if(Errands.data.stage==='new')content.append(el('p','Speak to Maple after the village tour to receive a shopping request.'));
+            else if(Errands.data.stage==='complete')content.append(el('p','Delivered · 35 coins earned.'));
+            else {
+                for(const [name,n] of Object.entries(Errands.required))content.append(el('p',name+' · '+Math.min(Nature.data.bag[name]||0,n)+'/'+n+' purchased'));
+                content.append(el('p',Errands.ready()?'Return to Maple to deliver the ingredients.':'Visit the grocery, browse the dairy fridge and pay at checkout.'));
+            }
+            return;
+        }
         if(taskTab==='Wishes') {
             content.append(el('h3','Community Wishes'),el('p','Rare woodland residents: '+Community.data.residents.length+'/'+Community.rareSlots()+' unlocked slots (5 maximum)'));
             if(!Community.data.residents.length)content.append(el('p','Reconstruct the reading-room story in Memory Forest and meet the owl after reaching First Sprouts (Chapter 2). More residents will be added later.'));

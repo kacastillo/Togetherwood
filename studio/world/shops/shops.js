@@ -25,8 +25,8 @@
     // Tooltip hit areas use the same logical canvas coordinates as collision.
     const fixtureNames = {'plant rack':'Plant rack','seed shelf':'Seed shelf','workbench':'Potting workbench','fridge':'Refrigerated goods','bakery':'Bakery shelf','produce':'Fresh produce','pantry':'Pantry shelf','drinks':'Drink shelf','boba':'Boba preparation','oven':'Bakery oven','pastry':'Pastry display','table':'Table','booth':'Booth seating','books':'Bookshelf','armchair':'Reading chair','study':'Study table','doors':'Guest rooms','sofa':'Sofa','luggage':'Luggage storage','tools':'Tool display','crates':'Storage crates','lamp':'Lighting display','rug':'Decorative rug','cabinet':'Arcade cabinet','claw':'Crane machine','prizes':'Prize display'};
     const tooltip = $('fixtureTooltip');
-    const targets = plan.fixtures.map(([kind,x,y,w,h])=>({rect:[x,y,w,h],label:()=>fixtureNames[kind]||kind}));
-    targets.push({rect:plan.counter,label:()=>({Nursery:'Seeds & supplies',Library:'Library checkout',Hotel:'Reception',Arcade:'Prize counter'}[shop]||'Shop counter')});
+    const targets = plan.fixtures.map(([kind,x,y,w,h])=>({rect:[x,y,w,h],label:()=>(shop==='Grocery'&&kind==='fridge'?'Dairy fridge':fixtureNames[kind]||kind)}));
+    targets.push({rect:plan.counter,label:()=>({Grocery:'Checkout',Nursery:'Seeds & supplies',Library:'Library checkout',Hotel:'Reception',Arcade:'Prize counter'}[shop]||'Shop counter')});
     targets.push({rect:[plan.activity[0]-49,plan.activity[1]-16,98,32],label:()=>'Activities'});
     targets.push({rect:[346,613,108,35],label:()=>'Exit'});
     for(const [i,p] of plots.entries())targets.push({rect:[p.x-48,p.y-24,96,48],label:()=>{
@@ -55,12 +55,93 @@
     function show(title){held.clear();$('panelTitle').textContent=title;content.replaceChildren();if(!panel.open)panel.showModal();}
     function option(label,fn,disabled=false){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;b.onclick=fn;content.append(b);}
     function tools(){show('Tools');for(const tool of Story.tools)option(tool+(Story.data.equipped===tool?' · Equipped':Story.data.tools.includes(tool)?' · Equip':' · Locked'),()=>{Story.data.equipped=Story.data.equipped===tool?'':tool;Nature.save();panel.close();notify(Story.data.equipped||'Tool put away');},!Story.data.tools.includes(tool));}
-    function catalog(){held.clear();if(nursery&&Story.data.finished&&!Gardening.data.lesson){Gardening.lesson();notify('Gardening lesson complete! Shovel, watering can and 3 seeds received.');}if(Economy.shops[shop]||Economy.exchanges[shop])window.dispatchEvent(new CustomEvent('togetherwood-shop',{detail:shop}));else {ActivityUI.open(shop);};}
+    function legacyCatalog(){held.clear();if(nursery&&Story.data.finished&&!Gardening.data.lesson){Gardening.lesson();notify('Gardening lesson complete! Shovel, watering can and 3 seeds received.');}if(Economy.shops[shop]||Economy.exchanges[shop])window.dispatchEvent(new CustomEvent('togetherwood-shop',{detail:shop}));else {ActivityUI.open(shop);};}
     function plotAction(p){const state=Gardening.state(p.id);if(!Gardening.data.lesson){notify('Finish Maple’s tour, then visit the nursery counter.');return;}if(!state.dug){notify(Gardening.dig(p.id)?'Soil prepared. Press E again to plant.':'Equip your shovel first.');return;}if(!state.seed){show('Choose a seed');let available=0;for(const [seed,info] of Object.entries(Gardening.plants)){const n=Nature.data.bag[seed]||0;if(n>0){available++;option(`${seed} ×${n} · ${info.days} watered days`,()=>{if(Gardening.plant(p.id,seed)){panel.close();notify('Planted! Equip your watering can.');}});}}if(!available)content.textContent='Buy seeds at the nursery counter.';return;}if(Gardening.growth(state)>=Gardening.plants[state.seed].days){const crop=Gardening.harvest(p.id);notify(crop?'Harvested '+crop+'!':'Unable to harvest.');return;}held.clear();PlantCare.open(p.id,notify);}
-    function nearby(){if(Math.hypot(player.x-plan.activity[0],player.y-plan.activity[1])<45)return {label:'Shop challenge',run:()=>{held.clear();ActivityUI.open(shop);}};if(player.y>606&&Math.abs(player.x-400)<65)return {label:'Exit',run:()=>location.href='../'};if(Math.hypot(Math.max(cx-player.x,0,player.x-cx-cw),Math.max(cy-player.y,0,player.y-cy-ch))<30)return {label:'Speak to shopkeeper',run:catalog};const p=plots.find(p=>Math.hypot(player.x-p.x,player.y-p.y)<69);return p?{label:Gardening.action(p.id),run:()=>plotAction(p)}:null;}
-    $('counter').textContent=Economy.shops[shop]?'Shop catalog':shop==='Library'?'Library desk':shop==='Hotel'?'Reception':'Prize counter';
-    $('activity').hidden=false;$('activity').onclick=()=>{held.clear();ActivityUI.open(shop);};
-    $('exit').onclick=()=>location.href='../';$('tools').onclick=tools;$('counter').onclick=catalog;$('bag').onclick=()=>{show('Bag');for(const [name,n] of Journal.inventory()) {const p=document.createElement('div');p.textContent=name+' × '+n;content.append(p);}};
+    const hasShopping = !!Shopping.sections[shop];
+    const sectionLabel = (kind,index) => shop==='Grocery' && index===0 ? 'Dairy fridge' : fixtureNames[kind] || kind;
+    function paragraph(value) { const p=document.createElement('p');p.textContent=value;content.append(p);return p; }
+    function errandCard() {
+        show('Maple’s baking errand');
+        if (Errands.data.stage==='new') { paragraph('Talk to Maple in the village after the tutorial to receive an errand.');return; }
+        if (Errands.data.stage==='complete') { paragraph('Delivered! Maple has everything needed.');return; }
+        paragraph('Find the ingredients, pay at checkout, and deliver them to Maple.');
+        for (const [name,n] of Object.entries(Errands.required)) {
+            const paid=Nature.data.bag[name]||0, unpaid=Shopping.basket('Grocery')[name]||0;
+            paragraph(`${Shopping.icons[name]} ${name} · ${Math.min(paid,n)}/${n} paid${unpaid?' · '+unpaid+' in basket':''}`);
+        }
+        paragraph('Delivery reward: 35 coins.');
+    }
+    function browse(index) {
+        const kind=plan.fixtures[index][0];
+        show(sectionLabel(kind,index));
+        const goods=Shopping.goods(shop,index);
+        if (!goods.length) { paragraph('Nothing for sale on this display today.');return; }
+        paragraph('Select an item to place it in your unpaid basket.');
+        const active=shop==='Grocery'&&Errands.data.stage==='active';
+        if (active) paragraph('Maple’s list: Milk and Butter. Find the matching products.');
+        const grid=document.createElement('div');grid.className='product-grid';content.append(grid);
+        for (const [name,price] of goods) {
+            const b=document.createElement('button');b.type='button';b.className='product-card';
+            const icon=document.createElement('span');icon.className='product-icon';icon.textContent=Shopping.icons[name]||'🌱';
+            const label=document.createElement('strong');label.textContent=name;
+            const cost=document.createElement('small');cost.textContent=price+' coins';
+            const qty=document.createElement('small');qty.textContent='In basket: '+(Shopping.basket(shop)[name]||0);
+            b.append(icon,label,cost,qty);
+            b.onclick=()=>{if(Shopping.add(shop,index,name)){qty.textContent='In basket: '+Shopping.basket(shop)[name];feedback.textContent=name+' added. Pay at the counter.';}};
+            grid.append(b);
+        }
+        const feedback=paragraph('');feedback.setAttribute('role','status');
+        if(active&&index===0)option('Try picture matching',()=>matchDairy(index));
+        option('View basket',()=>basketPanel(false));
+    }
+    function matchDairy(index) {
+        const missing=Object.keys(Errands.required).filter(name=>(Nature.data.bag[name]||0)+(Shopping.basket(shop)[name]||0)<Errands.required[name]);
+        show('Find the requested groceries');
+        if(!missing.length){paragraph('Both ingredients are accounted for. Visit checkout, then Maple.');option('View basket',()=>basketPanel(false));return;}
+        const target=missing[0];
+        paragraph('Find the picture for: '+target);
+        const grid=document.createElement('div');grid.className='product-grid';content.append(grid);
+        const choices=Shopping.goods(shop,index).slice();
+        for(let i=choices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]];}
+        for(const [name] of choices){
+            const b=document.createElement('button');b.type='button';b.className='product-card product-icon';b.textContent=Shopping.icons[name];b.setAttribute('aria-label',name);
+            b.onclick=()=>{if(name!==target){feedback.textContent='Not quite — try another picture.';return;}if(Shopping.add(shop,index,name))matchDairy(index);};grid.append(b);
+        }
+        const feedback=paragraph('');feedback.setAttribute('role','status');
+        option('Back to normal shopping',()=>browse(index));
+    }
+    function basketPanel(atCounter, message='') {
+        show(atCounter?'Checkout':'Shopping basket');
+        if(message) paragraph(message);
+        const entries=Object.entries(Shopping.basket(shop));
+        if(!entries.length)paragraph('Your basket is empty. Browse the shelves to find items.');
+        for(const [name,n] of entries)option(`${Shopping.icons[name]||'•'} ${name} × ${n} · Remove one`,()=>{Shopping.remove(shop,name);basketPanel(atCounter);});
+        paragraph('Total: '+Shopping.total(shop)+' coins · Available: '+Economy.data.coins);
+        if(atCounter&&entries.length)option('Pay for basket',()=>{const ok=Shopping.pay(shop);basketPanel(true,ok?'Payment complete. Items are now in your bag.':'Unable to pay. Check balance or remove unavailable items.');},Economy.data.coins<Shopping.total(shop));
+        if(!atCounter)paragraph('Walk to the checkout counter to pay.');
+        if(atCounter)option('Sell items / exchange rewards',()=>{panel.close();window.dispatchEvent(new CustomEvent('togetherwood-shop',{detail:{shop,mode:'services'}}));});
+    }
+    function catalog() {
+        if(nursery&&Story.data.finished&&!Gardening.data.lesson){Gardening.lesson();notify('Gardening lesson complete! Shovel, watering can and 3 seeds received.');}
+        if(hasShopping)basketPanel(true);else legacyCatalog();
+    }
+    function nearby(){
+        if(Math.hypot(player.x-plan.activity[0],player.y-plan.activity[1])<38)return {label:'Shop challenge',run:()=>{held.clear();ActivityUI.open(shop);}};
+        if(player.y>606&&Math.abs(player.x-400)<65)return {label:'Exit',run:()=>location.href='../'};
+        const dist=([x,y,w,h])=>Math.hypot(Math.max(x-player.x,0,player.x-x-w),Math.max(y-player.y,0,player.y-y-h));
+        if(dist(plan.counter)<30)return {label:hasShopping?'Checkout':'Speak to shopkeeper',run:catalog};
+        const p=plots.find(p=>Math.hypot(player.x-p.x,player.y-p.y)<69);
+        if(p)return {label:Gardening.action(p.id),run:()=>plotAction(p)};
+        const fixtures=plan.fixtures.map((f,i)=>({f,i,d:dist(f.slice(1))})).filter(a=>a.d<32).sort((a,b)=>a.d-b.d);
+        for(const {f,i} of fixtures){
+            if(hasShopping&&Shopping.sections[shop][i])return {label:'Browse '+sectionLabel(f[0],i),run:()=>browse(i)};
+            if(['boba','oven','workbench','books','study','luggage','cabinet','claw'].includes(f[0]))return {label:'Try '+sectionLabel(f[0],i)+' activity',run:()=>{held.clear();ActivityUI.open(shop);}};
+        }
+        return null;
+    }
+    $('basket').hidden=!hasShopping;$('basket').onclick=()=>basketPanel(false);
+    $('errand').hidden=shop!=='Grocery';$('errand').onclick=errandCard;
+    $('exit').onclick=()=>location.href='../';$('tools').onclick=tools;$('bag').onclick=()=>{show('Bag');for(const [name,n] of Journal.inventory())paragraph(name+' × '+n);};
     $('action').onclick=()=>nearby()?.run();
     window.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;const k=map[e.key]||map[e.key.toLowerCase()];if(k){e.preventDefault();held.add(k);}if(e.key.toLowerCase()==='e'&&!e.repeat)nearby()?.run();});
     window.addEventListener('keyup',e=>held.delete(map[e.key]||map[e.key.toLowerCase()]));window.addEventListener('blur',()=>held.clear());

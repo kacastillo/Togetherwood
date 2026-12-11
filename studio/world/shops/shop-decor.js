@@ -45,7 +45,23 @@ const ShopDecor = (() => {
                 round(x+3,y+3,w-6,h-6,6,grain);round(x+6,y+5,w-12,4,2,'#fff0ce');
             };
             const shelf=(rows,drawItem)=>{frame();for(let r=0;r<rows;r++){const sy=y+8+r*(h-12)/rows, sh=(h-12)/rows;rect(x+8,sy,w-16,sh-4,'#8e684d');for(let j=0;j<Math.floor((w-16)/20);j++)drawItem(x+10+j*20,sy+sh-7,j,r);rect(x+5,sy+sh-5,w-10,4,light);}};
-            if(kind==='books'){shelf(h>100?4:2,(a,b,j,r)=>{const ht=15+(j*7+r*3)%10;round(a,b-ht,15,ht,2,palette[(j+r)%5]);rect(a+3,b-ht+4,9,2,'#fff0c0');});}
+            if(kind==='fridge') {
+                round(x,y,w,h,9,'#608e90');round(x+4,y+4,w-8,h-8,6,'#d7ebdf');
+                for(let j=0;j<5;j++) {
+                    const a=x+9+j*(w-18)/5, ww=(w-18)/5-4;
+                    round(a,y+8,ww,h-16,4,'#a4c9c7');rect(a+2,y+h-15,ww-4,3,'#f4f6df');
+                    for(let k=0;k<2;k++){
+                        const b=a+7+k*19, t=y+19;
+                        if(j===0){round(b,t+5,15,31,2,'#fff4dd');rect(b,t+12,15,13,'#86b6cc');g.fillStyle='#fff4dd';g.beginPath();g.moveTo(b,t+5);g.lineTo(b+7,t-1);g.lineTo(b+15,t+5);g.fill();rect(b+5,t-3,6,4,'#638eaf');}
+                        else if(j===1){round(b-1,t+16,18,15,2,'#f3d17a');rect(b+1,t+19,14,3,'#f9e7a4');}
+                        else if(j===2){round(b-1,t+17,18,14,3,'#c2a183');for(let z=0;z<3;z++)oval(b+2+z*5,t+18,3,5,'#f7e4c6');}
+                        else if(j===3){round(b,t+12,15,20,4,'#f8e8e5');rect(b-1,t+10,17,4,'#cc8f9c');rect(b+3,t+20,9,4,'#cc8f9c');}
+                        else {round(b,t+14,15,17,2,'#e9b860');oval(b+5,t+20,2,2,'#bd8c50');oval(b+10,t+26,2,2,'#bd8c50');}
+                    }
+                    rect(a+ww-3,y+10,2,h-20,'#f5ffff');
+                }
+            }
+            else if(kind==='books'){shelf(h>100?4:2,(a,b,j,r)=>{const ht=15+(j*7+r*3)%10;round(a,b-ht,15,ht,2,palette[(j+r)%5]);rect(a+3,b-ht+4,9,2,'#fff0c0');});}
             else if(kind==='pantry'||kind==='drinks'||kind==='bakery'||kind==='fridge'||kind==='seed shelf'||kind==='prizes'){shelf(h>120?4:3,(a,b,j,r)=>{const c=palette[(j+r)%5];if(kind==='seed shelf'){round(a,b-22,15,21,2,'#a98666');round(a+1,b-21,13,19,2,'#fff3d9');rect(a+2,b-20,11,4,c);oval(a+7,b-10,4,4,c);rect(a+7,b-7,1,3,'#76955c');}else if(kind==='bakery'){oval(a+8,b-6,9,7,'#c88a4d');rect(a+4,b-10,3,6,'#f4d69a');}else if(kind==='prizes'){oval(a+8,b-7,8,8,c);oval(a+3,b-14,4,4,c);oval(a+13,b-14,4,4,c);rect(a+5,b-8,2,2,ink);rect(a+11,b-8,2,2,ink);}else{if(kind==='drinks'||j%3===0){round(a+3,b-22,8,7,2,c);round(a,b-16,14,16,4,c);rect(a+4,b-24,6,3,'#f5e5cc');}else if(j%3===1){round(a,b-14,14,14,3,c);rect(a-1,b-17,16,4,'#f5e5cc');}else{round(a,b-20,14,20,2,c);rect(a+2,b-23,10,4,'#f5e5cc');}rect(a+2,b-10,10,6,'#fff2d6');}});if(kind==='fridge'){for(let a=x+5;a<x+w-10;a+=70){rect(a,y+4,2,h-8,'#d3eeeb');rect(a+3,y+4,6,h-8,'#c2e8e455');}}}
             else if(kind==='produce'){frame();for(let r=0;r<2;r++)for(let j=0;j<3;j++){const a=x+7+j*(w-14)/3,b=y+7+r*(h-14)/2,c=palette[(j+r+idx)%5];round(a,b,(w-20)/3,(h-20)/2,4,'#916640');for(let k=0;k<8;k++){const fx=a+9+k%4*12,fy=b+10+Math.floor(k/4)*15;if(j===1){oval(fx,fy+2,4,8,'#d89454');rect(fx-2,fy-7,4,5,'#688754');}else{oval(fx,fy,6,6,c);oval(fx-2,fy-2,2,2,'#fff4d5');rect(fx-1,fy-7,3,4,'#688754');}}}}
             else if(kind==='sofa'||kind==='booth'||kind==='armchair'){round(x,y,w,h,16,ink);round(x+4,y+3,w-8,h-8,13,shop==='Hotel'?'#b97e80':'#a5b78e');round(x+12,y+24,w-24,h-33,10,shop==='Hotel'?'#e5b4aa':'#d3dfb8');for(let j=1;j<3;j++)rect(x+j*w/3,y+28,2,h-40,'#a48575');round(x+7,y+7,23,24,6,'#f2d49f');}

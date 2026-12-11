@@ -35,4 +35,44 @@ for (const plot of Community.plots) {
     const status = Community.state(plot);
     locations.push({ ...plot, name: status === 'built' ? 'Library' : status === 'garden' ? plot.garden : status === 'reserved' ? 'Library project' : 'Open plot', kind: status === 'built' ? 'shop' : 'community', status, color:'#638b72' });
 }
-const routes = locations.slice(1).filter(p => !['waterfall','bridge'].includes(p.kind)).map(p => [[p.x, p.y + (p.kind === 'woods' ? 30 : 75)], [p.x, 1040], [1024, 1040]]);
+// Shared street network, with short front-door approaches rather than a
+// separate road from each destination to the center of town.
+const routes = [
+    [[1024,205],[1024,1495]],
+    [[520,510],[1710,510]],
+    [[520,510],[520,1160]],
+    [[220,865],[1820,865]],
+    [[230,1160],[1810,1160]],
+    [[1710,510],[1710,1495]],
+    [[520,1495],[1710,1495]],
+    [[420,1160],[420,1330],[460,1330],[460,1495],[520,1495]],
+    [[520,1495],[520,1915],[1500,1915]],
+    [[440,1915],[520,1915]],
+    [[1175,1495],[1175,1915]],
+    [[990,1915],[1024,1915],[1024,2000]],
+    [[1175,1740],[1650,1740],[1650,1718]],
+    [[1710,625],[1810,625]],
+    [[1190,375],[1024,375]],
+    [[390,475],[390,510],[520,510]],
+    [[460,1495],[460,1525],[400,1525]],
+    [[1350,1715],[1350,1740]]
+];
+const streetY = {
+    'Restaurant':865, 'Hotel':865, 'Nursery':1160, 'Grocery':1160,
+    'General Store':1495, 'Arcade':1495, 'Your Home':1915,
+    'Farm':510, "Maple's House":1160, "Oliver's House":510,
+    "Mochi's House":1915, "Finn's House":865, "Honey's House":510,
+    "Willow's House":375, "Poppy's House":625, "Luna's House":1160,
+    library:865, north:865, east:865, west:1160, south:1915, orchard:1915
+};
+// The west plot sits away from Maple's roof and front garden.
+// Empty plots get no driveway until they have an actual use.
+for (const p of locations) {
+    const y = streetY[p.id || p.name];
+    if (y === undefined || (p.kind === 'community' && p.status === 'empty')) continue;
+    if (['house','shop','farm'].includes(p.kind)) {
+        routes.push([[p.x,p.y+10],[p.x,y]]);
+    } else if (p.kind === 'community') {
+        routes.push([[p.x,p.y+42],[p.x,y]]);
+    }
+}
