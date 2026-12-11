@@ -21,6 +21,34 @@
     const counter={x:cx+cw/2,y:cy+ch/2};
     obstacles.push(plan.counter,...plan.fixtures.filter(f=>f[0]!=='rug').map(f=>f.slice(1)));
     for(const p of plots)obstacles.push([p.x-48,p.y-24,96,48]);
+    // Tooltip hit areas use the same logical canvas coordinates as collision.
+    const fixtureNames = {'plant rack':'Plant rack','seed shelf':'Seed shelf','workbench':'Potting workbench','fridge':'Refrigerated goods','bakery':'Bakery shelf','produce':'Fresh produce','pantry':'Pantry shelf','drinks':'Drink shelf','boba':'Boba preparation','oven':'Bakery oven','pastry':'Pastry display','table':'Table','booth':'Booth seating','books':'Bookshelf','armchair':'Reading chair','study':'Study table','doors':'Guest rooms','sofa':'Sofa','luggage':'Luggage storage','tools':'Tool display','crates':'Storage crates','lamp':'Lighting display','rug':'Decorative rug','cabinet':'Arcade cabinet','claw':'Crane machine','prizes':'Prize display'};
+    const tooltip = $('fixtureTooltip');
+    const targets = plan.fixtures.map(([kind,x,y,w,h])=>({rect:[x,y,w,h],label:()=>fixtureNames[kind]||kind}));
+    targets.push({rect:plan.counter,label:()=>({Nursery:'Seeds & supplies',Library:'Library checkout',Hotel:'Reception',Arcade:'Prize counter'}[shop]||'Shop counter')});
+    targets.push({rect:[plan.activity[0]-49,plan.activity[1]-16,98,32],label:()=>'Activities'});
+    targets.push({rect:[346,613,108,35],label:()=>'Exit'});
+    for(const [i,p] of plots.entries())targets.push({rect:[p.x-48,p.y-24,96,48],label:()=>{
+        const soil=Gardening.state(p.id),info=Gardening.plants[soil.seed];
+        return info?info.crop+(Gardening.growth(soil)>=info.days?' · Ready to harvest':''):soil.dug?'Prepared soil':['Flower','Herb','Vegetable'][Math.floor(i/4)]+' plot';
+    }});
+    let pointer=null;
+    function updateTooltip(){
+        if(!pointer||document.querySelector('dialog[open]')){tooltip.hidden=true;return;}
+        const bounds=canvas.getBoundingClientRect();
+        const x=(pointer.x-bounds.left)*canvas.width/bounds.width,y=(pointer.y-bounds.top)*canvas.height/bounds.height;
+        const target=targets.slice().reverse().find(({rect:[a,b,w,h]})=>x>=a&&x<=a+w&&y>=b&&y<=b+h);
+        tooltip.hidden=!target;
+        if(!target)return;
+        tooltip.textContent=target.label();
+        tooltip.style.left=Math.max(8,Math.min(window.innerWidth-tooltip.offsetWidth-8,pointer.x+12))+'px';
+        tooltip.style.top=Math.max(8,Math.min(window.innerHeight-tooltip.offsetHeight-8,pointer.y-tooltip.offsetHeight-10))+'px';
+    }
+    canvas.addEventListener('pointermove',e=>{pointer={x:e.clientX,y:e.clientY};updateTooltip();});
+    canvas.addEventListener('pointerdown',e=>{pointer={x:e.clientX,y:e.clientY};updateTooltip();});
+    canvas.addEventListener('pointerleave',()=>{pointer=null;tooltip.hidden=true;});
+    window.addEventListener('blur',()=>{pointer=null;tooltip.hidden=true;});
+    window.addEventListener('resize',()=>{pointer=null;tooltip.hidden=true;});
     function blocked(x,y){return x<55||x>745||y<116||y>642||obstacles.some(([a,b,w,h])=>x>a-9&&x<a+w+9&&y>b-6&&y<b+h+6);}
     function notify(t){$('notice').textContent=t;clearTimeout(notify.timer);notify.timer=setTimeout(()=>$('notice').textContent='',3800);}
     function show(title){held.clear();$('panelTitle').textContent=title;content.replaceChildren();if(!panel.open)panel.showModal();}
@@ -37,11 +65,21 @@
     window.addEventListener('keyup',e=>held.delete(map[e.key]||map[e.key.toLowerCase()]));window.addEventListener('blur',()=>held.clear());
     for(const b of document.querySelectorAll('[data-dir]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held.add(b.dataset.dir);};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>held.delete(b.dataset.dir);}
     function draw(){
-        ShopDecor.draw(shop,{rect,round,oval,text,pot});
-        if(nursery){for(const [i,p] of plots.entries()){const s=Gardening.state(p.id),info=Gardening.plants[s.seed],stage=Gardening.growth(s);round(p.x-48,p.y-24,96,48,7,'#a27a54');round(p.x-43,p.y-19,86,38,5,s.watered?.includes(Nature.civilDay())?'#8f7058':'#bc966f');for(let a=0;a<4;a++)rect(p.x-35+a*20,p.y+10,12,2,'#96704e');if(s.dug&&!s.seed)oval(p.x,p.y,13,5,'#785538');if(info){if(stage===0)oval(p.x,p.y,5,3,'#705139');else plant(p.x,p.y,info.color,stage>=info.days?3:1);}text(info?info.crop+(stage>=info.days?' · Ready':''):s.dug?'Prepared soil':(['Flower','Herb','Vegetable'][Math.floor(i/4)]+' plot'),p.x,p.y+43,12);}}
+        ShopDecor.draw(shop,{rect,round,oval,text,pot,g});
+        if(nursery){for(const [i,p] of plots.entries()){const s=Gardening.state(p.id),info=Gardening.plants[s.seed],stage=Gardening.growth(s);oval(p.x,p.y+24,50,7,'#74563c20');
+            round(p.x-48,p.y-24,96,48,7,'#a27a54');
+            round(p.x-45,p.y-21,90,42,6,'#ddba8c');
+            const soil=g.createLinearGradient(0,p.y-17,0,p.y+17);
+            const wet=s.watered?.includes(Nature.civilDay());
+            soil.addColorStop(0,wet?'#82634c':'#a88462');soil.addColorStop(1,wet?'#9b7c61':'#c8a47b');
+            round(p.x-40,p.y-16,80,32,5,soil);
+            for(let a=0;a<22;a++){const sx=p.x-35+(a*19+i*7)%70,sy=p.y-12+(a*11+i*3)%24;oval(sx,sy,1.5,1,a%3?'#9b79564d':'#e2c29a80');}
+            for(let a=0;a<4;a++)round(p.x-35+a*20,p.y+9,12,2,1,'#96704e');
+            for(const a of [-43,43]){oval(p.x+a,p.y-19,2,2,'#94704e');oval(p.x+a,p.y+19,2,2,'#94704e');}
+            round(p.x-39,p.y+19,78,2,1,'#f3d5a5');if(s.dug&&!s.seed)oval(p.x,p.y,13,5,'#785538');if(info){if(stage===0)oval(p.x,p.y,5,3,'#705139');else plant(p.x,p.y,info.color,stage>=info.days?3:1);}}}
 
 
 
         oval(player.x,player.y,13,5,'#5e755d55');if(img.complete&&img.naturalWidth)g.drawImage(img,player.x-20,player.y-52,40,52);if(Story.data.equipped==='Shovel'){rect(player.x+18,player.y-34,3,27,'#8e6345');round(player.x+13,player.y-10,12,10,3,'#8d9fa7');}if(Story.data.equipped==='Watering Can'){round(player.x+15,player.y-24,17,12,4,'#7ca99d');rect(player.x+29,player.y-29,4,10,'#7ca99d');}}
-    let last=performance.now();function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.querySelector('dialog[open]')){const dx=Number(held.has('right'))-Number(held.has('left')),dy=Number(held.has('down'))-Number(held.has('up')),v=145*dt/(Math.hypot(dx,dy)||1);if(!blocked(player.x+dx*v,player.y))player.x+=dx*v;if(!blocked(player.x,player.y+dy*v))player.y+=dy*v;}draw();const target=nearby();$('action').hidden=!target;$('action').textContent=target?target.label+' · E':'';requestAnimationFrame(frame);}requestAnimationFrame(frame);
+    let last=performance.now();function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.querySelector('dialog[open]')){const dx=Number(held.has('right'))-Number(held.has('left')),dy=Number(held.has('down'))-Number(held.has('up')),v=145*dt/(Math.hypot(dx,dy)||1);if(!blocked(player.x+dx*v,player.y))player.x+=dx*v;if(!blocked(player.x,player.y+dy*v))player.y+=dy*v;}draw();updateTooltip();const target=nearby();$('action').hidden=!target;$('action').textContent=target?target.label+' · E':'';requestAnimationFrame(frame);}requestAnimationFrame(frame);
 })();

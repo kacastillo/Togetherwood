@@ -3,3 +3,20 @@ body{margin:0;background:#71917a;overflow:hidden;font:16px system-ui;color:#5946
 .activity-dialog{width:min(440px,85vw);background:#fff4df;border:2px solid #b89b76;border-radius:18px;color:#594638;padding:20px;box-sizing:border-box}.activity-dialog>div{display:grid;gap:8px}.activity-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.activity-grid button{padding:7px 2px;min-height:42px;background:#dce7c6;font-size:14px}.activity-grid button.target{background:#e8c287}.activity-grid button.decoy{background:#e1d9e8}.activity-grid button.selected{outline:3px solid #b67c97;background:#f4c5d8}.plant-care{width:min(420px,85vw)}
 .order-prompt{background:#f3dfbf;border:1px solid #c6a77e;border-radius:18px;padding:16px;text-align:center;font-size:20px;min-height:45px}.activity-grid button{min-height:55px}.activity-dialog h2{color:#76563d}
 .boba-customer{padding:18px;background:#f4d8be;border:2px solid #bd9875;border-radius:20px;text-align:center;font-weight:650}.boba-station button{background:#f0dfc1;border-color:#ba9978}.boba-cup{text-align:center;background:#e6d9c2;border-radius:14px;padding:15px}.maze-tile{aspect-ratio:1;background:#f5e7c9;display:grid;place-items:center;color:#9168ae;font-weight:900;border-radius:3px}.maze-tile.wall{background:#7d9274}.maze-controls{display:flex;gap:6px;justify-content:center}.maze-controls button{min-width:48px}
+
+/* Hover descriptions float outside the canvas and never intercept movement. */
+#fixtureTooltip {
+    position: fixed;
+    z-index: 25;
+    pointer-events: none;
+    background: #fff8e9;
+    color: #79583f;
+    border: 1px solid #c6a485;
+    border-radius: 12px;
+    padding: 6px 12px;
+    box-shadow: 0 3px 10px #67472d24;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+#fixtureTooltip[hidden] { display: none; }
