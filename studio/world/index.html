@@ -3,15 +3,15 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Togetherwood · Village v0.9.2</title>
+    <title>Togetherwood · Village v0.9.5</title>
     <link rel="stylesheet" href="world.css">
 </head>
 <body>
     <main class="game">
         <canvas id="world" aria-label="Togetherwood village"></canvas>
         <header class="hud">
-            <div class="panel identity"><div id="avatar"></div><div><strong id="playerName">Villager</strong><small id="worldDay">Spring · Day 1</small><div class="energy" title="Energy: decorative placeholder"></div></div></div>
-            <div class="panel clock">✿ &nbsp; 9:30 AM <small>Spring · Sunny</small></div>
+            <div class="panel identity"><div id="avatar"></div><div><strong id="playerName">Villager</strong><small id="worldDay">Local date</small><div class="energy" title="Energy: decorative placeholder"></div></div></div>
+            <button class="panel clock" id="clock"><span id="clockTime">9:30 AM</span><small id="clockWeather">Spring · Clear</small><small>Climate preview ▾</small></button>
             <a class="panel home" href="../home/">⌂ Home</a>
         </header>
         <aside class="panel navigation">
@@ -30,6 +30,7 @@
             <div class="panel tools"><button id="bag">♧ Bag</button><button id="mapButton">◇ Map</button></div>
             <button id="interact" class="panel action">Explore <small>E</small></button>
         </div>
+        <dialog id="climateDialog"><h2>Living environment</h2><p>Preview lighting and weather without changing the real-world clock.</p><label>Time <select id="previewTime"><option value="live">Live clock</option><option value="360">Morning</option><option value="720">Day</option><option value="1080">Evening</option><option value="1320">Night</option></select></label><label>Weather <select id="previewWeather"><option value="live">Daily weather</option><option>Clear</option><option>Rain</option><option>Storm</option><option>Wind</option><option>Snow</option><option>Heat</option></select></label><p><button id="resetClimate">Return to live</button> <button id="closeClimate">Close</button></p></dialog>
         <div id="toast" role="status" hidden></div>
         <dialog id="mapDialog"><header><h2>❧ Togetherwood</h2><button id="closeMap">Close ×</button></header><canvas id="full" width="720" height="720" aria-label="Full world map"></canvas><p>◆ You &nbsp; · &nbsp; Named destinations and neighbor houses</p></dialog>
         <dialog id="bagDialog"><h2>Your bag</h2><p>Harvested fruit</p><ul id="fruitBag"></ul><form method="dialog"><button>Close</button></form></dialog>
@@ -46,6 +47,7 @@
     <script src="village.js"></script>
     <script src="nature.js"></script>
     <script src="waterways.js"></script>
+    <script src="climate.js"></script>
     <script src="world.js"></script>
 </body>
 </html>

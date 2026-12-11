@@ -17,7 +17,27 @@ const Nature = (() => {
     data.day = Math.max(1, Number(data.day) || 1);
     data.bag ||= {}; data.harvested ||= {}; data.drops ||= {};
     function save() { try { localStorage.setItem(key, JSON.stringify(data)); } catch {} }
-    function nextDay() { data.day++; save(); }
+    // Civil calendar days, independent of daylight-saving changes.
+    function civilDay(now = new Date()) {
+        return Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+    }
+    // Preserve remaining harvest cooldowns from the accelerated-clock beta.
+    if (data.clockMode !== 'local-calendar-v1') {
+        const oldDay = data.day;
+        const today = civilDay();
+        for (const id of Object.keys(data.harvested)) {
+            const age = Math.max(0, Math.min(3, oldDay - Number(data.harvested[id])));
+            data.harvested[id] = today - (Number.isFinite(age) ? age : 0);
+        }
+        data.clockMode = 'local-calendar-v1';
+        delete data.minute;
+    }
+    function syncDate(now = new Date()) {
+        const today = civilDay(now);
+        if (data.day !== today) { data.day = today; save(); }
+        return today;
+    }
+    syncDate();
     save();
-    return { data, affinity: affinities[data.affinity], save, nextDay };
+    return { data, affinity: affinities[data.affinity], save, syncDate, civilDay };
 })();
