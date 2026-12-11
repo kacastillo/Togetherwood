@@ -2,7 +2,6 @@
 const SIZE = 2048;
 const locations = [
     { name: 'Town Plaza', x: 1024, y: 1040, kind: 'plaza', color: '#81748c' },
-    { name: 'Library', x: 815, y: 735, kind: 'shop', color: '#638b72' },
     { name: 'Restaurant', x: 1130, y: 735, kind: 'shop', color: '#bd6a67' },
     { name: 'Hotel', x: 1500, y: 735, kind: 'shop', color: '#b77a9e' },
     { name: 'Nursery', x: 650, y: 1080, kind: 'shop', color: '#79a397' },
@@ -32,4 +31,8 @@ const villagers = [
     ['Honey', 'Bear', 2, 3, 1130, 815], ['Willow', 'Deer', 1, 0, 1024, 280],
     ['Poppy', 'Dog', 1, 8, 1560, 440], ['Luna', 'Hybrid', 0, 2, 400, 1530]
 ];
+for (const plot of Community.plots) {
+    const status = Community.state(plot);
+    locations.push({ ...plot, name: status === 'built' ? 'Library' : status === 'garden' ? plot.garden : status === 'reserved' ? 'Library project' : 'Open plot', kind: status === 'built' ? 'shop' : 'community', status, color:'#638b72' });
+}
 const routes = locations.slice(1).filter(p => !['waterfall','bridge'].includes(p.kind)).map(p => [[p.x, p.y + (p.kind === 'woods' ? 30 : 75)], [p.x, 1040], [1024, 1040]]);

@@ -131,9 +131,9 @@
         });
         place(image,p.x-w/2,p.y-h+15); solid(p.x-w/2+9,p.y-h+55,w-18,h-41);
     }
-    function fence(x,y,w) { for(let i=0;i<w;i+=16){box(t,x+i,y,4,12,'#6b4c3d');box(t,x+i+1,y,2,10,'#c5935f');if(i<w-16){box(t,x+i+4,y+3,12,3,'#98704b');box(t,x+i+4,y+8,12,2,'#98704b');}} }
+    function fence(x,y,w) { solid(x,y,w,12); for(let i=0;i<w;i+=16){box(t,x+i,y,4,12,'#6b4c3d');box(t,x+i+1,y,2,10,'#c5935f');if(i<w-16){box(t,x+i+4,y+3,12,3,'#98704b');box(t,x+i+4,y+8,12,2,'#98704b');}} }
     function bench(x,y) {const img=sprite(34,23,g=>{box(g,2,2,30,8,'#6e4f3c');box(g,4,3,26,5,'#c79762');box(g,1,11,32,6,'#855c40');box(g,3,11,28,4,'#d4a36c');box(g,4,17,3,5,'#6e4f3c');box(g,27,17,3,5,'#6e4f3c');});place(img,x,y);solid(x,y+11,34,12);}
-    function lamp(x,y){lights.push([x+8,y+10]);const img=sprite(16,39,g=>{box(g,6,10,4,28,'#645247');box(g,3,4,10,12,'#745d48');box(g,5,6,6,8,'#ffe3a0');polygon(g,[[1,5],[8,0],[15,5]],'#5e524b');box(g,3,36,10,3,'#645247');});place(img,x,y);}
+    function lamp(x,y){lights.push([x+8,y+10]);const img=sprite(16,39,g=>{box(g,6,10,4,28,'#645247');box(g,3,4,10,12,'#745d48');box(g,5,6,6,8,'#ffe3a0');polygon(g,[[1,5],[8,0],[15,5]],'#5e524b');box(g,3,36,10,3,'#645247');});place(img,x,y);solid(x+3,y+33,10,6);}
     function water(x,y,rx,ry){ellipse(t,x,y,rx+9,ry+9,'#76985b');ellipse(t,x,y,rx+4,ry+4,'#d4bc8b');ellipse(t,x,y,rx,ry,'#5896b4');ellipse(t,x,y,rx-5,ry-5,'#7bb8cd');for(let j=0;j<45;j++){const a=random()*6.28,r=Math.sqrt(random())*.84;box(t,x+Math.cos(a)*rx*r,y+Math.sin(a)*ry*r,6+random()*8,1,'#b4dce0');}}
     box(t,0,0,SIZE,SIZE,'#a9c875');
     for(let i=0;i<1700;i++){const x=random()*SIZE,y=random()*SIZE;ellipse(t,x,y,8+random()*40,5+random()*24,i%3===0?'#b5d184':'#a0bf6e');}
@@ -141,6 +141,19 @@
     // Main paths connect every destination, with grass shoulders.
     for(const r of routes){path(t,r,'#c1ac7c',39);path(t,r,'#e8d4a5',33);}
     for(let i=0;i<locations.length;i++){const p=locations[i]; if(['house','shop','farm'].includes(p.kind)){ellipse(t,p.x,p.y+17,p.kind==='shop'?91:72,41,'#c1d58d');path(t,[[p.x,p.y+8],[p.x,p.y+75]],'#e8d4a5',22);cottage(p);fence(p.x-70,p.y+30,49);fence(p.x+22,p.y+30,49);for(let j=0;j<12;j++){flower(t,p.x-65+j*12,p.y+25,j%2?'#f1b2c0':'#fff5dc');}}}
+    // Empty community plots stay open; only completed projects have buildings.
+    for (const p of locations.filter(p=>p.kind==='community')) {
+        if(p.status==='garden') {
+            ellipse(t,p.x,p.y,64,38,'#c8d99b');
+            for(let j=0;j<24;j++) { const a=j*2.4; flower(t,p.x+Math.cos(a)*55,p.y+Math.sin(a)*29,['#e6a6bd','#fff4ce','#c2b2e5'][j%3]); }
+            place(trees[p.id==='orchard'?2:6],p.x-28,p.y-69);solid(p.x-12,p.y-17,24,18);
+            bench(p.x+26,p.y+10);
+        } else if(p.status==='reserved') {
+            ellipse(t,p.x,p.y,60,30,'#d9c99d');fence(p.x-56,p.y-22,112);
+        } else {
+            ellipse(t,p.x,p.y,60,30,'#b9cf8b');
+        }
+    }
     // Fernbrook: shallow creek with a wide crossing for both garden paths.
     path(t,Waterways.creek,'#799b63',65);
     path(t,Waterways.creek,'#d6c49a',55);
@@ -168,8 +181,8 @@
     ellipse(t,390,425,13,9,'#927f70');polygon(t,[[381,426],[386,409],[391,417],[397,405],[400,426]],'#d78443');polygon(t,[[386,426],[391,415],[396,426]],'#ffe295');bench(410,440);
     for(let r=0;r<3;r++)for(let c=0;c<6;c++){const x=1445+c*14,y=420+r*15;box(t,x,y,12,12,'#967049');flower(t,x+3,y+2,'#b4d486');}fence(1440,475,88);
     for(let r=0;r<4;r++)for(let c=0;c<7;c++){const x=265+c*14,y=1385+r*15;box(t,x,y,12,12,'#a57f54');flower(t,x+3,y+2,r%2?'#edb4c8':'#fff3c9');}bench(280,1472); fence(260,1370,100);
-    solid(265,1385,96,57); solid(260,1370,100,12);
-    solid(1445,420,82,42); solid(1440,475,88,12);
+    solid(265,1385,96,57);
+    solid(1445,420,82,42);
     // Scatter vegetation away from walkways, buildings, and central plaza.
     function segmentDistance(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];const u=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-a[0]-u*dx,y-a[1]-u*dy);}
     // Furnish lots without blocking the path network.
@@ -182,9 +195,10 @@
             box(g, 3, 4, 18, 9, '#e1bd83');
             box(g, 7, 7, 10, 1, '#a47b51');
         });
-        place(img, x - 12, y - 26);
+        place(img, x - 12, y - 26); solid(x-3,y-5,6,6);
     }
     for (const p of locations) {
+        if(p.kind==='community')continue;
         const x = p.x + 48, y = p.y + 55;
         if (!onPath(x, y, 38)) { sign(x, y); lamp(x+20, y-22); }
         for (let k = 0; k < 16; k++) {

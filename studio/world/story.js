@@ -8,7 +8,7 @@ const Story = (() => {
         ['Grocery', 1450, 1155, 'Sell your harvest and find something delicious.'],
         ['Restaurant', 1130, 810, 'This is our village restaurant.'],
         ['Town Plaza', 1024, 1100, 'The plaza is the heart of the village.'],
-        ['Library', 815, 810, 'Discover books and learn about the world here.'],
+        ['Future library plot', 815, 810, 'One day, a woodland resident may help us build a library here.'],
         ['Hotel', 1500, 810, 'Travelers will stay at our hotel.'],
         ['Deep Woods', 1024, 260, 'Beyond these trees, a different mystery awaits every day.'],
         ['Your Home', 990, 1855, 'This is your new home! Visit the Nursery to learn gardening and receive your first tools.']

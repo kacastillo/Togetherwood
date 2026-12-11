@@ -54,6 +54,7 @@ const Journal = (() => {
             if (Object.values(Economy.shops).some(shop=>shop.goods.some(([item])=>item===name))) return Economy.type(name);
             if (Economy.price(name) && /petalpear|honeydrop/i.test(name)) return 'Fruit';
         }
+        if (["Memory Fragment","Rainbow Essence","Mirror Pearl","Cloud Cotton","Whisper Petal"].includes(name)) return "Collectible";
         if (/gem|crystal/i.test(name)) return 'Gem';
         if (/token|ribbon|petal/i.test(name)) return 'Collectible';
         if (/honey|beeswax/i.test(name)) return 'Material';

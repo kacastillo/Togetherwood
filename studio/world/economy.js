@@ -8,6 +8,7 @@ const Economy = (() => {
         'General Store': { accepts: ['Gem'], goods: [['Wooden Chair',65],['Petal Rug',90],['Reading Lamp',80],['Cozy Sofa',180],['Flower Shelf',110]] },
         'Nursery': { accepts: [], goods: [['Blossom Seeds',20],['Fern Seeds',15],['Flower Pot',35],['Fruit Sapling',75],['Hydrangea Bush',55],['Tulip Seeds',20],['Sunflower Seeds',25],['Lavender Seeds',30],['Carrot Seeds',15],['Basil Seeds',18],['Mint Seeds',18],['Tomato Seeds',22]] }
     };
+    if(Nature.data.community?.completed?.honey)shops.Restaurant.goods.push(['Honeycloud Pastry',45]);
     const prices = {'Jade Gem':120,'Amber Gem':150,'Rainbow Gem':200,'Honey':18,'Beeswax':12,'Blossom Flower':24,'Fern Frond':18,'Tulip':25,'Sunflower':28,'Lavender':30,'Carrot':20,'Basil':22,'Mint':22,'Tomato':28};
     const villageFruits = ['Blushbell','Lychee','Strawberry','Bumbleberry','Mulberry','Fig','Moonplum','Blueberry','Blackberry','Sunpetal','Guava','Apricot','Cloudberry Puff','White strawberry','Raspberry','Jadewisp','Kiwi','Gooseberry'];
     const special = ['Petalpear','Amberfig','Frostberry','Starplum','Honeydrop','Mistberry'];
@@ -20,7 +21,7 @@ const Economy = (() => {
         if(!allowed()||!validCount(n)||!shops[shop]?.accepts.includes(type(name))||!price(name)||(Nature.data.bag[name]||0)<n)return false;
         Nature.data.bag[name]-=n; data.coins+=price(name)*n; if(type(name)==='Crop') Journal.record('gardenSale',n); Nature.save(); return true;
     }
-    function stock(shop) { const goods=shops[shop]?.goods||[]; const offset=Nature.civilDay()%goods.length; if(shop==='Nursery')return goods; return goods.length<=3?goods:Array.from({length:3},(_,i)=>goods[(offset+i)%goods.length]); }
+    function stock(shop) { const goods=shops[shop]?.goods||[]; const offset=Nature.civilDay()%goods.length; if(shop==='Nursery'||shop==='Restaurant')return goods; return goods.length<=3?goods:Array.from({length:3},(_,i)=>goods[(offset+i)%goods.length]); }
     function buy(shop,name,n=1) {
         const listing=stock(shop).find(([item])=>item===name);
         if(!allowed()||!listing||!validCount(n)||data.coins<listing[1]*n)return false;

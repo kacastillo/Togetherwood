@@ -2,6 +2,7 @@
 (() => {
     const allowed=['Nursery','Grocery','General Store','Restaurant','Library','Hotel','Arcade'];
     const requested=new URLSearchParams(location.search).get('shop');
+    if(requested==='Library'&&!Community.available('Library')) { location.replace('../'); return; }
     const shop=allowed.includes(requested)?requested:'Nursery';
     const nursery=shop==='Nursery';
     const canvas=$('room'),g=canvas.getContext('2d'),panel=$('panel'),content=$('panelContent');

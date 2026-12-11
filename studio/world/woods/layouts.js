@@ -15,7 +15,12 @@ const WoodsLayouts = (() => {
         {name:'Honeycomb clusters', land:[oval(100,80,260,240),oval(400,80,260,240),oval(250,245,260,250),rect(270,205,220,85),trail], spots:[[230,190],[530,190],[380,345]]},
         {name:'Rocky quarry', land:[rect(100,95,290,240),rect(360,165,295,265),rect(275,300,210,200),trail], spots:[[575,240]]},
         {name:'Rectangular log arena', land:[arena,trail], spots:[[380,465]]},
-        {name:'Formal flower garden', land:[arena,trail], spots:[[380,465]]}
+        {name:'Formal flower garden', land:[arena,trail], spots:[[380,465]]},
+        {name:'Ancient memory clearing',land:[oval(90,60,580,440),trail],spots:[[220,220],[530,220]]},
+        {name:'Flower labyrinth',land:[rect(90,85,580,140),rect(90,190,170,250),rect(220,300,450,180),rect(490,190,180,150),trail],spots:[[175,170],[565,365]]},
+        {name:'Silver woodland',land:[rect(110,85,540,390),trail],spots:[[230,200],[530,340]]},
+        {name:'Mirror islands',water:true,land:[oval(75,65,610,440),trail],holes:[oval(280,180,200,125)],spots:[[180,215],[570,215]]},
+        {name:'Floating garden islands',water:true,land:[oval(75,80,290,320),oval(395,80,290,320),rect(300,245,160,65),rect(345,280,70,300)],spots:[[180,205],[570,205]]}
     ];
     function contains(shape,x,y,pad=0){
         const w=shape.w-2*pad,h=shape.h-2*pad;

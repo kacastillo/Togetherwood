@@ -61,7 +61,24 @@
     function renderTasks(){
         content.replaceChildren();
         const tabs=el('div',undefined,'journal-filters');
-        for(const name of ['Story','Tasks','Dailies']){const b=el('button',name);b.onclick=()=>{taskTab=name;renderTasks();};tabs.append(b);}content.append(tabs);
+        for(const name of ['Story','Wishes','Tasks','Dailies']){const b=el('button',name);b.onclick=()=>{taskTab=name;renderTasks();};tabs.append(b);}content.append(tabs);
+        if(taskTab==='Wishes') {
+            content.append(el('h3','Community Wishes'),el('p','Rare woodland residents: '+Community.data.residents.length+'/'+Community.rareSlots()+' unlocked slots (5 maximum)'));
+            if(!Community.data.residents.length)content.append(el('p','Meet the owl in Memory Forest after reaching two stars. More residents will be added later.'));
+            if(Story.data.finished&&!Object.hasOwn(Community.data.wishes,'honey')){
+                content.append(el('h3','Honey · The Perfect Dessert'),el('p','Help Honey develop a new signature pastry.'));
+                const start=el('button','Begin wish');start.onclick=()=>{Community.start('honey');renderTasks();};content.append(start);
+            }
+            const active=[...Community.data.residents];if(Object.hasOwn(Community.data.wishes,'honey'))active.push({id:'honey'});
+            for(const resident of active){
+                const def=Community.definitions[resident.id];if(!def)continue;
+                const index=Community.data.wishes[resident.id]||0;
+                content.append(el('h3',def.title),el('p',index+'/'+def.stages.length+' chapters completed'));
+                if(Community.data.completed[resident.id]){content.append(el('p',resident.id==='owl'?'Library opened!':'Honeycloud Pastry added to the restaurant menu!'));continue;}
+                const step=def.stages[index];content.append(el('p',step.label));
+                const button=el('button','Contribute');button.onclick=()=>{if(Community.advance(resident.id)){if(Community.data.completed[resident.id])location.reload();else renderTasks();}else{button.textContent='More materials or coins needed';}};content.append(button);
+            }return;
+        }
         if(taskTab==='Story'){const r=Story.rank();content.append(el('h3','Chapter 1 · A Place to Call Home'),el('p',Story.data.finished?'Village tour complete. '+(Nature.data.garden?.lesson?'Plant, water, harvest and sell your first crop.':'Visit the Nursery for your gardening tools and seeds.')+'':'Next stop: '+Story.stops[Story.data.step][0]),el('p','Tour progress: '+(Story.data.finished?Story.stops.length:Story.data.step)+'/'+Story.stops.length),el('p','Gardening: planted '+Math.min(1,Journal.data.totals.plant||0)+'/1 · watered '+Math.min(1,Journal.data.totals.water||0)+'/1 · harvested '+Math.min(1,Journal.data.totals.gardenHarvest||0)+'/1 · sold '+Math.min(1,Journal.data.totals.gardenSale||0)+'/1'),el('h3','Next star requirements'),el('p','Tour: '+(Story.data.finished?'Complete':'Incomplete')+' · Tasks '+r.tasks+'/5 · Daily rewards '+r.daily+'/3 · Tools '+Story.data.tools.length+'/2'));if(r.stars>=2)content.append(el('p','Further story chapters are coming soon.'));return;}
         for(const [heading,items,counts] of [['Important tasks',Journal.tasks,Journal.data.totals],['Daily tasks',Journal.dailies,Journal.day()]]){
             if((taskTab==='Tasks')!==(heading==='Important tasks'))continue;

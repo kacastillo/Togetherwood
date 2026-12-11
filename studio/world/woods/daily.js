@@ -8,10 +8,15 @@ const DailyWoods = (() => {
         { name:'Honeybloom Woods', ground:'#b9c989', leaf:'#9eb666', fruit:'Honeydrop', color:'#e9b850', description:'Wildflowers surround a sheltered spring.' },
         { name:'Fernwhistle Grove', ground:'#9fc19b', leaf:'#6d9d76', fruit:'Mistberry', color:'#91d4bf', description:'A green hideaway filled with ferns.' }
         ,{name:'Mystery Wood',ground:'#a1bd77',leaf:'#58855c',description:'A quiet clearing with a single hidden treasure.',kind:'mystery'},
-        {name:'Honeycomb Wood',ground:'#c4c987',leaf:'#839c52',description:'Golden hives and gentle buzzing bees.',kind:'honey'},
+        {name:'Honeycomb Kingdom',ground:'#c4c987',leaf:'#839c52',description:'Golden hives and gentle buzzing bees.',kind:'honey'},
         {name:'Gem Grove',ground:'#a2b592',leaf:'#638778',description:'A secluded clearing with a precious gem.',kind:'gem'},
         {name:'Timber Trouble',ground:'#a7bc79',leaf:'#477a50',description:'Dodge rolling logs for ten seconds.',kind:'timber'},
-        {name:'Petal Parade',ground:'#b3ce8c',leaf:'#729d69',description:'Reach the indicated flower every five seconds.',kind:'petal'}
+        {name:'Petal Parade',ground:'#b3ce8c',leaf:'#729d69',description:'Reach the indicated flower every five seconds.',kind:'petal'},
+        {name:'Memory Forest',ground:'#9ba9a1',leaf:'#9e91bd',description:'Recover forgotten stories and meet the woodland owl.',kind:'memory'},
+        {name:'Whispering Garden',ground:'#b3cb9c',leaf:'#d4a6c2',description:'Discover petals in a quiet magical garden.',kind:'whisper'},
+        {name:'Colorless Forest',ground:'#b5b8b2',leaf:'#929895',description:'Find a trace of color in a silent forest.',kind:'colorless'},
+        {name:'Reflection Lake',ground:'#a8c7cc',leaf:'#93b6be',description:'Discover a pearl beside mirrored waters.',kind:'reflection'},
+        {name:'Cloud Garden',ground:'#e2ddec',leaf:'#c1b3dd',description:'Follow the bridges between floating gardens.',kind:'cloud'}
     ];
     function current(now = new Date()) {
         const day = Nature.civilDay(now);

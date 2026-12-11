@@ -30,7 +30,11 @@
         if(k==='mystery'||k==='gem')objects=[{id:'chest',x:380,y:240,name:'Hidden chest',action:'Open chest',item:k==='gem'?'Jade Gem':'Woodland Token',count:k==='gem'?1:5},exit];
         else if(k==='honey')objects=[...[[230,190],[530,190],[380,340]].map(([x,y],i)=>({id:'hive'+i,x,y,name:'Honeycomb hive',action:'Gather honey',item:'Honey',count:2})),exit];
         else if(k==='timber'||k==='petal')objects=[{id:'trial',x:380,y:465,name:'Trial stone',action:'Start trial'},exit];
-        else objects=originalObjects;
+        else if(k==='memory')objects=[{id:'chest',name:'Lost memory',action:'Recover memory',item:'Memory Fragment'}, {id:'owl',name:'Woodland owl',action:'Speak with owl'},exit];
+        else if(['whisper','colorless','reflection','cloud'].includes(k)) {
+            const items={whisper:'Whisper Petal',colorless:'Rainbow Essence',reflection:'Mirror Pearl',cloud:'Cloud Cotton'};
+            objects=[{id:'chest',name:'Woodland discovery',action:'Collect discovery',item:items[k]}, {id:'token',name:'Woodland tokens',action:'Collect tokens',item:'Woodland Token',count:3},exit];
+        } else objects=originalObjects;
         layout=WoodsLayouts.layouts[destination.index];
         objects=objects.map((o,i)=>o.id==='exit'?{...o}:{...o,x:layout.spots[i][0],y:layout.spots[i][1]});
         get('trialStatus').hidden=true;
@@ -50,7 +54,7 @@
         for(const s of layout.land)shape(s,layout.water?'#d7c49a':'#76955b');
         for(const s of layout.land)shape({...s,x:s.x+3,y:s.y+3,w:s.w-6,h:s.h-6},destination.ground);
         for(const s of layout.holes||[])shape(s,'#568da8');
-        if(destination.index===2){rect(g,300,245,160,65,'#b58b60');for(let x=302;x<460;x+=10)rect(g,x,248,8,59,'#d3aa77');}
+        if(destination.index===2||destination.kind==='cloud'){rect(g,300,245,160,65,'#b58b60');for(let x=302;x<460;x+=10)rect(g,x,248,8,59,'#d3aa77');}
         line(g,[[380,570],[380,480]],'#dac99f',34);
         for(let i=0;i<2400;i++){const x=rand()*W,y=rand()*H;if(WoodsLayouts.walkable(layout,x,y))rect(g,x,y,2+rand()*4,1,i%3?'#577f5830':'#fff7c955');}
         if(destination.kind==='gem')for(const [x,y] of [[170,120],[610,340],[330,420]]){oval(g,x,y,20,9,'#7c887d');for(let j=0;j<3;j++){g.fillStyle=['#6b9ca5','#a7d9cd','#c5e8d9'][j];g.beginPath();g.moveTo(x-12+j*10,y);g.lineTo(x-8+j*10,y-28+j*5);g.lineTo(x+1+j*10,y-13);g.lineTo(x+4+j*10,y);g.fill();}obstacles.push({x,y,r:16});}
@@ -66,7 +70,13 @@
     function blocked(x,y){if(trial&&['countdown','running'].includes(trial.status))return x<88||x>672||y<90||y>465;return x<28||x>W-28||y<45||y>H-25||!WoodsLayouts.walkable(layout,x,y)||obstacles.some(o=>Math.hypot(x-o.x,y-o.y)<o.r)||objects.some(o=>o.id!=='exit'&&Math.hypot(x-o.x,y-o.y)<15);}
     let timer;
     function notify(text){get('toast').textContent=text;get('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>get('toast').hidden=true,3500);}
-    function interact(){if(trial&&['countdown','running'].includes(trial.status)){notify('Finish the trial first.');return;}const o=nearby();if(!o){notify('Follow the trails to discover something.');return;}if(o.id==='exit'){location.href='../';return;}if(o.id==='trial'){
+    function interact(){if(trial&&['countdown','running'].includes(trial.status)){notify('Finish the trial first.');return;}const o=nearby();if(!o){notify('Follow the trails to discover something.');return;}if(o.id==='exit'){location.href='../';return;}if(o.id==='owl') {
+            if(Community.data.residents.some(r=>r.id==='owl')){notify('The library wish is waiting in your village journal.');return;}
+            if(Developer.active){notify('Preview only: invitations are not saved.');return;}
+            if(!Nature.data.story?.finished||(Nature.data.story.stars||1)<2){notify('The owl hopes to meet you again when your village reaches two stars.');return;}
+            held.clear();const d=document.createElement('dialog');const h=document.createElement('h2');h.textContent='The keeper of forgotten stories';const p=document.createElement('p');p.textContent='I dream of a library where everyone can share the stories of these woods. Would you welcome me to your village?';d.append(h,p);
+            for(const [label,yes] of [['Invite the owl',true],['Maybe later',false]]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{if(yes)notify(Community.invite('owl')?'Invitation accepted! Open Wishes in your village journal.':'No available resident slot.');d.close();};d.append(b);}d.onclose=()=>d.remove();document.body.append(d);d.showModal();return;
+        }if(o.id==='trial'){
         if(DailyWoods.claims(destination.day).trial){notify('Reward already claimed today.');return;}
         player.x=380;player.y=410;trial=WoodlandTrials.create(destination.kind,performance.now(),destination.day);get('trialStatus').hidden=false;return;
         }const item=o.id==='fruit'?destination.fruit:o.item;if(DailyWoods.claim(destination,o.id,item,o.count||1)){if(o.id.startsWith('hive')){Nature.data.bag.Beeswax=(Nature.data.bag.Beeswax||0)+1;Nature.save();notify('Found 2 Honey and 1 Beeswax!');}else notify('Found '+(o.count||1)+' × '+item+'!');}else notify('Already discovered today. Come back tomorrow.');}
@@ -78,8 +88,11 @@
     document.querySelectorAll('[data-dir]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held.add(b.dataset.dir);};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>held.delete(b.dataset.dir);});
     function drawObject(o,now){const {x,y}=o,done=DailyWoods.claims(destination.day)[o.id];
         if(o.id==='fruit'){tree(ctx,x,y,destination.leaf);if(!done)for(const [dx,dy] of [[-15,-38],[15,-43],[0,-57]]){oval(ctx,x+dx,y+dy,6,6,destination.color);rect(ctx,x+dx,y+dy-8,2,4,'#5c8652');}}
-        if(o.id==='chest'){oval(ctx,x,y+4,24,6,'#53664966');rect(ctx,x-21,y-20,42,25,'#6c4939');rect(ctx,x-18,y-17,36,19,'#c29459');rect(ctx,x-19,y-20,38,9,done?'#6c4939':'#d9a96c');rect(ctx,x-3,y-11,6,8,'#f5d277');}
+        if(o.id==='chest'||o.id==='token'){oval(ctx,x,y+4,24,6,'#53664966');rect(ctx,x-21,y-20,42,25,'#6c4939');rect(ctx,x-18,y-17,36,19,'#c29459');rect(ctx,x-19,y-20,38,9,done?'#6c4939':'#d9a96c');rect(ctx,x-3,y-11,6,8,'#f5d277');}
         if(o.id==='wish'){oval(ctx,x,y,40,19,'#827f75');oval(ctx,x,y-5,36,16,'#c8c4b7');oval(ctx,x,y-7,30,12,'#77bbcc');rect(ctx,x-4,y-29,8,23,'#a5a9a6');oval(ctx,x,y-29,14,6,'#d7d4c8');for(let j=0;j<8;j++){const a=j*Math.PI/4;oval(ctx,x+Math.cos(a)*12,y-24+(now/90+j*3)%15,1.5,2,'#ecfaff');}}
+        if(o.id==='owl'){
+            oval(ctx,x,y,17,5,'#53664966');oval(ctx,x,y-16,15,19,'#967a62');oval(ctx,x-6,y-24,8,8,'#f3dfbc');oval(ctx,x+6,y-24,8,8,'#f3dfbc');oval(ctx,x-6,y-24,2,3,'#493d39');oval(ctx,x+6,y-24,2,3,'#493d39');rect(ctx,x-2,y-19,4,4,'#dbac64');
+        }
         if(o.id==='guest'){line(ctx,[[x-56,y+8],[x-34,y-36],[x-12,y+8]],'#795b4a',4);ctx.fillStyle='#d7a77a';ctx.beginPath();ctx.moveTo(x-56,y+8);ctx.lineTo(x-34,y-36);ctx.lineTo(x-12,y+8);ctx.fill();oval(ctx,x+22,y+5,12,5,'#87715b');oval(ctx,x+22,y-2,6,9+Math.sin(now/150)*2,'#efab59');if(visitor.complete&&visitor.naturalWidth)ctx.drawImage(visitor,x-14,y-40,28,36);}
         if(o.id.startsWith('hive')){tree(ctx,x,y,'#78964e');for(let j=0;j<5;j++)oval(ctx,x,y-36+j*5,15-Math.abs(2-j)*2,5,done?'#aa9560':'#e6b84f');oval(ctx,x,y-18,5,3,'#775634');for(let j=0;j<4;j++){const a=now/420+j*1.6,bx=x+Math.cos(a)*27,by=y-35+Math.sin(a*1.2)*16;oval(ctx,bx,by,4,2,'#eabf4c');rect(ctx,bx-1,by-2,2,4,'#594638');oval(ctx,bx,by-4,3,2,'#fff8dd');}}
         if(o.id==='trial'){oval(ctx,x,y,19,10,'#8a9381');oval(ctx,x,y-5,15,8,'#c1c9a5');ctx.fillStyle='#fff4cc';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText('✦',x,y-1);}

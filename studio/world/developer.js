@@ -4,6 +4,6 @@ const Developer = (() => {
     const params = new URLSearchParams(location.search);
     const raw = params.get('preview');
     const index = enabled && raw !== null && /^\d+$/.test(raw) ? Number(raw) : null;
-    const active = index !== null && index >= 0 && index < 11;
+    const active = index !== null && index >= 0 && index < 16;
     return { enabled, active, index };
 })();
