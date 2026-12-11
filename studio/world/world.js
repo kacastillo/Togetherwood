@@ -107,6 +107,8 @@
             else {for(const x of [18,116]){rect(x,113,9,17,'#55426c');rect(x+2,115,5,7,'#e9c66e');rect(x+2,124,5,2,'#d7a8e1');}}
         });
         place(image,p.x-w/2,p.y-h+15);
+        objects[objects.length-1].shop=p.name;
+        lights.push([p.x-36,p.y-28],[p.x+36,p.y-28]);
         // Match the original shop footprint so story routes and doorway triggers remain unchanged.
         solid(p.x-62,p.y-61,124,75);
     }
@@ -300,14 +302,20 @@
     });
     // Reserve a central passage; existing houses and farms stay outside this band.
     for(let y=0;y<225;y+=18){const w=300+(225-y)*1.6;ellipse(t,1024,y,w/2,45,'#41694d');}
-    path(t,[[1024,265],[1024,165],[1024,18]],'#45684c',66);
-    path(t,[[1024,265],[1024,165],[1024,18]],'#9b9e71',46);
-    for(let y=25;y<230;y+=12)for(let j=0;j<4;j++)box(t,1005+j*10+(y%3),y,5,3,'#b8b58a');
+    path(t,[[1024,265],[1024,190]],'#45684c',66);
+    path(t,[[1024,265],[1024,190]],'#9b9e71',46);
+    for(let y=195;y<230;y+=12)for(let j=0;j<4;j++)box(t,1005+j*10+(y%3),y,5,3,'#b8b58a');
     for(let row=0;row<4;row++)for(let i=0;i<9;i++){
         const x=770+i*64+(row%2)*15,y=48+row*51;
-        if(Math.abs(x-1024)<67)continue;
+        if(y>130 && Math.abs(x-1024)<67)continue;
         place(deepTree,x-50,y-112);solid(x-18,y-20,36,21);
     }
+    // Fill the former passage behind the arch with overlapping forest canopy.
+    for(const [x,y] of [[984,94],[1048,94],[1016,137],[1060,147],[978,145]]){
+        place(deepTree,x-50,y-112);
+    }
+    // The arch is an interaction gateway, not a walk-through corridor.
+    solid(940,0,168,181);
     for(const x of [964,1084]){lamp(x-8,174);}
     const arch=sprite(112,85,g=>{
         for(const x of [5,96]){box(g,x,22,11,60,'#4a4033');box(g,x+2,24,7,55,'#95734b');box(g,x-3,76,17,7,'#74796b');}
@@ -475,7 +483,7 @@
     }
 
     function nearMailbox(){return Math.hypot(player.x-1040,player.y-1845)<32;}
-    function atWoods(){return Math.abs(player.x-1024)<34 && player.y<190 && player.y>65;}
+    function atWoods(){return Math.abs(player.x-1024)<34 && player.y>=184 && player.y<=218;}
     let enteringWoods=false;
     function enterWoods(){if(enteringWoods)return;enteringWoods=true;Object.assign(player,{x:1024,y:252});save();Nature.save();keys.clear();location.href="woods/";}
     function nearShop(){return locations.find(p=>Object.hasOwn(Economy.shops,p.name)&&Math.hypot(player.x-p.x,player.y-p.y-24)<52);}
@@ -483,7 +491,23 @@
     $('interact').onclick=interact;$('bag').onclick=()=>{keys.clear();refreshBag();$('bagDialog').showModal();};
     function openMap(){keys.clear();drawMap($('full'),true);$('mapDialog').showModal();}
     $('expand').onclick=$('mapButton').onclick=openMap;$('mini').onclick=openMap;$('closeMap').onclick=()=>$('mapDialog').close();
-    function drawMap(target,full){const g=target.getContext('2d'),w=target.width,h=target.height;g.clearRect(0,0,w,h);const span=full?SIZE:650;const sx=full?0:Math.max(0,Math.min(SIZE-span,player.x-span/2)),sy=full?0:Math.max(0,Math.min(SIZE-span,player.y-span/2));g.imageSmoothingEnabled=false;g.drawImage(terrain,sx,sy,span,span,0,0,w,h);const fx=x=>(x-sx)/span*w,fy=y=>(y-sy)/span*h;g.textAlign='center';g.font=full?'bold 11px sans-serif':'bold 8px sans-serif';for(const p of locations){const x=fx(p.x),y=fy(p.y);if(x<8||x>w-8||y<8||y>h-8)continue;box(g,x-4,y-4,8,8,p.color);g.strokeStyle='#70543e';g.strokeRect(x-4,y-4,8,8);const name=p.name; if(full||Math.hypot(p.x-player.x,p.y-player.y)<220){g.fillStyle='#fff7e5';g.fillRect(x-g.measureText(name).width/2-2,y+7,g.measureText(name).width+4,full?13:10);g.fillStyle='#594638';g.fillText(name,x,y+(full?17:15));}}const x=fx(player.x),y=fy(player.y);polygon(g,[[x,y-7],[x+6,y],[x,y+7],[x-6,y]],'#fff9ef');polygon(g,[[x,y-5],[x+4,y],[x,y+5],[x-4,y]],'#c65f55');}
+    const mapSymbols = {'Nursery':'✿','Grocery':'B','General Store':'T','Restaurant':'R','Library':'L','Hotel':'H','Arcade':'★','Garden':'✿','Deep Woods':'▲','Campground':'△','Fishing Pond':'~','Your Home':'⌂','Willow Falls':'≈','Fernbrook Bridge':'═','Farm':'F','Town Plaza':'●'};
+    // Status and merchandise are drawn live, not baked into the storefront sprite.
+    function shopDetails(o, now, climate) {
+        const x=o.x,y=o.y, name=o.shop;
+        const staffed=climate.minute>=8*60&&climate.minute<20*60;
+        if(climate.minute<360||climate.minute>=1140){
+            for(const dx of [23,95]){box(ctx,x+dx+1,y+86,22,24,'#f6cd85');box(ctx,x+dx+11,y+85,2,26,'#ad855d');box(ctx,x+dx,y+97,24,2,'#ad855d');}
+        }
+        const stock=Economy.stock(name), label=stock.length?stock[0][0]:'Coming soon';
+        const status=stock.length?(staffed?'OPEN':'SELF-SERVICE'):'COMING SOON';
+        ctx.font='bold 7px sans-serif';ctx.textAlign='center';
+        box(ctx,x+47,y+78,48,10,'#66513f');box(ctx,x+48,y+79,46,8,stock.length?(staffed?'#c9df9e':'#f1d6a4'):'#ddd0bd');ctx.fillStyle='#514637';ctx.fillText(status,x+71,y+85);
+        if(stock.length){const width=Math.max(68,ctx.measureText(label).width+10);box(ctx,x+71-width/2,y+139,width,12,'#765b43');box(ctx,x+73-width/2,y+140,width-4,9,'#fff0d0');ctx.fillStyle='#594638';ctx.fillText(label,x+71,y+147);}
+        if(name==='Restaurant')for(let i=0;i<3;i++){const f=(now/900+i/3)%1;ellipse(ctx,x+116+f*9,y+7-f*20,3+f*4,2+f*3,`rgba(230,223,209,${(1-f)*.48})`);}
+        if(name==='Nursery')for(let i=0;i<3;i++){const f=(now/1500+i/3)%1;box(ctx,x+12+f*33,y+100+Math.sin(f*6.28)*12,3,2,'#f6cad6');}
+    }
+    function drawMap(target,full){const g=target.getContext('2d'),w=target.width,h=target.height;g.clearRect(0,0,w,h);const span=full?SIZE:650;const sx=full?0:Math.max(0,Math.min(SIZE-span,player.x-span/2)),sy=full?0:Math.max(0,Math.min(SIZE-span,player.y-span/2));g.imageSmoothingEnabled=false;g.drawImage(terrain,sx,sy,span,span,0,0,w,h);const fx=x=>(x-sx)/span*w,fy=y=>(y-sy)/span*h;g.textAlign='center';g.font=full?'bold 11px sans-serif':'bold 8px sans-serif';for(const p of locations){const x=fx(p.x),y=fy(p.y);if(x<8||x>w-8||y<8||y>h-8)continue;ellipse(g,x,y,7,7,'#fff5df');ellipse(g,x,y,6,6,p.color);g.save();g.font='bold 9px sans-serif';g.fillStyle='#fffaf0';g.fillText(mapSymbols[p.name]||'⌂',x,y+3);g.restore();const name=p.name; if(full||Math.hypot(p.x-player.x,p.y-player.y)<220){g.fillStyle='#fff7e5';g.fillRect(x-g.measureText(name).width/2-2,y+7,g.measureText(name).width+4,full?13:10);g.fillStyle='#594638';g.fillText(name,x,y+(full?17:15));}}const x=fx(player.x),y=fy(player.y);polygon(g,[[x,y-7],[x+6,y],[x,y+7],[x-6,y]],'#fff9ef');polygon(g,[[x,y-5],[x+4,y],[x,y+5],[x-4,y]],'#c65f55');}
     function resize(){canvas.width=Math.max(1,Math.round(canvas.clientWidth/2));canvas.height=Math.max(1,Math.round(canvas.clientHeight/2));ctx.imageSmoothingEnabled=false;}
     window.addEventListener('resize',resize);resize();
     // Lighting is drawn over the world, leaving the HUD readable.
@@ -542,7 +566,6 @@
     updateClimate();
     let last=performance.now(), mapTime=0, cameraX=player.x, cameraY=player.y;
     function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden&&!document.querySelector('dialog[open]'))Climate.advance(dt);const dx=Number(keys.has('right'))-Number(keys.has('left')),dy=Number(keys.has('down'))-Number(keys.has('up'));const moving=!!(dx||dy);if(moving&&!document.querySelector('dialog[open]')){const speed=95*dt/(Math.hypot(dx,dy)||1);if(!blocked(player.x+dx*speed,player.y))player.x+=dx*speed;if(!blocked(player.x,player.y+dy*speed))player.y+=dy*speed;}
-        if(Story.data.finished && moving && Math.abs(player.x-1024)<25 && player.y<115 && dy<0)enterWoods();
         guideTick(dt);
         for(const a of actors){if(a===guide&&!Story.data.finished)continue;const angle=now/4200+a.phase;const x=a.baseX+Math.cos(angle)*25,y=a.baseY+Math.sin(angle)*18;if(!blocked(x,y)){a.x=x;a.y=y;}}
         cameraX+=(player.x-cameraX)*Math.min(1,dt*9);cameraY+=(player.y-cameraY)*Math.min(1,dt*9);const cx=Math.round(Math.max(0,Math.min(SIZE-canvas.width,cameraX-canvas.width/2))),cy=Math.round(Math.max(0,Math.min(SIZE-canvas.height,cameraY-canvas.height/2)));
@@ -551,7 +574,8 @@
         drawWaterLife(now);
         const visible=objects.filter(o=>o.x+o.img.width>cx&&o.x<cx+canvas.width&&o.y+o.img.height>cy&&o.y<cy+canvas.height).map(o=>({...o,depth:o.y+o.img.height}));
         for(const a of [...actors,{...player,name:'',img:avatarImage}])visible.push({...a,actor:true,depth:a.y});visible.sort((a,b)=>a.depth-b.depth);
-        for(const o of visible){if(!o.actor){const sway=o.fruit&&o.shake>now?Math.round(Math.sin(now/25)*3):0;ctx.drawImage(o.img,Math.round(o.x+sway),Math.round(o.y));if(o.fruit&&ripe(o)){for(const [dx,dy] of [[-12,-43],[11,-38],[0,-52]])fruitIcon(ctx,o.baseX+dx+sway,o.baseY+dy,o.type);}continue;}ellipse(ctx,o.x,o.y,10,3,'#52694777');if(o.img.complete&&o.img.naturalWidth){const bob=(o.name||moving)?Math.round(Math.sin(now/140)*1.4):0;ctx.drawImage(o.img,Math.round(o.x-15),Math.round(o.y-39+bob),30,39);}if(o.name&&Math.hypot(o.x-player.x,o.y-player.y)<120){ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff5df';ctx.fillRect(o.x-ctx.measureText(o.name).width/2-2,o.y-49,ctx.measureText(o.name).width+4,10);ctx.fillStyle='#594638';ctx.fillText(o.name,o.x,o.y-41);}}
+        const climate=Climate.current();
+        for(const o of visible){if(!o.actor){const sway=o.fruit&&o.shake>now?Math.round(Math.sin(now/25)*3):0;ctx.drawImage(o.img,Math.round(o.x+sway),Math.round(o.y));if(o.shop)shopDetails(o,now,climate);if(o.fruit&&ripe(o)){for(const [dx,dy] of [[-12,-43],[11,-38],[0,-52]])fruitIcon(ctx,o.baseX+dx+sway,o.baseY+dy,o.type);}continue;}ellipse(ctx,o.x,o.y,10,3,'#52694777');if(o.img.complete&&o.img.naturalWidth){const bob=(o.name||moving)?Math.round(Math.sin(now/140)*1.4):0;ctx.drawImage(o.img,Math.round(o.x-15),Math.round(o.y-39+bob),30,39);}if(o.name&&Math.hypot(o.x-player.x,o.y-player.y)<120){ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff5df';ctx.fillRect(o.x-ctx.measureText(o.name).width/2-2,o.y-49,ctx.measureText(o.name).width+4,10);ctx.fillStyle='#594638';ctx.fillText(o.name,o.x,o.y-41);}}
         for(const drop of Object.values(Nature.data.drops)){for(let j=0;j<3;j++)fruitIcon(ctx,drop.x-8+j*8,drop.y+(j%2)*3,drop.type);}
         drawButterflies(now);
         ctx.restore();atmosphere(now,cx,cy);if(now-mapTime>180){mapTime=now;updateClimate();drawMap($('mini'),false);const near=[...locations].sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y));$('area').textContent=near[0].name; $('interact').innerHTML=near[0].name==='Your Home'&&Math.hypot(player.x-near[0].x,player.y-near[0].y)<85?'Enter home <small>E</small>':'Explore <small>E</small>'; if(atWoods())$('interact').innerHTML='Enter Deep Woods <small>E</small>'; const fruit=nearbyFruit();if(fruit&&!atWoods())$('interact').innerHTML=(fruit.drop?'Collect fruit':ripe(fruit.tree)?'Shake tree':'Inspect tree')+' <small>E</small>'; if(nearShop())$('interact').innerHTML='Visit shop <small>E</small>'; if(nearMailbox())$('interact').innerHTML='Check mail <small>E</small>'; $('nearby').textContent='Nearby: '+near.slice(1,4).map(p=>p.name).join(' · '); if(!Story.data.finished&&Math.hypot(player.x-guide.x,player.y-guide.y)<55)$('interact').innerHTML='Talk to Maple <small>E</small>'; $('interact').hidden=$('interact').textContent.trim()==='Explore E'; const objective=$('storyObjective'); objective.hidden=Story.data.finished; objective.textContent=Story.data.met?(guideReady?'Talk to Maple · ':'Follow Maple · ')+Story.stops[Story.data.step][0]:'Meet Maple at the village entrance';}

@@ -22,7 +22,7 @@
         {id:'guest',x:570,y:390,name:'Traveling visitor',action:'Receive gift',item:'Traveler Ribbon'},
         {id:'exit',x:380,y:530,name:'Village trail',action:'Return to village'}
     ];
-    let objects = [], trial = null;
+    let objects = [], trial = null, layout;
     const exit = originalObjects[4];
     function configure(){
         const k=destination.kind;
@@ -31,6 +31,8 @@
         else if(k==='honey')objects=[...[[230,190],[530,190],[380,340]].map(([x,y],i)=>({id:'hive'+i,x,y,name:'Honeycomb hive',action:'Gather honey',item:'Honey',count:2})),exit];
         else if(k==='timber'||k==='petal')objects=[{id:'trial',x:380,y:465,name:'Trial stone',action:'Start trial'},exit];
         else objects=originalObjects;
+        layout=WoodsLayouts.layouts[destination.index];
+        objects=objects.map((o,i)=>o.id==='exit'?{...o}:{...o,x:layout.spots[i][0],y:layout.spots[i][1]});
         get('trialStatus').hidden=true;
     }
     let obstacles = [];
@@ -42,21 +44,26 @@
     function tree(c,x,y,color){oval(c,x,y,25,7,'#42654b55');rect(c,x-5,y-35,10,35,'#795d46');rect(c,x-2,y-30,3,26,'#b89060');for(const [dx,dy,r] of [[-15,-36,20],[15,-37,20],[0,-53,25],[0,-31,24]]){oval(c,x+dx,y+dy,r,r*.8,'#48664e');oval(c,x+dx,y+dy-4,r-2,r*.7,color);oval(c,x+dx-4,y+dy-10,r*.45,r*.23,'#ffffff30');} }
     function build(){
         configure();seed=destination.day>>>0;obstacles=[];
-        rect(g,0,0,W,H,destination.ground);
-        for(let i=0;i<2400;i++){const x=rand()*W,y=rand()*H;rect(g,x,y,2+rand()*4,1,i%3?'#577f5830':'#fff7c955');}
-        const trails=[[[380,550],[380,130]],[[180,235],[380,260],[580,230]],[[380,420],[570,420]]];
-        if(!destination.kind)trails.forEach(p=>{line(g,p,'#ad9874',42);line(g,p,'#ead6a9',34);});
-        else {oval(g,380,285,310,240,'#6c915c');oval(g,380,285,268,205,destination.ground);line(g,[[380,560],[380,480]],'#d7c696',36);}
-        if(destination.kind==='gem')for(const [x,y] of [[170,120],[595,315],[150,410]]){oval(g,x,y,20,9,'#7c887d');for(let j=0;j<3;j++){g.fillStyle=['#6b9ca5','#a7d9cd','#c5e8d9'][j];g.beginPath();g.moveTo(x-12+j*10,y);g.lineTo(x-8+j*10,y-28+j*5);g.lineTo(x+1+j*10,y-13);g.lineTo(x+4+j*10,y);g.fill();}}
-        if(destination.kind)for(let i=0;i<32;i++){const a=i/32*Math.PI*2,x=380+Math.cos(a)*332,y=285+Math.sin(a)*257;if(y>480&&Math.abs(x-380)<65)continue;tree(g,x,y,i%4?destination.leaf:'#365e46');obstacles.push({x,y,r:19});}
-        for(let i=0;i<105;i++){const x=24+rand()*(W-48),y=55+rand()*(H-75);if((x>120&&x<640&&y>75&&y<550)||objects.some(o=>Math.hypot(x-o.x,y-o.y)<65))continue;tree(g,x,y,i%4?destination.leaf:'#749976');obstacles.push({x,y,r:18});}
-        for(let i=0;i<180;i++){const x=35+rand()*(W-70),y=35+rand()*(H-70);if(Math.abs(x-380)<28)continue;rect(g,x,y,2,5,'#668d59');oval(g,x,y-2,3,3,i%2?'#fff3cc':'#eca6be');}
+        rect(g,0,0,W,H,layout.water?'#568da8':'#365f49');
+        function shape(s,color){if(s.oval)oval(g,s.x+s.w/2,s.y+s.h/2,s.w/2,s.h/2,color);else rect(g,s.x,s.y,s.w,s.h,color);}
+        if(layout.water)for(let i=0;i<250;i++){const x=rand()*W,y=rand()*H;rect(g,x,y,5+rand()*15,1,'#95cbd2');}
+        for(const s of layout.land)shape(s,layout.water?'#d7c49a':'#76955b');
+        for(const s of layout.land)shape({...s,x:s.x+3,y:s.y+3,w:s.w-6,h:s.h-6},destination.ground);
+        for(const s of layout.holes||[])shape(s,'#568da8');
+        if(destination.index===2){rect(g,300,245,160,65,'#b58b60');for(let x=302;x<460;x+=10)rect(g,x,248,8,59,'#d3aa77');}
+        line(g,[[380,570],[380,480]],'#dac99f',34);
+        for(let i=0;i<2400;i++){const x=rand()*W,y=rand()*H;if(WoodsLayouts.walkable(layout,x,y))rect(g,x,y,2+rand()*4,1,i%3?'#577f5830':'#fff7c955');}
+        if(destination.kind==='gem')for(const [x,y] of [[170,120],[610,340],[330,420]]){oval(g,x,y,20,9,'#7c887d');for(let j=0;j<3;j++){g.fillStyle=['#6b9ca5','#a7d9cd','#c5e8d9'][j];g.beginPath();g.moveTo(x-12+j*10,y);g.lineTo(x-8+j*10,y-28+j*5);g.lineTo(x+1+j*10,y-13);g.lineTo(x+4+j*10,y);g.fill();}obstacles.push({x,y,r:16});}
+        for(let i=0;i<220;i++){const x=24+rand()*(W-48),y=55+rand()*(H-75);if(WoodsLayouts.walkable(layout,x,y)||objects.some(o=>Math.hypot(x-o.x,y-o.y)<65)||obstacles.some(o=>Math.hypot(x-o.x,y-o.y)<35))continue;if(layout.water)continue;tree(g,x,y,i%4?destination.leaf:'#284f3d');obstacles.push({x,y,r:18});}
+        for(let i=0;i<200;i++){const x=35+rand()*(W-70),y=35+rand()*(H-70);if(!WoodsLayouts.walkable(layout,x,y)||Math.abs(x-380)<28)continue;rect(g,x,y,2,5,'#668d59');oval(g,x,y-2,3,3,i%2?'#fff3cc':'#eca6be');}
+        if(destination.kind==='petal'){for(const f of WoodlandTrials.flowers)line(g,[[380,440],[f.x, f.y]],'#e0d3a6',14);}
+        if(destination.kind==='timber'){for(let x=90;x<680;x+=30){rect(g,x,85,15,3,'#d6bd8d');rect(g,x,463,15,3,'#d6bd8d');}}
         get('destination').textContent=destination.name;
-        get('description').textContent=destination.description;
+        get('description').textContent=destination.description+' · '+layout.name;
         get('date').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
     }
     function nearby(){return objects.find(o=>Math.hypot(player.x-o.x,player.y-o.y)<48);}
-    function blocked(x,y){if(trial&&['countdown','running'].includes(trial.status))return x<88||x>672||y<90||y>465;return x<28||x>W-28||y<45||y>H-25||obstacles.some(o=>Math.hypot(x-o.x,y-o.y)<o.r)||objects.some(o=>o.id!=='exit'&&Math.hypot(x-o.x,y-o.y)<15);}
+    function blocked(x,y){if(trial&&['countdown','running'].includes(trial.status))return x<88||x>672||y<90||y>465;return x<28||x>W-28||y<45||y>H-25||!WoodsLayouts.walkable(layout,x,y)||obstacles.some(o=>Math.hypot(x-o.x,y-o.y)<o.r)||objects.some(o=>o.id!=='exit'&&Math.hypot(x-o.x,y-o.y)<15);}
     let timer;
     function notify(text){get('toast').textContent=text;get('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>get('toast').hidden=true,3500);}
     function interact(){if(trial&&['countdown','running'].includes(trial.status)){notify('Finish the trial first.');return;}const o=nearby();if(!o){notify('Follow the trails to discover something.');return;}if(o.id==='exit'){location.href='../';return;}if(o.id==='trial'){
@@ -105,7 +112,7 @@
     function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const next=DailyWoods.current();if(next.day!==destination.day){destination=next;player.x=380;player.y=500;build();notify('A new daily destination has arrived!');}
         const dx=Number(held.has('right'))-Number(held.has('left')),dy=Number(held.has('down'))-Number(held.has('up'));const speed=110*dt/(Math.hypot(dx,dy)||1);if(!blocked(player.x+dx*speed,player.y))player.x+=dx*speed;if(!blocked(player.x,player.y+dy*speed))player.y+=dy*speed;
         updateTrial(now);
-        const cw=Math.max(1,Math.round(canvas.clientWidth/2)),ch=Math.max(1,Math.round(canvas.clientHeight/2));if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}ctx.imageSmoothingEnabled=false;const scale=Math.max(cw/W,ch/H);const vw=cw/scale,vh=ch/scale;const cx=Math.max(0,Math.min(W-vw,player.x-vw/2)),cy=Math.max(0,Math.min(H-vh,player.y-vh/2));ctx.setTransform(scale,0,0,scale,-cx*scale,-cy*scale);ctx.drawImage(terrain,0,0);drawTrial(now);objects.filter(o=>o.y<=player.y).forEach(o=>drawObject(o,now));oval(ctx,player.x,player.y,10,3,'#42654b77');if(avatar.complete&&avatar.naturalWidth)ctx.drawImage(avatar,player.x-15,player.y-39,30,39);objects.filter(o=>o.y>player.y).forEach(o=>drawObject(o,now));ctx.resetTransform();const hour=new Date().getHours();if(hour<6||hour>=19)rect(ctx,0,0,cw,ch,'#27345b55');
+        const cw=Math.max(1,Math.round(canvas.clientWidth/2)),ch=Math.max(1,Math.round(canvas.clientHeight/2));if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}ctx.imageSmoothingEnabled=false;const fit=destination.kind==='timber'||destination.kind==='petal';const scale=fit?Math.min(cw/W,ch/H):Math.max(cw/W,ch/H);const vw=cw/scale,vh=ch/scale;const cx=Math.max(0,Math.min(W-vw,player.x-vw/2)),cy=Math.max(0,Math.min(H-vh,player.y-vh/2));ctx.resetTransform();rect(ctx,0,0,cw,ch,'#365f49');ctx.setTransform(scale,0,0,scale,fit?(cw-W*scale)/2:-cx*scale,fit?(ch-H*scale)/2:-cy*scale);ctx.drawImage(terrain,0,0);drawTrial(now);objects.filter(o=>o.y<=player.y).forEach(o=>drawObject(o,now));oval(ctx,player.x,player.y,10,3,'#42654b77');if(avatar.complete&&avatar.naturalWidth)ctx.drawImage(avatar,player.x-15,player.y-39,30,39);objects.filter(o=>o.y>player.y).forEach(o=>drawObject(o,now));ctx.resetTransform();const hour=new Date().getHours();if(hour<6||hour>=19)rect(ctx,0,0,cw,ch,'#27345b55');
         const o=nearby();get('interact').textContent=(o?o.action:'Explore')+' · E';if(now-journalTime>200){journalTime=now;const journal=get('journal');journal.replaceChildren();for(const o of objects.filter(o=>o.id!=='exit')){const li=document.createElement('li');li.textContent=(DailyWoods.claims(destination.day)[o.id]?'✓ ':'○ ')+o.name;journal.append(li);}const mini=get('mini'),m=mini.getContext('2d');m.drawImage(terrain,0,0,mini.width,mini.height);for(const o of objects)oval(m,o.x/W*mini.width,o.y/H*mini.height,4,4,'#a67c54');oval(m,player.x/W*mini.width,player.y/H*mini.height,4,4,'#d65e66');}requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);

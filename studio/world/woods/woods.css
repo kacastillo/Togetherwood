@@ -4,3 +4,11 @@
 #journal { padding-left: 22px; font-size: 12px; line-height: 1.8; }
 @media(max-width: 600px) { .navigation { width: 145px; } .titlePanel strong { font-size: 16px; } .titlePanel { padding: 8px; } #journal { font-size: 10px; } }
 #trialStatus { padding: 9px; margin: 8px 0; background: #e4ebcc; border-radius: 9px; font-weight: bold; font-size: 13px; }
+
+/* Keep discoveries out of the play area until requested. */
+.navigation:has(#discoveryTab:not([open])) { width: max-content; max-width: 45vw; padding: 6px 10px; }
+#discoveryTab summary { cursor: pointer; font-weight: 700; font-size: 13px; padding: 5px 2px; }
+#discoveryTab[open] { max-height: 55dvh; overflow-y: auto; }
+#discoveryTab summary:focus-visible { outline: 2px solid #476c35; outline-offset: 2px; }
+#trialStatus { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); max-width: 42vw; text-align: center; pointer-events: none; z-index: 2; margin: 0; }
+@media(max-width: 700px) { #trialStatus { top: auto; bottom: 100px; max-width: 75vw; } }

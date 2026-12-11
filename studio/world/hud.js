@@ -6,6 +6,8 @@
     const nav = document.querySelector('.navigation');
     function button(text, action) { const b=document.createElement('button'); b.textContent=text; b.onclick=action; return b; }
     if(dock){
+        dock.style.setProperty('left', '14px', 'important');
+        dock.style.setProperty('right', 'auto', 'important');
         dock.append(get('bag'),get('mapButton'));
         const toggle=button('☰ Menu',()=>{dock.classList.toggle('collapsed');localStorage.setItem('tw.sidebar.closed',dock.classList.contains('collapsed'));});
         dock.prepend(toggle);
