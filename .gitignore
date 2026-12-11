@@ -4,3 +4,8 @@ phaser/
 game/shots/
 game/play/
 .phaser/
+
+# Local studio backups
+/studio-backup/
+/studio-*-backup/
+/studio-backup-*/
