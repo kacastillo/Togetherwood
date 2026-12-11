@@ -77,6 +77,7 @@ function renderAvatar(s, view = 'full') {
         body += P('M134 226L220 298L213 306L128 235Z', '#b38a66') + R(200, 292, 42, 39, 9, '#b38a66') + P('M200 300Q220 317 242 300V293H200Z', '#caa27c') + E(221, 306, 4, 4, '#f9e6ce');
     if (s.accessory === 'Scarf')
         body += P('M142 211Q170 225 198 211L201 233Q171 244 139 233Z', '#dba99c') + P('M186 233L206 232L207 278L192 269Z', '#dba99c');
+    body += "</g>"; // Close the body-proportion transform before drawing the head.
     let head = ears;
     if (!animal || s.species === 'Hybrid')
         head += E(75, 159, 20, 24, face) + E(265, 159, 20, 24, face) + line('M66 158Q78 145 83 165M274 158Q262 145 257 165', 'stroke="#c28d79" stroke-width="2"');

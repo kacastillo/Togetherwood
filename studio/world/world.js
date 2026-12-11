@@ -72,7 +72,14 @@
     try{const saved=JSON.parse(localStorage.getItem('togetherwood.world.position.v1'));if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)&&saved.x>20&&saved.y>20&&saved.x<SIZE-20&&saved.y<SIZE-20)Object.assign(player,saved);}catch{}
     function blocked(x,y){return x<18||y<18||x>SIZE-18||y>SIZE-18||obstacles.some(o=>x+6>o.x&&x-6<o.x+o.w&&y+3>o.y&&y-3<o.y+o.h);}
     if(blocked(player.x,player.y))Object.assign(player,{x:1024,y:1155});
-    function actorImage(profile){const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(renderAvatar(profile));return img;}
+    function actorImage(profile) {
+        const img = new Image();
+        // Explicit intrinsic dimensions make SVG rasterization consistent across browsers.
+        const svg = renderAvatar(profile).replace('<svg ', '<svg width="370" height="475" ');
+        img.onerror = () => console.error('Could not decode villager sprite:', profile.species);
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        return img;
+    }
     const avatarImage=actorImage(state);
     const actors=villagers.map(([name,species,fur,cloth,x,y],i)=>({name,x,y,baseX:x,baseY:y,phase:i*1.7,img:actorImage({...defaults,species,fur,cloth,hairColor:i%10,accessory:'None',hat:'None'})}));
     $('playerName').textContent=state.name||'Villager';$('avatar').innerHTML=renderAvatar(state,'face');
@@ -84,7 +91,7 @@
     function save(){try{localStorage.setItem('togetherwood.world.position.v1',JSON.stringify(player));}catch{}}
     window.addEventListener('pagehide',save);setInterval(save,2000);
     let toastTimer;
-    function interact(){const npc=actors.find(a=>Math.hypot(a.x-player.x,a.y-player.y)<42);const nearest=[...locations].sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];$('toast').textContent=npc?`${npc.name} is enjoying the village. Conversations are coming later.`:Math.hypot(nearest.x-player.x,nearest.y-player.y)<100?`${nearest.name} · Interior interactions coming later.`:'Explore the paths to discover more places.';$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2400);}
+    function interact(){const home=locations.find(p=>p.name==='Your Home'); if(Math.hypot(player.x-home.x,player.y-home.y)<85){save();keys.clear();location.href='interiors/';return;} const npc=actors.find(a=>Math.hypot(a.x-player.x,a.y-player.y)<42);const nearest=[...locations].sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];$('toast').textContent=npc?`${npc.name} is enjoying the village. Conversations are coming later.`:Math.hypot(nearest.x-player.x,nearest.y-player.y)<100?`${nearest.name} · Interior interactions coming later.`:'Explore the paths to discover more places.';$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2400);}
     $('interact').onclick=interact;$('bag').onclick=()=>{keys.clear();$('bagDialog').showModal();};
     function openMap(){keys.clear();drawMap($('full'),true);$('mapDialog').showModal();}
     $('expand').onclick=$('mapButton').onclick=openMap;$('mini').onclick=openMap;$('closeMap').onclick=()=>$('mapDialog').close();
@@ -99,7 +106,7 @@
         const visible=objects.filter(o=>o.x+o.img.width>cx&&o.x<cx+canvas.width&&o.y+o.img.height>cy&&o.y<cy+canvas.height).map(o=>({...o,depth:o.y+o.img.height}));
         for(const a of [...actors,{...player,name:'',img:avatarImage}])visible.push({...a,actor:true,depth:a.y});visible.sort((a,b)=>a.depth-b.depth);
         for(const o of visible){if(!o.actor){ctx.drawImage(o.img,Math.round(o.x),Math.round(o.y));continue;}ellipse(ctx,o.x,o.y,10,3,'#52694777');if(o.img.complete&&o.img.naturalWidth){const bob=(o.name||moving)?Math.round(Math.sin(now/140)*1.4):0;ctx.drawImage(o.img,Math.round(o.x-15),Math.round(o.y-39+bob),30,39);}if(o.name&&Math.hypot(o.x-player.x,o.y-player.y)<120){ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff5df';ctx.fillRect(o.x-ctx.measureText(o.name).width/2-2,o.y-49,ctx.measureText(o.name).width+4,10);ctx.fillStyle='#594638';ctx.fillText(o.name,o.x,o.y-41);}}
-        ctx.restore();if(now-mapTime>180){mapTime=now;drawMap($('mini'),false);const near=[...locations].sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y));$('area').textContent=near[0].name;$('nearby').textContent='Nearby: '+near.slice(1,4).map(p=>p.name).join(' · ');}
+        ctx.restore();if(now-mapTime>180){mapTime=now;drawMap($('mini'),false);const near=[...locations].sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y));$('area').textContent=near[0].name; $('interact').innerHTML=near[0].name==='Your Home'&&Math.hypot(player.x-near[0].x,player.y-near[0].y)<85?'Enter home <small>E</small>':'Explore <small>E</small>'; $('nearby').textContent='Nearby: '+near.slice(1,4).map(p=>p.name).join(' · ');}
         requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
