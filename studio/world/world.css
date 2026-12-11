@@ -86,7 +86,7 @@ dialog h2 { font: bold 22px Georgia, serif; margin: 5px 0 12px; }
 .journal-letter small { margin-top:8px; color:#78795c; }
 @media(max-width:700px){ .journal-dock {left:8px;top:75px;gap:4px;} .journal-dock button{font-size:11px;padding:6px 8px;} }
 /* Compact HUD: side navigation and centered tools. */
-.journal-dock {left:auto;right:14px;top:auto;bottom:78px;z-index:4;gap:4px;}
+.journal-dock {left:14px;right:auto;top:auto;bottom:18px;z-index:4;gap:4px;max-height:calc(100dvh - 180px);overflow-y:auto;}
 .journal-dock.collapsed button:not(:first-child){display:none;}
 .journal-dock button{padding:7px 11px;font-size:12px;}
 .tools {position:absolute;left:50%;transform:translateX(-50%);bottom:0;}
@@ -98,4 +98,7 @@ dialog h2 { font: bold 22px Georgia, serif; margin: 5px 0 12px; }
 #storyObjective{position:absolute;top:91px;left:14px;max-width:260px;padding:9px 13px;font-size:13px;}
 #storyStars{color:#a47825;}
 #toolList{display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:8px;margin:12px 0;}
-@media(max-width:700px){.journal-dock{left:auto;right:8px;bottom:60px;top:auto;}.journal-dock button{padding:5px 8px;font-size:11px;}#storyObjective{left:8px;top:76px;max-width:42vw;font-size:11px;}.navigation{max-width:40vw;}}
+@media(max-width:700px){.journal-dock{left:8px;right:auto;bottom:105px;top:auto;max-height:calc(100dvh - 245px);}.journal-dock button{padding:5px 8px;font-size:11px;}#storyObjective{left:8px;top:76px;max-width:42vw;font-size:11px;}.navigation{max-width:40vw;}}
+
+/* Keep the sidebar above the movement pad on touch devices. */
+@media (pointer: coarse) { .journal-dock { bottom: 110px; max-height: calc(100dvh - 270px); } }
