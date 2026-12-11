@@ -16,10 +16,12 @@ const DailyWoods = (() => {
     function current(now = new Date()) {
         const day = Nature.civilDay(now);
         const index = ((day + Nature.data.affinity) % destinations.length + destinations.length) % destinations.length;
-        return { ...destinations[index], day, index };
+        const selected = Developer.active ? Developer.index : index;
+        return { ...destinations[selected], day, index: selected };
     }
+    const previewClaims = {};
     function claims(day) {
-        const all = Nature.data.woodsClaims ||= {};
+        const all = Developer.active ? previewClaims : (Nature.data.woodsClaims ||= {});
         return all[day] ||= {};
     }
     function claim(destination, id, item, count = 1) {
@@ -28,6 +30,8 @@ const DailyWoods = (() => {
         if (record[id]) return false;
         record[id] = true;
         Nature.data.bag[item] = (Nature.data.bag[item] || 0) + count;
+        Journal.record("discovery");
+        if (id === "trial") Journal.record("trial");
         Nature.save();
         return true;
     }

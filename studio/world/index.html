@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Togetherwood · Village v0.9.7</title>
+    <title>Togetherwood · Village v0.10.1</title>
     <link rel="stylesheet" href="world.css">
 </head>
 <body>
@@ -31,7 +31,7 @@
             <button id="interact" class="panel action">Explore <small>E</small></button>
         </div>
         <dialog id="climateDialog"><h2>Living environment</h2><p>Preview lighting and weather without changing the real-world clock.</p><label>Time <select id="previewTime"><option value="live">Live clock</option><option value="360">Morning</option><option value="720">Day</option><option value="1080">Evening</option><option value="1320">Night</option></select></label><label>Weather <select id="previewWeather"><option value="live">Daily weather</option><option>Clear</option><option>Rain</option><option>Storm</option><option>Wind</option><option>Snow</option><option>Heat</option></select></label><p><button id="resetClimate">Return to live</button> <button id="closeClimate">Close</button></p></dialog>
-        <div id="toast" role="status" hidden></div>
+        <div id="storyObjective" class="panel"></div><dialog id="storyDialogue"><h2>Maple</h2><p></p><button>Continue</button></dialog><div id="toast" role="status" hidden></div>
         <dialog id="mapDialog"><header><h2>❧ Togetherwood</h2><button id="closeMap">Close ×</button></header><canvas id="full" width="720" height="720" aria-label="Full world map"></canvas><p>◆ You &nbsp; · &nbsp; Named destinations and neighbor houses</p></dialog>
         <dialog id="bagDialog"><h2>Your bag</h2><p>Collected items</p><ul id="fruitBag"></ul><form method="dialog"><button>Close</button></form></dialog>
     </main>
@@ -45,9 +45,18 @@
     <script src="character-profile.js"></script>
     <script src="character-renderer.js"></script>
     <script src="village.js"></script>
+    <script src="developer.js"></script>
     <script src="nature.js"></script>
+<script src="journal.js"></script>
+<script src="economy.js"></script>
+<script src="story.js"></script>
     <script src="waterways.js"></script>
     <script src="climate.js"></script>
     <script src="world.js"></script>
+    <script src="woods/daily.js"></script>
+    <script src="developer-menu.js"></script>
+<script src="journal-ui.js"></script>
+<script src="economy-ui.js"></script>
+<script src="hud.js"></script>
 </body>
 </html>

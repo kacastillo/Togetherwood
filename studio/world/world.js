@@ -289,11 +289,87 @@
         img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
         return img;
     }
+    const mailboxSprite=sprite(25,32,g=>{box(g,10,15,5,16,"#79573e");box(g,2,5,21,15,"#75523d");box(g,3,3,19,14,"#c78d85");box(g,5,5,15,10,"#e3b2a1");box(g,8,8,9,2,"#79573e");box(g,20,0,2,10,"#b55751");box(g,15,0,7,4,"#b55751");});
+    place(mailboxSprite,1028,1815);solid(1037,1837,8,10);
     const avatarImage=actorImage(state);
     const actors=villagers.map(([name,species,fur,cloth,x,y],i)=>({name,x,y,baseX:x,baseY:y,phase:i*1.7,img:actorImage({...defaults,species,fur,cloth,hairColor:i%10,accessory:'None',hat:'None'})}));
     $('playerName').textContent=state.name||'Villager';$('avatar').innerHTML=renderAvatar(state,'face');
+    // Guide uses a collision-aware grid route, with a pause when the player falls behind.
+    const guide = actors.find(a => a.name === 'Maple');
+    let guideRoute = [], guideTarget = -1, guideReady = false;
+    const gridStep = 16;
+    function routeTo(sx, sy, tx, ty) {
+        const n = SIZE / gridStep;
+        const id = (x,y) => y*n+x;
+        const point = k => [(k%n)*gridStep+8, Math.floor(k/n)*gridStep+8];
+        function nearest(x,y) {
+            let best=-1, distance=Infinity;
+            for(let j=-5;j<=5;j++) for(let i=-5;i<=5;i++) {
+                const a=Math.floor(x/gridStep)+i,b=Math.floor(y/gridStep)+j;
+                if(a<0||b<0||a>=n||b>=n)continue;
+                const k=id(a,b),[px,py]=point(k),d=Math.hypot(px-x,py-y);
+                if(d<distance&&!blocked(px,py)){best=k;distance=d;}
+            }
+            return best;
+        }
+        const start=nearest(sx,sy), end=nearest(tx,ty);
+        if(start<0||end<0)return [];
+        const prev=new Int32Array(n*n).fill(-1), queue=[start];prev[start]=start;
+        for(let q=0;q<queue.length;q++) {
+            const k=queue[q]; if(k===end)break;
+            const x=k%n,y=Math.floor(k/n);
+            for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+                const a=x+dx,b=y+dy;if(a<0||b<0||a>=n||b>=n)continue;
+                const next=id(a,b),[px,py]=point(next);
+                if(prev[next]!==-1||blocked(px,py))continue;
+                prev[next]=k;queue.push(next);
+            }
+        }
+        if(prev[end]===-1)return [];
+        const result=[];for(let k=end;k!==start;k=prev[k])result.push(point(k));
+        return [point(start),...result.reverse()];
+    }
+    function startGuide() {
+        const stop=Story.stops[Story.data.step];
+        const route=routeTo(stop[1],stop[2],stop[1],stop[2]);
+        const pos=route[0]||[1024,1950];
+        Object.assign(guide,{x:pos[0],y:pos[1]});guideReady=true;guideTarget=Story.data.step;guideRoute=[];
+    }
+    if(!Story.data.finished) {
+        startGuide();
+        if(!Story.data.met) Object.assign(player,{x:guide.x,y:guide.y+25});
+    }
+    function guideTick(dt) {
+        if(Story.data.finished)return;
+        if(guideTarget!==Story.data.step){
+            const stop=Story.stops[Story.data.step];
+            guideRoute=routeTo(guide.x,guide.y,stop[1],stop[2]);
+            guideTarget=Story.data.step;guideReady=guideRoute.length===0;
+        }
+        if(guideRoute.length && Math.hypot(player.x-guide.x,player.y-guide.y)<110 && !document.querySelector('dialog[open]')){
+            const [x,y]=guideRoute[0],d=Math.hypot(x-guide.x,y-guide.y),speed=65*dt;
+            if(d<=speed){guide.x=x;guide.y=y;guideRoute.shift();}
+            else {guide.x+=(x-guide.x)*speed/d;guide.y+=(y-guide.y)*speed/d;}
+            if(!guideRoute.length)guideReady=true;
+        }
+    }
+    function talkGuide(){
+        if(Story.data.finished||Math.hypot(player.x-guide.x,player.y-guide.y)>55)return false;
+        if(!guideReady){notify('Follow Maple to the next stop.');return true;}
+        keys.clear();
+        const dialog=document.getElementById('storyDialogue');
+        dialog.querySelector('p').textContent=Story.stops[Story.data.step][3];
+        dialog.showModal();
+        dialog.querySelector('button').onclick=()=>{
+            dialog.close();Story.data.met=true;
+            if(Story.data.step===Story.stops.length-1)Story.finish();
+            else {Story.data.step++;guideReady=false;}
+            Nature.save();
+        };
+        return true;
+    }
     const keys=new Set(), mapping={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right'};
-    window.addEventListener('keydown',e=>{if($('mapDialog').open||$('bagDialog').open||$('climateDialog').open)return;const k=mapping[e.key]||mapping[e.key.toLowerCase()];if(k){e.preventDefault();keys.add(k);}if(e.key.toLowerCase()==='e'&&!e.repeat)interact();});
+    window.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;const k=mapping[e.key]||mapping[e.key.toLowerCase()];if(k){e.preventDefault();keys.add(k);}if(e.key.toLowerCase()==='e'&&!e.repeat)interact();});
     window.addEventListener('keyup',e=>keys.delete(mapping[e.key]||mapping[e.key.toLowerCase()]));
     window.addEventListener('blur',()=>keys.clear());
     for(const b of document.querySelectorAll('[data-dir]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.dir);};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys.delete(b.dataset.dir);}
@@ -317,7 +393,7 @@
         if (target.drop) {
             const name=Nature.affinity.fruits[target.drop.type];
             Nature.data.bag[name]=(Nature.data.bag[name]||0)+3;
-            delete Nature.data.drops[target.id]; Nature.save(); notify('Collected 3 '+name+'!'); return;
+            delete Nature.data.drops[target.id]; Journal.record("fruit",3); Nature.save(); notify('Collected 3 '+name+'!'); return;
         }
         const tree=target.tree;
         if(!ripe(tree)){notify('Fruit grows back after three calendar days.');return;}
@@ -334,10 +410,12 @@
         if(!list.children.length){const li=document.createElement('li');li.textContent='No fruit yet. Find an orchard tree!';list.append(li);}
     }
 
+    function nearMailbox(){return Math.hypot(player.x-1040,player.y-1845)<32;}
     function atWoods(){return Math.abs(player.x-1024)<34 && player.y<190 && player.y>65;}
     let enteringWoods=false;
     function enterWoods(){if(enteringWoods)return;enteringWoods=true;Object.assign(player,{x:1024,y:252});save();Nature.save();keys.clear();location.href="woods/";}
-    function interact(){if(atWoods()){enterWoods();return;}const target=nearbyFruit();if(target){harvest(target);return;}const home=locations.find(p=>p.name==='Your Home'); if(Math.hypot(player.x-home.x,player.y-home.y)<85){save();keys.clear();location.href='interiors/';return;} const npc=actors.find(a=>Math.hypot(a.x-player.x,a.y-player.y)<42);const nearest=[...locations].sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];$('toast').textContent=npc?`${npc.name} is enjoying the village. Conversations are coming later.`:Math.hypot(nearest.x-player.x,nearest.y-player.y)<100?`${nearest.name} · Interior interactions coming later.`:'Explore the paths to discover more places.';$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2400);}
+    function nearShop(){return locations.find(p=>Object.hasOwn(Economy.shops,p.name)&&Math.hypot(player.x-p.x,player.y-p.y-24)<52);}
+    function interact(){if(talkGuide())return;const shop=nearShop();if(shop){keys.clear();window.dispatchEvent(new CustomEvent("togetherwood-shop",{detail:shop.name}));return;}if(nearMailbox()){keys.clear();window.dispatchEvent(new Event("togetherwood-mailbox"));return;}if(atWoods()){if(Story.data.finished)enterWoods();else notify("Finish Maple’s tour first.");return;}const target=nearbyFruit();if(target){harvest(target);return;}const home=locations.find(p=>p.name==='Your Home'); if(Math.hypot(player.x-home.x,player.y-home.y)<85){save();keys.clear();location.href='interiors/';return;} const npc=actors.find(a=>Math.hypot(a.x-player.x,a.y-player.y)<42);const nearest=[...locations].sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];$('toast').textContent=npc?`${npc.name} is enjoying the village. Conversations are coming later.`:Math.hypot(nearest.x-player.x,nearest.y-player.y)<100?`${nearest.name} · Interior interactions coming later.`:'Explore the paths to discover more places.';$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2400);}
     $('interact').onclick=interact;$('bag').onclick=()=>{keys.clear();refreshBag();$('bagDialog').showModal();};
     function openMap(){keys.clear();drawMap($('full'),true);$('mapDialog').showModal();}
     $('expand').onclick=$('mapButton').onclick=openMap;$('mini').onclick=openMap;$('closeMap').onclick=()=>$('mapDialog').close();
@@ -399,9 +477,10 @@
     $('closeClimate').onclick=()=>$('climateDialog').close();
     updateClimate();
     let last=performance.now(), mapTime=0, cameraX=player.x, cameraY=player.y;
-    function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden&&!document.querySelector('dialog[open]'))Climate.advance(dt);const dx=Number(keys.has('right'))-Number(keys.has('left')),dy=Number(keys.has('down'))-Number(keys.has('up'));const moving=!!(dx||dy);if(moving&&!$('mapDialog').open&&!$('bagDialog').open&&!$('climateDialog').open){const speed=95*dt/(Math.hypot(dx,dy)||1);if(!blocked(player.x+dx*speed,player.y))player.x+=dx*speed;if(!blocked(player.x,player.y+dy*speed))player.y+=dy*speed;}
-        if(moving && Math.abs(player.x-1024)<25 && player.y<115 && dy<0)enterWoods();
-        for(const a of actors){const angle=now/4200+a.phase;const x=a.baseX+Math.cos(angle)*25,y=a.baseY+Math.sin(angle)*18;if(!blocked(x,y)){a.x=x;a.y=y;}}
+    function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden&&!document.querySelector('dialog[open]'))Climate.advance(dt);const dx=Number(keys.has('right'))-Number(keys.has('left')),dy=Number(keys.has('down'))-Number(keys.has('up'));const moving=!!(dx||dy);if(moving&&!document.querySelector('dialog[open]')){const speed=95*dt/(Math.hypot(dx,dy)||1);if(!blocked(player.x+dx*speed,player.y))player.x+=dx*speed;if(!blocked(player.x,player.y+dy*speed))player.y+=dy*speed;}
+        if(Story.data.finished && moving && Math.abs(player.x-1024)<25 && player.y<115 && dy<0)enterWoods();
+        guideTick(dt);
+        for(const a of actors){if(a===guide&&!Story.data.finished)continue;const angle=now/4200+a.phase;const x=a.baseX+Math.cos(angle)*25,y=a.baseY+Math.sin(angle)*18;if(!blocked(x,y)){a.x=x;a.y=y;}}
         cameraX+=(player.x-cameraX)*Math.min(1,dt*9);cameraY+=(player.y-cameraY)*Math.min(1,dt*9);const cx=Math.round(Math.max(0,Math.min(SIZE-canvas.width,cameraX-canvas.width/2))),cy=Math.round(Math.max(0,Math.min(SIZE-canvas.height,cameraY-canvas.height/2)));
         ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(terrain,cx,cy,canvas.width,canvas.height,0,0,canvas.width,canvas.height);ctx.save();ctx.translate(-cx,-cy);
         drawWaterfall(now);
@@ -411,7 +490,7 @@
         for(const o of visible){if(!o.actor){const sway=o.fruit&&o.shake>now?Math.round(Math.sin(now/25)*3):0;ctx.drawImage(o.img,Math.round(o.x+sway),Math.round(o.y));if(o.fruit&&ripe(o)){for(const [dx,dy] of [[-12,-43],[11,-38],[0,-52]])fruitIcon(ctx,o.baseX+dx+sway,o.baseY+dy,o.type);}continue;}ellipse(ctx,o.x,o.y,10,3,'#52694777');if(o.img.complete&&o.img.naturalWidth){const bob=(o.name||moving)?Math.round(Math.sin(now/140)*1.4):0;ctx.drawImage(o.img,Math.round(o.x-15),Math.round(o.y-39+bob),30,39);}if(o.name&&Math.hypot(o.x-player.x,o.y-player.y)<120){ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff5df';ctx.fillRect(o.x-ctx.measureText(o.name).width/2-2,o.y-49,ctx.measureText(o.name).width+4,10);ctx.fillStyle='#594638';ctx.fillText(o.name,o.x,o.y-41);}}
         for(const drop of Object.values(Nature.data.drops)){for(let j=0;j<3;j++)fruitIcon(ctx,drop.x-8+j*8,drop.y+(j%2)*3,drop.type);}
         drawButterflies(now);
-        ctx.restore();atmosphere(now,cx,cy);if(now-mapTime>180){mapTime=now;updateClimate();drawMap($('mini'),false);const near=[...locations].sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y));$('area').textContent=near[0].name; $('interact').innerHTML=near[0].name==='Your Home'&&Math.hypot(player.x-near[0].x,player.y-near[0].y)<85?'Enter home <small>E</small>':'Explore <small>E</small>'; if(atWoods())$('interact').innerHTML='Enter Deep Woods <small>E</small>'; const fruit=nearbyFruit();if(fruit&&!atWoods())$('interact').innerHTML=(fruit.drop?'Collect fruit':ripe(fruit.tree)?'Shake tree':'Inspect tree')+' <small>E</small>'; $('nearby').textContent='Nearby: '+near.slice(1,4).map(p=>p.name).join(' · ');}
+        ctx.restore();atmosphere(now,cx,cy);if(now-mapTime>180){mapTime=now;updateClimate();drawMap($('mini'),false);const near=[...locations].sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y));$('area').textContent=near[0].name; $('interact').innerHTML=near[0].name==='Your Home'&&Math.hypot(player.x-near[0].x,player.y-near[0].y)<85?'Enter home <small>E</small>':'Explore <small>E</small>'; if(atWoods())$('interact').innerHTML='Enter Deep Woods <small>E</small>'; const fruit=nearbyFruit();if(fruit&&!atWoods())$('interact').innerHTML=(fruit.drop?'Collect fruit':ripe(fruit.tree)?'Shake tree':'Inspect tree')+' <small>E</small>'; if(nearShop())$('interact').innerHTML='Visit shop <small>E</small>'; if(nearMailbox())$('interact').innerHTML='Check mail <small>E</small>'; $('nearby').textContent='Nearby: '+near.slice(1,4).map(p=>p.name).join(' · '); if(!Story.data.finished&&Math.hypot(player.x-guide.x,player.y-guide.y)<55)$('interact').innerHTML='Talk to Maple <small>E</small>'; $('interact').hidden=$('interact').textContent.trim()==='Explore E'; const objective=$('storyObjective'); objective.hidden=Story.data.finished; objective.textContent=Story.data.met?(guideReady?'Talk to Maple · ':'Follow Maple · ')+Story.stops[Story.data.step][0]:'Meet Maple at the village entrance';}
         requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);

@@ -4,6 +4,7 @@
     const get = id => document.getElementById(id);
     const W = 760, H = 580;
     let destination = DailyWoods.current();
+    Journal.record("visit");
     const player = {x:380,y:500};
     const held = new Set();
     const keys = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right'};
@@ -64,7 +65,7 @@
         }const item=o.id==='fruit'?destination.fruit:o.item;if(DailyWoods.claim(destination,o.id,item,o.count||1)){if(o.id.startsWith('hive')){Nature.data.bag.Beeswax=(Nature.data.bag.Beeswax||0)+1;Nature.save();notify('Found 2 Honey and 1 Beeswax!');}else notify('Found '+(o.count||1)+' × '+item+'!');}else notify('Already discovered today. Come back tomorrow.');}
     get('interact').onclick=interact;
     get('bag').onclick=()=>{if(trial&&['countdown','running'].includes(trial.status)){notify('Finish the trial before opening your bag.');return;}held.clear();const list=get('fruitBag');list.replaceChildren();for(const [name,count] of Object.entries(Nature.data.bag)){const li=document.createElement('li');li.textContent=name+' × '+count;list.append(li);}get('bagDialog').showModal();};
-    window.addEventListener('keydown',e=>{if(get('bagDialog').open)return;const k=keys[e.key]||keys[e.key.toLowerCase()];if(k){held.add(k);e.preventDefault();}if(e.key.toLowerCase()==='e'&&!e.repeat)interact();});
+    window.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;const k=keys[e.key]||keys[e.key.toLowerCase()];if(k){held.add(k);e.preventDefault();}if(e.key.toLowerCase()==='e'&&!e.repeat)interact();});
     window.addEventListener('keyup',e=>held.delete(keys[e.key]||keys[e.key.toLowerCase()]));
     window.addEventListener('blur',()=>held.clear());
     document.querySelectorAll('[data-dir]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held.add(b.dataset.dir);};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>held.delete(b.dataset.dir);});

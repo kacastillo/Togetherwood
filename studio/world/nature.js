@@ -16,7 +16,7 @@ const Nature = (() => {
     }
     data.day = Math.max(1, Number(data.day) || 1);
     data.bag ||= {}; data.harvested ||= {}; data.drops ||= {};
-    function save() { try { localStorage.setItem(key, JSON.stringify(data)); } catch {} }
+    function save() { if (typeof Developer !== "undefined" && Developer.active) return; try { localStorage.setItem(key, JSON.stringify(data)); } catch {} }
     // Civil calendar days, independent of daylight-saving changes.
     function civilDay(now = new Date()) {
         return Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
