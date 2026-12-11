@@ -1,0 +1,30 @@
+// A deterministic daily rotation. Claims are shared with the village inventory.
+const DailyWoods = (() => {
+    const destinations = [
+        { name:'Petal Hollow', ground:'#a9c38e', leaf:'#dba4bc', fruit:'Petalpear', color:'#f0a6be', description:'A quiet grove of pink blossoms.' },
+        { name:'Amber Grove', ground:'#c3b77e', leaf:'#d69c64', fruit:'Amberfig', color:'#efc56a', description:'Golden leaves and warm woodland trails.' },
+        { name:'Frostfern Glade', ground:'#c4d9d9', leaf:'#83a7b3', fruit:'Frostberry', color:'#acd9ed', description:'A little forest dusted with frost.' },
+        { name:'Moonmoss Hollow', ground:'#91ac99', leaf:'#8e93bf', fruit:'Starplum', color:'#c4b0ea', description:'Soft purple trees and mysterious moss.' },
+        { name:'Honeybloom Woods', ground:'#b9c989', leaf:'#9eb666', fruit:'Honeydrop', color:'#e9b850', description:'Wildflowers surround a sheltered spring.' },
+        { name:'Fernwhistle Grove', ground:'#9fc19b', leaf:'#6d9d76', fruit:'Mistberry', color:'#91d4bf', description:'A green hideaway filled with ferns.' }
+    ];
+    function current(now = new Date()) {
+        const day = Nature.civilDay(now);
+        const index = ((day + Nature.data.affinity) % destinations.length + destinations.length) % destinations.length;
+        return { ...destinations[index], day, index };
+    }
+    function claims(day) {
+        const all = Nature.data.woodsClaims ||= {};
+        return all[day] ||= {};
+    }
+    function claim(destination, id, item, count = 1) {
+        if (destination.day !== current().day) return false;
+        const record = claims(destination.day);
+        if (record[id]) return false;
+        record[id] = true;
+        Nature.data.bag[item] = (Nature.data.bag[item] || 0) + count;
+        Nature.save();
+        return true;
+    }
+    return { current, claims, claim };
+})();

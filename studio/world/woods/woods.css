@@ -1,0 +1,6 @@
+.titlePanel { padding: 12px 18px; max-width: min(55vw, 350px); }
+.titlePanel strong { font: bold 21px Georgia, serif; }
+.titlePanel small { margin-top: 4px; }
+#journal { padding-left: 22px; font-size: 12px; line-height: 1.8; }
+@media(max-width: 600px) { .navigation { width: 145px; } .titlePanel strong { font-size: 16px; } .titlePanel { padding: 8px; } #journal { font-size: 10px; } }
+#trialStatus { padding: 9px; margin: 8px 0; background: #e4ebcc; border-radius: 9px; font-weight: bold; font-size: 13px; }

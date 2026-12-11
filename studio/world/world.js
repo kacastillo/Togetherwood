@@ -143,7 +143,7 @@
         box(g,x-2,y-2,2,2,'#fff5df'); box(g,x,y-5,2,2,'#567b45');
         if(type===0){box(g,x-4,y,2,3,color);box(g,x+3,y,2,3,color);}
     }
-    for(let j=0;j<1500;j++){const x=30+random()*(SIZE-60),y=65+random()*(SIZE-100);if(Waterways.distance(x,y)<65||(x>1320&&x<1790&&y>1580&&y<1770)||(x>245&&x<385&&y>1350&&y<1505)||fruitTrees.some(f=>Math.hypot(x-f.baseX,y-f.baseY)<55)||locations.some(p=>Math.hypot(x-p.x,y-p.y)<145)||routes.some(r=>segmentDistance(x,y,r[0],r[1])<40||segmentDistance(x,y,r[1],r[2])<40)||obstacles.some(o=>Math.abs(x-o.x)<48&&Math.abs(y-o.y)<48))continue;const img=trees[Math.floor(random()*trees.length)];place(img,x-28,y-69);solid(x-12,y-17,24,18);}
+    for(let j=0;j<1500;j++){const x=30+random()*(SIZE-60),y=65+random()*(SIZE-100);if((y<245&&Math.abs(x-1024)<335)||Waterways.distance(x,y)<65||(x>1320&&x<1790&&y>1580&&y<1770)||(x>245&&x<385&&y>1350&&y<1505)||fruitTrees.some(f=>Math.hypot(x-f.baseX,y-f.baseY)<55)||locations.some(p=>Math.hypot(x-p.x,y-p.y)<145)||routes.some(r=>segmentDistance(x,y,r[0],r[1])<40||segmentDistance(x,y,r[1],r[2])<40)||obstacles.some(o=>Math.abs(x-o.x)<48&&Math.abs(y-o.y)<48))continue;const img=trees[Math.floor(random()*trees.length)];place(img,x-28,y-69);solid(x-12,y-17,24,18);}
     // Waterfall overlook: a separate rocky pool, east of the fishing pond.
     const falls = {x:1700,y:1680};
     path(t,[[1350,1740],[1650,1740],[1650,1718]],'#c1ac7c',31);
@@ -187,7 +187,7 @@
         ellipse(g,35,12,2,3,'#a77e55');box(g,12,4,10,3,'#87a65e');
     });
     function clearScenery(x,y,r){
-        return Waterways.distance(x,y)>r+40 && !onPath(x,y,r+24) && !(x>1320&&x<1785&&y>1580&&y<1765)
+        return !(y<260&&Math.abs(x-1024)<350) && Waterways.distance(x,y)>r+40 && !onPath(x,y,r+24) && !(x>1320&&x<1785&&y>1580&&y<1765)
             && !locations.some(p=>Math.hypot(x-p.x,y-p.y)<80+r)
             && !objects.some(o=>Math.abs(x-(o.x+o.img.width/2))<r+o.img.width/2+5&&Math.abs(y-(o.y+o.img.height))<r+12)
             && !obstacles.some(o=>x+r>o.x&&x-r<o.x+o.w&&y+r>o.y&&y-r<o.y+o.h);
@@ -223,6 +223,37 @@
     for(const [x,y] of [[255,1320],[250,1350],[190,1320],[300,1310]]){
         if(clearScenery(x,y,28)){place(picnic,x-25,y-37);break;}
     }
+    // The northern forest is a physical landmark, not an invisible interaction radius.
+    const deepTree = sprite(100,120,g=>{
+        ellipse(g,50,112,43,8,'#193f3c88');
+        polygon(g,[[42,48],[61,48],[58,103],[70,112],[31,112],[43,100]],'#604d3d');
+        box(g,47,65,6,37,'#96714e');
+        for(const [x,y,r] of [[27,66,26],[73,66,26],[50,30,34],[50,63,36]]){
+            ellipse(g,x,y,r,r*.8,'#203f3d');ellipse(g,x,y-5,r-3,r*.73,'#315b49');
+            ellipse(g,x-5,y-12,r*.66,r*.38,'#477650');
+            for(let k=0;k<7;k++)box(g,x-r/2+(k*13)%r,y-10+(k*7)%17,4,3,'#648c5844');
+        }
+    });
+    // Reserve a central passage; existing houses and farms stay outside this band.
+    for(let y=0;y<225;y+=18){const w=300+(225-y)*1.6;ellipse(t,1024,y,w/2,45,'#41694d');}
+    path(t,[[1024,265],[1024,165],[1024,18]],'#45684c',66);
+    path(t,[[1024,265],[1024,165],[1024,18]],'#9b9e71',46);
+    for(let y=25;y<230;y+=12)for(let j=0;j<4;j++)box(t,1005+j*10+(y%3),y,5,3,'#b8b58a');
+    for(let row=0;row<4;row++)for(let i=0;i<9;i++){
+        const x=770+i*64+(row%2)*15,y=48+row*51;
+        if(Math.abs(x-1024)<67)continue;
+        place(deepTree,x-50,y-112);solid(x-18,y-20,36,21);
+    }
+    for(const x of [964,1084]){lamp(x-8,174);}
+    const arch=sprite(112,85,g=>{
+        for(const x of [5,96]){box(g,x,22,11,60,'#4a4033');box(g,x+2,24,7,55,'#95734b');box(g,x-3,76,17,7,'#74796b');}
+        path(g,[[10,28],[24,12],[56,5],[88,12],[102,28]],'#4a4033',18);
+        path(g,[[10,28],[24,12],[56,5],[88,12],[102,28]],'#aa8657',12);
+        box(g,16,14,80,23,'#503c30');box(g,19,17,74,17,'#916d48');
+        g.fillStyle='#fff1ce';g.font='bold 12px Georgia';g.textAlign='center';g.fillText('Deep Woods',56,29);
+        for(let j=0;j<8;j++)ellipse(g,12+j*12,10+(j%2)*5,5,3,'#7ba05d');
+    });
+    place(arch,968,108);solid(970,176,14,15);solid(1068,176,14,15);
     // Ambient wildlife is decorative, not yet catchable.
     function drawWaterLife(now){
         for(let i=0;i<24;i++){
@@ -303,7 +334,10 @@
         if(!list.children.length){const li=document.createElement('li');li.textContent='No fruit yet. Find an orchard tree!';list.append(li);}
     }
 
-    function interact(){const target=nearbyFruit();if(target){harvest(target);return;}const home=locations.find(p=>p.name==='Your Home'); if(Math.hypot(player.x-home.x,player.y-home.y)<85){save();keys.clear();location.href='interiors/';return;} const npc=actors.find(a=>Math.hypot(a.x-player.x,a.y-player.y)<42);const nearest=[...locations].sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];$('toast').textContent=npc?`${npc.name} is enjoying the village. Conversations are coming later.`:Math.hypot(nearest.x-player.x,nearest.y-player.y)<100?`${nearest.name} · Interior interactions coming later.`:'Explore the paths to discover more places.';$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2400);}
+    function atWoods(){return Math.abs(player.x-1024)<34 && player.y<190 && player.y>65;}
+    let enteringWoods=false;
+    function enterWoods(){if(enteringWoods)return;enteringWoods=true;Object.assign(player,{x:1024,y:252});save();Nature.save();keys.clear();location.href="woods/";}
+    function interact(){if(atWoods()){enterWoods();return;}const target=nearbyFruit();if(target){harvest(target);return;}const home=locations.find(p=>p.name==='Your Home'); if(Math.hypot(player.x-home.x,player.y-home.y)<85){save();keys.clear();location.href='interiors/';return;} const npc=actors.find(a=>Math.hypot(a.x-player.x,a.y-player.y)<42);const nearest=[...locations].sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];$('toast').textContent=npc?`${npc.name} is enjoying the village. Conversations are coming later.`:Math.hypot(nearest.x-player.x,nearest.y-player.y)<100?`${nearest.name} · Interior interactions coming later.`:'Explore the paths to discover more places.';$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2400);}
     $('interact').onclick=interact;$('bag').onclick=()=>{keys.clear();refreshBag();$('bagDialog').showModal();};
     function openMap(){keys.clear();drawMap($('full'),true);$('mapDialog').showModal();}
     $('expand').onclick=$('mapButton').onclick=openMap;$('mini').onclick=openMap;$('closeMap').onclick=()=>$('mapDialog').close();
@@ -366,6 +400,7 @@
     updateClimate();
     let last=performance.now(), mapTime=0, cameraX=player.x, cameraY=player.y;
     function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden&&!document.querySelector('dialog[open]'))Climate.advance(dt);const dx=Number(keys.has('right'))-Number(keys.has('left')),dy=Number(keys.has('down'))-Number(keys.has('up'));const moving=!!(dx||dy);if(moving&&!$('mapDialog').open&&!$('bagDialog').open&&!$('climateDialog').open){const speed=95*dt/(Math.hypot(dx,dy)||1);if(!blocked(player.x+dx*speed,player.y))player.x+=dx*speed;if(!blocked(player.x,player.y+dy*speed))player.y+=dy*speed;}
+        if(moving && Math.abs(player.x-1024)<25 && player.y<115 && dy<0)enterWoods();
         for(const a of actors){const angle=now/4200+a.phase;const x=a.baseX+Math.cos(angle)*25,y=a.baseY+Math.sin(angle)*18;if(!blocked(x,y)){a.x=x;a.y=y;}}
         cameraX+=(player.x-cameraX)*Math.min(1,dt*9);cameraY+=(player.y-cameraY)*Math.min(1,dt*9);const cx=Math.round(Math.max(0,Math.min(SIZE-canvas.width,cameraX-canvas.width/2))),cy=Math.round(Math.max(0,Math.min(SIZE-canvas.height,cameraY-canvas.height/2)));
         ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(terrain,cx,cy,canvas.width,canvas.height,0,0,canvas.width,canvas.height);ctx.save();ctx.translate(-cx,-cy);
@@ -376,7 +411,7 @@
         for(const o of visible){if(!o.actor){const sway=o.fruit&&o.shake>now?Math.round(Math.sin(now/25)*3):0;ctx.drawImage(o.img,Math.round(o.x+sway),Math.round(o.y));if(o.fruit&&ripe(o)){for(const [dx,dy] of [[-12,-43],[11,-38],[0,-52]])fruitIcon(ctx,o.baseX+dx+sway,o.baseY+dy,o.type);}continue;}ellipse(ctx,o.x,o.y,10,3,'#52694777');if(o.img.complete&&o.img.naturalWidth){const bob=(o.name||moving)?Math.round(Math.sin(now/140)*1.4):0;ctx.drawImage(o.img,Math.round(o.x-15),Math.round(o.y-39+bob),30,39);}if(o.name&&Math.hypot(o.x-player.x,o.y-player.y)<120){ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff5df';ctx.fillRect(o.x-ctx.measureText(o.name).width/2-2,o.y-49,ctx.measureText(o.name).width+4,10);ctx.fillStyle='#594638';ctx.fillText(o.name,o.x,o.y-41);}}
         for(const drop of Object.values(Nature.data.drops)){for(let j=0;j<3;j++)fruitIcon(ctx,drop.x-8+j*8,drop.y+(j%2)*3,drop.type);}
         drawButterflies(now);
-        ctx.restore();atmosphere(now,cx,cy);if(now-mapTime>180){mapTime=now;updateClimate();drawMap($('mini'),false);const near=[...locations].sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y));$('area').textContent=near[0].name; $('interact').innerHTML=near[0].name==='Your Home'&&Math.hypot(player.x-near[0].x,player.y-near[0].y)<85?'Enter home <small>E</small>':'Explore <small>E</small>'; const fruit=nearbyFruit();if(fruit)$('interact').innerHTML=(fruit.drop?'Collect fruit':ripe(fruit.tree)?'Shake tree':'Inspect tree')+' <small>E</small>'; $('nearby').textContent='Nearby: '+near.slice(1,4).map(p=>p.name).join(' · ');}
+        ctx.restore();atmosphere(now,cx,cy);if(now-mapTime>180){mapTime=now;updateClimate();drawMap($('mini'),false);const near=[...locations].sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y));$('area').textContent=near[0].name; $('interact').innerHTML=near[0].name==='Your Home'&&Math.hypot(player.x-near[0].x,player.y-near[0].y)<85?'Enter home <small>E</small>':'Explore <small>E</small>'; if(atWoods())$('interact').innerHTML='Enter Deep Woods <small>E</small>'; const fruit=nearbyFruit();if(fruit&&!atWoods())$('interact').innerHTML=(fruit.drop?'Collect fruit':ripe(fruit.tree)?'Shake tree':'Inspect tree')+' <small>E</small>'; $('nearby').textContent='Nearby: '+near.slice(1,4).map(p=>p.name).join(' · ');}
         requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);

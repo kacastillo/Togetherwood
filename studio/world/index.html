@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Togetherwood · Village v0.9.5</title>
+    <title>Togetherwood · Village v0.9.7</title>
     <link rel="stylesheet" href="world.css">
 </head>
 <body>
@@ -33,7 +33,7 @@
         <dialog id="climateDialog"><h2>Living environment</h2><p>Preview lighting and weather without changing the real-world clock.</p><label>Time <select id="previewTime"><option value="live">Live clock</option><option value="360">Morning</option><option value="720">Day</option><option value="1080">Evening</option><option value="1320">Night</option></select></label><label>Weather <select id="previewWeather"><option value="live">Daily weather</option><option>Clear</option><option>Rain</option><option>Storm</option><option>Wind</option><option>Snow</option><option>Heat</option></select></label><p><button id="resetClimate">Return to live</button> <button id="closeClimate">Close</button></p></dialog>
         <div id="toast" role="status" hidden></div>
         <dialog id="mapDialog"><header><h2>❧ Togetherwood</h2><button id="closeMap">Close ×</button></header><canvas id="full" width="720" height="720" aria-label="Full world map"></canvas><p>◆ You &nbsp; · &nbsp; Named destinations and neighbor houses</p></dialog>
-        <dialog id="bagDialog"><h2>Your bag</h2><p>Harvested fruit</p><ul id="fruitBag"></ul><form method="dialog"><button>Close</button></form></dialog>
+        <dialog id="bagDialog"><h2>Your bag</h2><p>Collected items</p><ul id="fruitBag"></ul><form method="dialog"><button>Close</button></form></dialog>
     </main>
     <script>
         window.addEventListener('error', (event) => {
