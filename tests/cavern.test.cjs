@@ -1,0 +1,21 @@
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const fs = require('node:fs');
+const path = require('node:path');
+const root=path.join(__dirname,'../studio/world');
+const storage={};
+const context=vm.createContext({localStorage:{getItem:k=>storage[k]||null,setItem:(k,v)=>storage[k]=v},location:{hostname:'localhost',search:''},URLSearchParams,console});
+for(const file of ['developer.js','nature.js','story.js','climate.js','cavern-quest.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
+function test(code){assert.equal(vm.runInContext(code,context),true);}
+test('!CavernQuest.accept()');
+test('Story.data.finished=true; CavernQuest.accept() && !CavernQuest.accept()');
+test('!CavernQuest.collect() && !CavernQuest.deliver() && !CavernQuest.align(CavernQuest.pattern)');
+test('Developer.active=true; !CavernQuest.defeat("cap-a")');
+test('Developer.active=false; Climate.preview(600,"Clear"); !CavernQuest.defeat("cap-a")');
+test('Climate.preview("live","live"); CavernQuest.defeat("cap-a") && !CavernQuest.defeat("cap-a") && !CavernQuest.defeat("invalid")');
+test('CavernQuest.defeat("cap-b") && CavernQuest.defeat("cap-c")');
+test('!CavernQuest.align(["rose","cyan","amber","violet"]) && CavernQuest.align(CavernQuest.pattern)');
+test('CavernQuest.collect() && !CavernQuest.collect() && Nature.data.bag["Hannah’s Necklace"]===1');
+test('CavernQuest.deliver() && !CavernQuest.deliver() && Nature.data.bag["Hannah’s Necklace"]===0 && Nature.data.bag["Stardust Compost"]===2');
+assert.equal(JSON.parse(storage['togetherwood.nature.v1']).cavern.returned,true);
+console.log('PASS: tutorial, quest prerequisites, preview guards, all guardians, crystal order, necklace delivery, duplicate rewards, saved completion');

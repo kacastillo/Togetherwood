@@ -1,11 +1,13 @@
 // Shared walkable shop rooms; nursery plots use the same persistent garden save.
 (() => {
-    const allowed=['Nursery','Grocery','General Store','Restaurant','Library','Hotel','Arcade','Witch Cottage'];
-    const requested=new URLSearchParams(location.search).get('shop');
+    const allowed=['Nursery','Grocery','General Store','Restaurant','Library','Hotel','Arcade','Hearth & Hollow'];
+    const rawShop=new URLSearchParams(location.search).get('shop');
+    const requested=rawShop==='Witch Cottage'?'Hearth & Hollow':rawShop;
     if(requested==='Library'&&!Community.available('Library')) { location.replace('../'); return; }
     const shop=allowed.includes(requested)?requested:'Nursery';
-    const nursery=shop==='Nursery', witch=shop==='Witch Cottage';
-    if(witch&&!Story.data.finished){location.replace('../');return;}
+    const nursery=shop==='Nursery', witch=shop==='Hearth & Hollow';
+    const outside=witch?'../swamp/?from=cottage':'../';
+    if(witch&&(!Story.data.finished||!Hannah.unlocked())){location.replace('../');return;}
     const witchImage=new Image();if(witch)witchImage.src='../assets/characters/hannah/idle.png?v=0125';
     const canvas=$('room'),g=canvas.getContext('2d'),panel=$('panel'),content=$('panelContent');
     $('shopTitle').textContent=nursery?'Blossom & Bloom · Nursery':shop;
@@ -213,7 +215,7 @@
     }
     function nearby(){
         if(witch){
-            if(player.y>606&&Math.abs(player.x-400)<65)return {label:'Exit',run:()=>location.href='../'};
+            if(player.y>606&&Math.abs(player.x-400)<65)return {label:'Exit',run:()=>location.href=outside};
             if(Math.hypot(player.x-400,player.y-420)<60)return {label:'Brewing table',run:()=>{held.clear();Hannah.brewUI();}};
             if(Math.hypot(player.x-400,player.y-260)<48)return {label:'Talk to Hannah',run:catalog};
             if(Math.hypot(player.x-620,player.y-420)<55)return {label:'Research desk',run:()=>{held.clear();Hannah.notes();}};
@@ -221,7 +223,7 @@
             return null;
         }
         if(Math.hypot(player.x-plan.activity[0],player.y-plan.activity[1])<38)return {label:'Shop challenge',run:()=>{held.clear();ActivityUI.open(shop);}};
-        if(player.y>606&&Math.abs(player.x-400)<65)return {label:'Exit',run:()=>location.href='../'};
+        if(player.y>606&&Math.abs(player.x-400)<65)return {label:'Exit',run:()=>location.href=outside};
         const dist=([x,y,w,h])=>Math.hypot(Math.max(x-player.x,0,player.x-x-w),Math.max(y-player.y,0,player.y-y-h));
         if(dist(plan.counter)<30)return {label:hasShopping?'Checkout':'Speak to shopkeeper',run:catalog};
         const p=plots.find(p=>Math.hypot(player.x-p.x,player.y-p.y)<69);
@@ -235,7 +237,7 @@
     }
     $('basket').hidden=!hasShopping;$('basket').onclick=()=>basketPanel(false);
     $('errand').hidden=shop!=='Grocery';$('errand').onclick=errandCard;
-    $('exit').onclick=()=>location.href='../';$('tools').onclick=tools;$('bag').onclick=()=>{show('Bag');for(const [name,n] of Journal.inventory())paragraph(name+' × '+n);};
+    $('exit').onclick=()=>location.href=outside;$('tools').onclick=tools;$('bag').onclick=()=>{show('Bag');for(const [name,n] of Journal.inventory())paragraph(name+' × '+n);};
     $('action').onclick=()=>nearby()?.run();
     window.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;const k=map[e.key]||map[e.key.toLowerCase()];if(k){e.preventDefault();held.add(k);}if(e.key.toLowerCase()==='e'&&!e.repeat)nearby()?.run();});
     window.addEventListener('keyup',e=>held.delete(map[e.key]||map[e.key.toLowerCase()]));window.addEventListener('blur',()=>held.clear());

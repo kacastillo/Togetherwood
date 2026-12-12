@@ -33,3 +33,13 @@ if(Hannah.brew('constructor')||Hannah.brew('invalid'))throw Error('Invalid recip
 if(Nature.data.bag['Waxroot Field Sample']!==1||Nature.data.bag['Quietflower Field Sample']!==1)throw Error('Samples consumed');
 `,context);
 console.log('PASS: all three recipes, inventory costs, invalid recipes, preview isolation');
+vm.runInContext(`
+if(Hannah.unlocked())throw Error('Gate should start locked');
+for(const q of Hannah.entryTasks){for(const [n,c] of Object.entries(q.items))Nature.data.bag[n]=c;}
+Developer.active=true;if(Hannah.completeEntry('herbs'))throw Error('Gate preview guard');Developer.active=false;
+if(!Hannah.completeEntry('herbs')||Hannah.completeEntry('herbs')||Hannah.unlocked())throw Error('First quest');
+if(!Hannah.completeEntry('pollinators')||Hannah.unlocked())throw Error('Second quest');
+if(!Hannah.completeEntry('fieldwork')||!Hannah.unlocked())throw Error('Third quest');
+if(Nature.data.bag.Mint!==1||Nature.data.bag['Waxroot Field Sample']!==1)throw Error('Gate consumed samples');
+`,context);
+console.log('PASS: Shroomswamp three-quest gate, repeat guard, preview guard, item retention');

@@ -22,7 +22,12 @@ const PixelActors = (() => {
             const i=(y*W+x)*4,j=((dir*H+y)*144+pose*W+x)*4;
             let [r,bg,b,alpha]=raw.subarray(j,j+4); if(!alpha)continue;
             // Trim the fox ear silhouette for non-fox species, keeping the crown and fringe.
-            if(p.species!=='Fox' && y<12 && (Math.abs(x-center)>Math.max(5, 9+(y-5)*.7)))continue;
+            if(p.species!=='Fox' && y<15 && Math.abs(x-center)>Math.min(17,3+y*.85))continue;
+            if(p.hair==='Bald' && y<24 && (y<5 || Math.abs(x-center)>11))continue;
+            // Remove Finn's long side locks when choosing a short cut.
+            if(['Bald','Fluffy','Side part','Bob','Bun','Curly'].includes(p.hair)&&y>=35&&y<46&&r>bg*1.06&&bg>b*1.13){
+                [r,bg,b]=tint(r,bg,b,cloth,[180,140,95]);
+            }
             const gold=r>bg*1.06&&bg>b*1.13&&r>70;
             const face=!back && y>=21&&y<=34 && r>bg*1.04&&b>bg*.77&&r>105;
             const hand=y>=39&&y<=50&&r>bg*1.08&&b>bg*.80&&r>125;
@@ -53,6 +58,48 @@ const PixelActors = (() => {
         // Keep glasses legible at native pixel resolution.
         if(!rabbit&&!back&&String(p.accessory).toLowerCase().includes('glasses')){
             for(const x of side?[dir===1?13:28]:[15,27]){px(x,24,8,1,'#796452');px(x,29,8,1,'#796452');px(x,25,1,4,'#796452');px(x+7,25,1,4,'#796452');}
+        }
+        // Independent silhouette and garment details on the raster base.
+        const dark=css(hair.map(v=>clamp(v*.60))), mid=css(hair), light=css(hair.map(v=>clamp(v*1.22)));
+        const fabric=css(cloth), seam=css(cloth.map(v=>clamp(v*.63))), hi=css(cloth.map(v=>clamp(v*1.25)));
+        const dy=rabbit?5:0, cy=dir===3?20:19;
+        const shape=(points,col)=>{g.fillStyle=col;for(let yy=0;yy<H;yy++){const xs=[];for(let i=0;i<points.length;i++){const [a,b]=points[i],[c,d]=points[(i+1)%points.length];if((b<=yy+.5&&d>yy+.5)||(d<=yy+.5&&b>yy+.5))xs.push(a+(yy+.5-b)*(c-a)/(d-b));}xs.sort((a,b)=>a-b);for(let i=0;i+1<xs.length;i+=2)g.fillRect(Math.ceil(xs[i]-.5),yy,Math.ceil(xs[i+1]-.5)-Math.ceil(xs[i]-.5),1);}};
+        const lock=(x,y,len,w=4)=>{shape([[x,y],[x+w,y],[x+w+1,y+len-4],[x+w-1,y+len],[x-1,y+len-2]],dark);px(x+1,y+2,w-2,len-4,mid);px(x+1,y+3,1,len-6,light);};
+        const sides=side?[dir===1?32:11]:[11,33];
+        if(['Straight','Long waves','Braids','Twin tails','Bob'].includes(p.hair))for(const x of sides){
+            const len=p.hair==='Bob'?15:p.hair==='Twin tails'?23:27;
+            lock(x,cy+dy,len,p.hair==='Twin tails'?6:4);
+            if(p.hair==='Braids')for(let j=0;j<5;j++){px(x-1+(j%2),cy+dy+8+j*3,5,2,j%2?light:mid);px(x,cy+dy+9+j*3,4,1,dark);}
+            if(p.hair==='Long waves')for(let j=0;j<4;j++)px(x+(j%2?3:0),cy+dy+7+j*4,2,3,light);
+        }
+        if(p.hair==='Bald'){shape([[center-11,23+dy],[center-12,15+dy],[center-8,8+dy],[center-3,5+dy],[center+5,5+dy],[center+10,9+dy],[center+12,16+dy],[center+10,23+dy]],css(skin.map(v=>clamp(v*.72))));shape([[center-10,22+dy],[center-11,15+dy],[center-7,9+dy],[center-3,6+dy],[center+4,6+dy],[center+9,10+dy],[center+11,16+dy],[center+9,22+dy]],css(skin));}
+        if(p.species==='Sheep'){for(const x of (side?[center+3]:[14,34])){px(x-5,5,3,4,'#8b6c54');px(x-6,7,3,3,'#b69877');px(x-5,8,2,1,'#e4c6a3');}}
+        if(p.species==='Goat'){for(const x of (side?[center+3]:[14,34])){px(x-1,0,2,5,'#866b56');px(x-2,0,2,2,'#c4a47d');}}
+        if(p.hair==='Bun'){const x=side?(dir===1?34:13):24;shape([[x-5,7],[x-3,2],[x+3,2],[x+6,7],[x+3,12],[x-4,11]],dark);px(x-3,4,6,5,mid);px(x-2,4,4,1,light);}
+        if(p.hair==='Curly')for(const x of sides){for(let j=0;j<3;j++){px(x-1,15+dy+j*5,5,4,dark);px(x,15+dy+j*5,3,2,light);}}
+        if(p.hair!=='Bald'&&!back&&['Side part','Side bangs','Straight bangs','Curtain bangs','Wispy bangs','Swept back','No bangs'].includes(p.frontHair==='Matching style'?p.hair:p.frontHair)){
+            const f=p.frontHair==='Matching style'?p.hair:p.frontHair;
+            if(f==='Straight bangs') {px(center-8,19+dy,16,3,mid);px(center-7,19+dy,13,1,light);}
+            if(f==='Side part'||f==='Side bangs')shape([[center-9,12+dy],[center+7,13+dy],[center-6,23+dy]],mid);
+            if(f==='Curtain bangs'){lock(center-9,15+dy,9,3);lock(center+6,15+dy,9,3);}
+            if(f==='Wispy bangs')for(let j=0;j<4;j++)px(center-7+j*4,18+dy,1,5,light);
+            if(f==='Swept back'||f==='No bangs'){px(center-4,18+dy,8,3,css(skin));if(f==='Swept back')px(center-6,16+dy,11,2,light);}
+        }
+        const top=35+dy, cx=side?(dir===1?23:25):24;
+        if(p.clothes==='Garden dress'){shape([[cx-5,top+5],[cx+5,top+5],[cx+12,top+16],[cx-12,top+16]],seam);shape([[cx-4,top+6],[cx+4,top+6],[cx+10,top+14],[cx-10,top+14]],fabric);px(cx-8,top+14,16,1,hi);}
+        else if(p.clothes==='Overalls'){px(cx-5,top,2,8,hi);px(cx+3,top,2,8,hi);px(cx-6,top+7,12,7,seam);px(cx-3,top+8,6,4,fabric);px(cx-4,top+6,1,1,'#e4c68f');px(cx+3,top+6,1,1,'#e4c68f');}
+        else if(p.clothes==='Cardigan'){px(cx-3,top,6,13,'#e7d4b7');px(cx-4,top,1,13,seam);px(cx+3,top,1,13,seam);for(let i=0;i<3;i++)px(cx+2,top+3+i*3,1,1,'#a28b67');}
+        else if(p.clothes==='Sailor'){shape([[cx-8,top],[cx+8,top],[cx,top+8]],'#e9e0d3');px(cx-1,top+6,3,6,seam);}
+        else if(p.clothes==='Hoodie'){shape([[cx-8,top],[cx+8,top],[cx+5,top+4],[cx-5,top+4]],seam);px(cx-4,top+9,8,4,hi);px(cx-3,top+10,6,1,seam);}
+        if(p.species!=='Human'&&p.species!=='Fox'&&side){const x=dir===1?35:7;px(x,43,5,4,dark);px(x+1,42,4,3,css(fur));}
+        if(p.accessory==='Satchel'){px(cx+4,top+7,6,7,'#76503b');px(cx+5,top+8,4,3,'#bd9670');}
+        if(p.accessory==='Scarf')px(cx-7,top-1,14,3,'#c58c92');
+        if(['Bow','Flower clip','Star clip'].includes(p.accessory)){const x=dir===1?30:34;px(x-2,14+dy,5,3,'#e1b59e');px(x,13+dy,1,5,'#f6e1bd');}
+        if(p.hat!=='None'&&p.hat){const y=rabbit?7:4;const col=p.hat==='Straw hat'?'#c6a16a':p.hat==='Mushroom cap'?'#bc777b':fabric;
+            if(p.hat==='Flower crown'){for(let i=0;i<5;i++){px(12+i*5,y+6,3,3,'#e4a8b5');px(13+i*5,y+7,1,1,'#f8df9f');}}
+            else if(p.hat==='Ribbon headband'){px(13,y+6,22,2,'#cf92b1');px(29,y+3,7,6,'#e6b6c8');}
+            else if(p.hat==='Horns'){px(10,y,3,8,'#a77d5d');px(35,y,3,8,'#a77d5d');}
+            else {shape([[12,y+8],[13,y+3],[19,y],[29,y],[35,y+3],[36,y+8]],seam);px(15,y+3,18,5,col);px(11,y+8,26,2,col);px(17,y+3,12,1,hi);if(p.hat==='Mushroom cap'){px(19,y+4,3,2,'#fff2d8');px(28,y+5,3,2,'#fff2d8');}if(p.hat==='Frog hat'){px(15,y,5,4,col);px(29,y,5,4,col);px(17,y+1,1,2,dark);px(31,y+1,1,2,dark);}}
         }
         return canvas;
     }

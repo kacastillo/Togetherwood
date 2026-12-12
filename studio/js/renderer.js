@@ -111,7 +111,7 @@ function renderAvatar(s, view = 'full') {
     else {
         front = P('M128 78Q142 53 167 70Q184 46 207 73Q188 90 176 81Q151 99 128 78Z', hc) + line('M147 72L158 77M182 69L191 73', 'opacity=".35"');
     }
-    head += front;
+    if(s.hair!=='Bald')head += front;
     let eyeShape = s.expression === 'Happy' ? 'Happy' : s.expression === 'Sleepy' ? 'Sleepy' : s.eyes;
     const eyeColors = [ecL, ecR];
     [126, 214].forEach((x, idx) => { const iris = eyeColors[idx]; head += line(s.brows === 'Angled' ? `M${x - 13} 134l23 -6` : s.brows === 'Straight' ? `M${x - 12} 131h24` : `M${x - 12} 133q12 -8 24 0`, 'stroke="#806455" stroke-width="3"'); if (eyeShape === 'Happy' || eyeShape === 'Sleepy') {
@@ -173,7 +173,7 @@ function renderAvatar(s, view = 'full') {
         head += R(98, 143, 144, 34, 16, '#ceb7e9') + E(132, 160, 18, 10, '#fff', ns) + E(208, 160, 18, 10, '#fff', ns) + line('M98 156Q80 152 70 146M242 156Q260 152 270 146');
     if (s.accessory === 'Bandage')
         head += R(224, 188, 26, 12, 4, '#f0ddbe') + line('M229 192h16M237 188v12', 'stroke="#caa985" stroke-width="1.2"');
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view === 'face' ? '0 -30 340 290' : '-15 -35 370 475'}" role="img" aria-label="${esc(s.species)} character">${g}<g stroke="${ink}" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">${back}${body}${head}</g></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view === 'face' ? '-45 -65 430 345' : '-55 -65 450 525'}" role="img" aria-label="${esc(s.species)} character">${g}<g stroke="${ink}" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">${back}${body}${head}</g></svg>`;
 }
 function flower(x, y, k) { let a = ''; for (let i = 0; i < 5; i++) {
     let t = i * Math.PI * 2 / 5;

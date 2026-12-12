@@ -46,6 +46,7 @@ const Journal = (() => {
         { title:'Complete a shop activity', key:'activity', target:1 }
     ];
     function itemType(name) {
+        if(name === "Hannah’s Necklace") return "Collectible";
         if (["Woodland Field Guide","Botanical Journal","Travel Postcard","Robin Keepsake","Star Plush","Cloud Plush"].includes(name)) return "Collectible";
         if (["Market Coupon","Meal Voucher","Furniture Voucher","Knowledge Token","Guest Souvenir","Arcade Ticket"].includes(name)) return "Collectible";
         if (["Sprout Mix","Bloom Boost","Stardust Compost"].includes(name)) return "Fertilizer";

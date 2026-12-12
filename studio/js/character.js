@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 const C = { skin: ['#ffdfc9', '#f4c8ad', '#e3ad8b', '#c98d68', '#a76c4e', '#754a38'], fur: ['#f9e6ce', '#d7b18a', '#b48461', '#e49a60', '#9e9ba7', '#725b50', '#f3c9ce', '#a4b49b'], hair: ['#59463e', '#846252', '#b58b70', '#e4bc83', '#e9d8c5', '#a4a0ad', '#b2a0c5', '#deaaa9', '#819baf', '#9ba77e'], eye: ['#70543e', '#3c2f2f', '#b78c55', '#81925b', '#789cb1', '#9178a4', '#e07aa8', '#7ac7b5'], cloth: ['#a9ba7d', '#f7c8b2', '#c2a4d8', '#efa96c', '#f9f6f0', '#7ec8e3', '#70543e', '#8f9779', '#d8a15b', '#bcd4f6'] };
-const defaults = { species: 'Human', skin: 0, fur: 0, height: 50, build: 50, hair: 'Fluffy', frontHair: 'Matching style', hairColor: 5, customHair: null, ombre: false, ombreColor: '#deaaa9', ombreAmount: 50, eyes: 'Round', matchEyes: true, eyeColorLeft: 0, eyeColorRight: 0, customEyeLeft: null, customEyeRight: null, nose: 'Button', mouth: 'Smile', brows: 'Soft', blush: true, freckles: false, clothes: 'Cardigan', cloth: 0, customCloth: null, accessory: 'Round glasses', hat: 'Beret', name: '', expression: 'Neutral' };
+const defaults = { species: 'Human', skin: 0, fur: 0, height: 50, build: 50, hair: 'Bald', frontHair: 'Matching style', hairColor: 5, customHair: null, ombre: false, ombreColor: '#deaaa9', ombreAmount: 50, eyes: 'Round', matchEyes: true, eyeColorLeft: 0, eyeColorRight: 0, customEyeLeft: null, customEyeRight: null, nose: 'Button', mouth: 'Smile', brows: 'Soft', blush: true, freckles: false, clothes: 'Cardigan', cloth: 0, customCloth: null, accessory: 'None', hat: 'None', name: '', expression: 'Neutral' };
 let state = { ...defaults };
 try {
     const old = JSON.parse(localStorage.getItem('togetherwood.studio.v1'));
@@ -20,7 +20,7 @@ catch { }
 if (state.species === 'Hybrid') state.species = 'Fox';
 let history = [], future = [], tab = 'Hair', zoomed = false;
 const species = ['Human', 'Cat', 'Dog', 'Rabbit', 'Fox', 'Bear', 'Deer', 'Sheep', 'Goat'];
-const hair = ['Fluffy', 'Side part', 'Bob', 'Long waves', 'Bun', 'Twin tails', 'Braids', 'Straight', 'Curly'];
+const hair = ['Bald', 'Fluffy', 'Side part', 'Bob', 'Long waves', 'Bun', 'Twin tails', 'Braids', 'Straight', 'Curly'];
 const frontStyles = ['Matching style', 'Straight bangs', 'Side bangs', 'Curtain bangs', 'Wispy bangs', 'Swept back', 'No bangs'];
 const canHair = s => true;
 const validColor = (v, f) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : f;

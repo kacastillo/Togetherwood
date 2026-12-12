@@ -268,3 +268,13 @@ dialog h2 { font: bold 22px Georgia, serif; margin: 5px 0 12px; }
         bottom: calc(var(--card-h) + max(2vh, env(safe-area-inset-bottom)));
     }
 }
+
+/* v0.12.8: bounded Finn card, preserve original wide portrait aspect. */
+.finn-dialog:not(.hannah-dialog) { --finn-card:clamp(118px,34dvh,290px); width:96vw; max-width:96vw; }
+.finn-dialog:not(.hannah-dialog) .finn-message {box-sizing:border-box;height:var(--finn-card);min-height:0;max-height:42dvh;padding:clamp(8px,2dvh,22px) clamp(12px,2.4vw,32px);overflow:auto;border-radius:26px;}
+.finn-dialog:not(.hannah-dialog) .finn-message h2 {margin:0 0 4px;font-size:clamp(17px,3.5dvh,32px);}
+.finn-dialog:not(.hannah-dialog) .finn-portrait {position:fixed;left:0;bottom:calc(max(2vh, env(safe-area-inset-bottom)) + var(--finn-card) - 18dvh);width:min(100vw,150dvh);height:82dvh;overflow:visible;}
+.finn-dialog:not(.hannah-dialog) .finn-portrait img {width:100%;height:100%;object-fit:contain;object-position:left bottom;transform:none;}
+.finn-dialog:not(.hannah-dialog) .conversation-actions {flex-shrink:0;}
+
+.finn-dialog:not(.hannah-dialog) .finn-portrait {bottom:calc(max(2vh, env(safe-area-inset-bottom)) + var(--finn-card) - 28dvh);height:78dvh;}
