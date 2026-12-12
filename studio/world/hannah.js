@@ -8,7 +8,7 @@ const Hannah = (() => {
         {id:'pollinators', title:'A gift from the hive', items:{'Honey':1,'Beeswax':1}},
         {id:'fieldwork', title:'The language of woodland blooms', items:{'Waxroot Field Sample':1,'Quietflower Field Sample':1}}
     ];
-    function unlocked(){return entryTasks.every(q=>data.entryTasks[q.id]);}
+    function unlocked(){return !!Nature.demo || entryTasks.every(q=>data.entryTasks[q.id]);}
     function completeEntry(id){
         const q=entryTasks.find(q=>q.id===id);
         if(!live()||!q||data.entryTasks[id]||!owns(q.items))return false;
@@ -31,7 +31,7 @@ const Hannah = (() => {
     }
     function brew(id) {
         const recipe = Object.hasOwn(recipes,id) ? recipes[id] : null;
-        if (!live() || !recipe || !data.completed || !owns(recipe.ingredients)) return false;
+        if (!live() || !recipe || (!data.completed && !Nature.demo) || !owns(recipe.ingredients)) return false;
         for (const [name,n] of Object.entries(recipe.ingredients)) Nature.data.bag[name] -= n;
         Nature.data.bag[recipe.name] = (Nature.data.bag[recipe.name] || 0) + recipe.count;
         data.brewed[id] = (data.brewed[id] || 0) + 1;
@@ -41,7 +41,7 @@ const Hannah = (() => {
     function button(parent,label,fn,disabled=false){const b=element(parent,'button',label);b.type='button';b.disabled=disabled;b.onclick=fn;return b;}
     function modal(title){const d=document.createElement('dialog');d.className='witch-workshop';d.setAttribute('aria-label',title);document.body.append(d);d.onclose=()=>d.remove();return d;}
     function notes(){const d=modal('Hannah’s field notebook');element(d,'h2','Field notebook');element(d,'p',data.completed?'Study completed. Your field samples are still in your bag.':'Explore Waxroot Grotto and Quietflower Courtyard. Complete their habitat experiments to obtain field samples.');for(const sample of samples)element(d,'p',`${Nature.data.bag[sample]>0?'✓':'○'} ${sample}`);element(d,'p','Water plants before applying the fertilizers you brew.');button(d,'Close',()=>d.close());d.showModal();}
-    function brewUI(){const d=modal('Brewing table');function render(message=''){d.replaceChildren();element(d,'h2','Botanical brewing table');element(d,'p',data.completed?'Choose a recipe. Ingredients are consumed only when you brew successfully.':'Complete Hannah’s field sample study to unlock brewing.');if(message)element(d,'p',message).setAttribute('role','status');for(const [id,recipe] of Object.entries(recipes)){const section=element(d,'section','');element(section,'h3',`${recipe.name} ×${recipe.count}`);for(const [name,n] of Object.entries(recipe.ingredients))element(section,'p',`${name}: ${Nature.data.bag[name]||0}/${n}`);button(section,'Brew',()=>{if(brew(id))render(`Brewed ${recipe.count} × ${recipe.name}.`);},!live()||!data.completed||!owns(recipe.ingredients));}button(d,'Close',()=>d.close());}render();d.showModal();}
+    function brewUI(){const d=modal('Brewing table');function render(message=''){d.replaceChildren();element(d,'h2','Botanical brewing table');element(d,'p',(data.completed||Nature.demo)?'Choose a recipe. Ingredients are consumed only when you brew successfully.':'Complete Hannah’s field sample study to unlock brewing.');if(message)element(d,'p',message).setAttribute('role','status');for(const [id,recipe] of Object.entries(recipes)){const section=element(d,'section','');element(section,'h3',`${recipe.name} ×${recipe.count}`);for(const [name,n] of Object.entries(recipe.ingredients))element(section,'p',`${name}: ${Nature.data.bag[name]||0}/${n}`);button(section,'Brew',()=>{if(brew(id))render(`Brewed ${recipe.count} × ${recipe.name}.`);},!live()||(!data.completed&&!Nature.demo)||!owns(recipe.ingredients));}button(d,'Close',()=>d.close());}render();d.showModal();}
     function necklaceUI(){
         const d=modal('The lost necklace');
         function render(){d.replaceChildren();element(d,'h2','Hannah’s lost necklace');

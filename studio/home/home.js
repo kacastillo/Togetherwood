@@ -1,25 +1,2 @@
-const art = document.querySelector('#art'), animate = document.querySelector('#animate');
-let enabled = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-try {
-    const saved = localStorage.getItem('togetherwood.home.motion');
-    if (saved !== null)
-        enabled = saved === 'true';
-}
-catch { }
-function update() { animate.checked = enabled; if (enabled)
-    art.play().catch(() => { });
-else
-    art.pause(); }
-animate.onchange = () => { enabled = animate.checked; try {
-    localStorage.setItem('togetherwood.home.motion', String(enabled));
-}
-catch { } update(); };
-document.querySelector('#settings').onclick = () => document.querySelector('#prefs').showModal();
-document.querySelector('#play').onclick = () => { let saved; try {
-    saved = JSON.parse(localStorage.getItem('togetherwood.studio.v1'));
-}
-catch { } if (!saved)
-    location.href = '../index.html';
-else
-    location.href = '../world/'; };
-update();
+const art=document.querySelector('#art'),animate=document.querySelector('#animate');let enabled=!matchMedia('(prefers-reduced-motion: reduce)').matches;try{const saved=localStorage.getItem('togetherwood.home.motion');if(saved!==null)enabled=saved==='true'}catch{}function update(){animate.checked=enabled;if(enabled)art.play().catch(()=>{});else art.pause()}animate.onchange=()=>{enabled=animate.checked;try{localStorage.setItem('togetherwood.home.motion',String(enabled))}catch{}update()};document.querySelector('#settings').onclick=()=>document.querySelector('#prefs').showModal();document.querySelector('#play').onclick=()=>{sessionStorage.removeItem('togetherwood.demo');let saved;try{saved=JSON.parse(localStorage.getItem('togetherwood.studio.v1'))}catch{}location.href=saved?'../world/':'../index.html'};
+const demo=document.querySelector('#demo');demo.hidden=!['localhost','127.0.0.1','[::1]'].includes(location.hostname);demo.onclick=()=>{sessionStorage.setItem('togetherwood.demo','1');location.href='../world/'};update();

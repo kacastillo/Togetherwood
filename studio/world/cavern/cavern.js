@@ -1,5 +1,6 @@
 // A fixed, hand-authored maze. Open passages are also the collision map.
 (() => {
+    if(Nature.demo && !CavernQuest.data.accepted) CavernQuest.accept();
     if(!Story.data.finished || !Hannah.unlocked() || !CavernQuest.data.accepted){location.replace('../swamp/');return;}
     const map = [
         '#################',

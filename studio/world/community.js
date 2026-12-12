@@ -46,7 +46,7 @@ const Community = (() => {
         if (owner) return 'reserved';
         return full() ? 'garden' : 'empty';
     }
-    function available(shop) { return shop !== 'Library' || !!data.completed.owl; }
+    function available(shop) { return !!Nature.demo || shop !== 'Library' || !!data.completed.owl; }
     function invite(id) {
         const def = definitions[id];
         if (id==='owl' && !Nature.data.research?.memory) return false;

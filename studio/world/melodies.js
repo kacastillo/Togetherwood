@@ -14,7 +14,7 @@ const Melodies = (() => {
     const done = id => !!Nature.data.melodies?.[id];
     const discovered = id => done(id) || !!Nature.data.melodyDiscoveries?.[id];
     const best = id => Nature.data.melodyRhythm?.[id] || 0;
-    const eligible = id => id==='willow' ? !!Nature.data.story?.finished : !!Nature.data.research?.[id];
+    const eligible = id => Nature.demo || (id==='willow' ? !!Nature.data.story?.finished : !!Nature.data.research?.[id]);
     const timing = (elapsed, target) => Math.abs(elapsed-target)<=110 ? 2 : Math.abs(elapsed-target)<=230 ? 1 : 0;
     let audio;
     function remember(id) {

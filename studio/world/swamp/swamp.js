@@ -84,7 +84,7 @@
     if(new URLSearchParams(location.search).get('from')==='cottage')Object.assign(player,{x:620,y:304,facing:0});
     if(new URLSearchParams(location.search).get('from')==='cavern')Object.assign(player,{x:878,y:626,facing:0});
     const actor=PixelActors.sheet(state), held=new Set(), keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right'};
-    const targets=[{x:878,y:626,label:'Enter Crystal Cavern',run:()=>{if(!CavernQuest.data.accepted){notice('Ask Hannah about her lost necklace first.');return;}location.href='../cavern/';}},{x:245,y:716,label:'Return to village',run:()=>location.href='../'},{x:615,y:306,label:'Enter Hearth & Hollow',run:()=>location.href='../shops/?shop=Hearth%20%26%20Hollow'},{x:824,y:604,label:'Observe marsh frog',run:()=>notice('The frog is resting on a damp moss bank. Hannah studies how wetlands shelter small creatures.') }];
+    const targets=[{x:878,y:626,label:'Enter Crystal Cavern',run:()=>{if(!Nature.demo&&!CavernQuest.data.accepted){notice('Ask Hannah about her lost necklace first.');return;}location.href='../cavern/';}},{x:245,y:716,label:'Return to village',run:()=>location.href='../'},{x:615,y:306,label:'Enter Hearth & Hollow',run:()=>location.href='../shops/?shop=Hearth%20%26%20Hollow'},{x:824,y:604,label:'Observe marsh frog',run:()=>notice('The frog is resting on a damp moss bank. Hannah studies how wetlands shelter small creatures.') }];
     let timer;function notice(s){$('notice').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',4000);}
     function nearby(){return targets.find(p=>Math.hypot(p.x-player.x,p.y-player.y)<35);}
     function interact(){held.clear();nearby()?.run();}

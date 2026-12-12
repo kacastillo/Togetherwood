@@ -46,6 +46,7 @@ $('panel').addEventListener('pointerdown', e => { if (e.target.dataset.range)
 $('panel').oninput = e => { const color = e.target.dataset.color; if (color) {
     if (!colorBefore)
         colorBefore = { ...state };
+    if (['topColor','lowerColor','sleeveColor'].includes(color)) state.clothes='Mix & match';
     if (color === 'customEyeLeft' && state.matchEyes) {
         state.customEyeLeft = e.target.value;
         state.customEyeRight = e.target.value;
@@ -116,12 +117,53 @@ $('redo').onclick = () => { if (future.length) {
     draw();
 } };
 $('reset').onclick = () => { history.push({ ...state }); future = []; state = { ...defaults }; draw(); };
-$('random').onclick = () => { history.push({ ...state }); future = []; const pick = a => a[Math.floor(Math.random() * a.length)]; const match = Math.random() > .35; const left = Math.floor(Math.random() * C.eye.length), right = match ? left : Math.floor(Math.random() * C.eye.length); state = { ...state, species: pick(species), height: Math.round(Math.random() * 100), build: Math.round(Math.random() * 100), hair: pick(hair), frontHair: pick(frontStyles), customHair: null, ombre: false, hairColor: Math.floor(Math.random() * C.hair.length), skin: Math.floor(Math.random() * C.skin.length), fur: Math.floor(Math.random() * C.fur.length), eyes: pick(eyes), matchEyes: match, eyeColorLeft: left, eyeColorRight: right, customEyeLeft: null, customEyeRight: null, nose: pick(noses), mouth: pick(mouths), clothes: pick(clothes), cloth: Math.floor(Math.random() * C.cloth.length), customCloth: null, hat: pick(hats), accessory: pick(accessories) }; draw(); };
-$('save').onclick = () => { state.name = $('name').value.trim(); try {
-    localStorage.setItem('togetherwood.studio.v1', JSON.stringify(state));
-    $('notice').textContent = 'Saved! Your character will be here when you reopen this studio.';
+$('random').onclick = () => { history.push({ ...state }); future = []; const pick = a => a[Math.floor(Math.random() * a.length)]; const match = Math.random() > .35; const left = Math.floor(Math.random() * C.eye.length), right = match ? left : Math.floor(Math.random() * C.eye.length); state = { ...state, species: pick(species), height: Math.round(Math.random() * 100), build: Math.round(Math.random() * 100), hair: pick(hair), frontHair: pick(frontStyles), addOnHair: pick(hairAddOns), customHair: null, ombre: false, hairColor: Math.floor(Math.random() * C.hair.length), skin: Math.floor(Math.random() * C.skin.length), fur: Math.floor(Math.random() * C.fur.length), eyes: pick(eyes), matchEyes: match, eyeColorLeft: left, eyeColorRight: right, customEyeLeft: null, customEyeRight: null, nose: pick(noses), mouth: pick(mouths), clothes: pick(clothes), cloth: Math.floor(Math.random() * C.cloth.length), customCloth: null, hat: pick(hats), accessory: pick(accessories) }; draw(); };
+// Character slots store appearances only; village progress remains shared.
+const slotKey = 'togetherwood.character-slots.v1';
+const activeKey = 'togetherwood.studio.v1';
+const selectedKey = 'togetherwood.character-slot-selected.v1';
+let slots = [];
+let selectedSlot = 0;
+try {
+    const stored = JSON.parse(localStorage.getItem(slotKey) || '[]');
+    if (Array.isArray(stored)) slots = stored.slice(0, 8);
+    selectedSlot = Math.max(0, Math.min(7, Number(localStorage.getItem(selectedKey)) || 0));
+    if (!slots[selectedSlot] && localStorage.getItem(activeKey)) slots[selectedSlot] = {...state};
+} catch {}
+function refreshSlots() {
+    const select = $('characterSlot');
+    select.replaceChildren(...Array.from({length:8}, (_,i) => {
+        const option = document.createElement('option');
+        option.value = String(i);
+        option.textContent = `${i+1} · ${slots[i] ? (slots[i].name || 'Unnamed character') : 'Empty slot'}`;
+        return option;
+    }));
+    select.value = String(selectedSlot);
 }
-catch {
-    $('notice').textContent = 'Browser storage is unavailable. Your character is not saved.';
-} drawPreview(); };
+$('characterSlot').onchange = e => {
+    selectedSlot = Number(e.target.value);
+    history = []; future = [];
+    state = normalizeAtelierProfile(slots[selectedSlot] || defaults);
+    draw();
+    $('notice').textContent = 'Editing slot ' + (selectedSlot+1) + '. Save to use this appearance in the world.';
+};
+function saveCharacter() {
+    state.name = $('name').value.trim();
+    try {
+        slots[selectedSlot] = {...state};
+        localStorage.setItem(slotKey, JSON.stringify(slots));
+        localStorage.setItem(activeKey, JSON.stringify(state));
+        localStorage.setItem(selectedKey, String(selectedSlot));
+        refreshSlots();
+        $('notice').textContent = 'Saved! This appearance is active in Togetherwood.';
+        drawPreview();
+        return true;
+    } catch {
+        $('notice').textContent = 'Browser storage is unavailable. Your character is not saved.';
+        return false;
+    }
+}
+$('save').onclick = saveCharacter;
+$('enterWorld').onclick = () => { if (saveCharacter()) location.href = './world/'; };
+refreshSlots();
 draw();

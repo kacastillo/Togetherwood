@@ -16,7 +16,7 @@ const WoodlandSecrets = (() => {
         (Nature.data.habitatAttunements ||= {})[id] = true;
         Nature.save(); return true;
     }
-    const eligible = id => !!definitions[id] && Research.done(id) && Melodies.done(id);
+    const eligible = id => !!definitions[id] && (Nature.demo || (Research.done(id) && Melodies.done(id)));
     function claim(id, choice) {
         const d = definitions[id];
         if (!d || choice !== d.answer || !eligible(id) || !attuned(id) || Developer.active || complete(id)) return false;

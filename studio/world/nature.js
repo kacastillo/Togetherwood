@@ -8,7 +8,8 @@ const Nature = (() => {
         { name: 'Cloud', fruits: ['Cloudberry Puff', 'White strawberry', 'Raspberry'], colors: ['#e3eaf2', '#fff4d4', '#d96388'] },
         { name: 'Evergreen', fruits: ['Jadewisp', 'Kiwi', 'Gooseberry'], colors: ['#7bcaa2', '#a6a75a', '#b5d078'] }
     ];
-    const key = 'togetherwood.nature.v1';
+    const demo = (() => { try { return ['localhost','127.0.0.1','[::1]'].includes(location.hostname) && sessionStorage.getItem('togetherwood.demo') === '1'; } catch { return false; } })();
+    const key = demo ? 'togetherwood.demo.nature.v1' : 'togetherwood.nature.v1';
     let data;
     try { data = JSON.parse(localStorage.getItem(key)); } catch {}
     if (!data || !Number.isInteger(data.affinity) || !affinities[data.affinity]) {
@@ -37,7 +38,25 @@ const Nature = (() => {
         if (data.day !== today) { data.day = today; save(); }
         return today;
     }
+    if (demo && !data.demoInitialized) {
+        data.demoInitialized = true;
+        data.story = {step:9,met:true,finished:true,tools:['Watering Can','Shovel','Fishing Rod','Bug Net','Axe','Honey Collector','Gem Pickaxe','Wishing Lantern'],equipped:'',chapter:1};
+        data.garden = {plots:{},lesson:true};
+        data.economy = {coins:10000,claimed:{},daily:{},gifts:{},stock:{}};
+        data.bag = {...data.bag,'Blossom Seeds':20,'Mint Seeds':20,'Fern Seeds':20,'Sprout Mix':20,'Bloom Boost':20,'Stardust Compost':20,'Milk':10,'Butter':10};
+    }
+    // Restore demo access on every load, including older demo saves and replayed tutorials.
+    if (demo) {
+        data.story ||= {};
+        Object.assign(data.story, {step:9, met:true, finished:true, chapter:5});
+        data.story.tools = [...new Set([...(data.story.tools || []),'Watering Can','Shovel','Fishing Rod','Bug Net','Axe','Honey Collector','Gem Pickaxe','Wishing Lantern'])];
+        (data.garden ||= {plots:{}}).lesson = true;
+        if (!data.demoAccessV2) {
+            data.demoAccessV2 = true;
+            for (const item of ['Mint','Fern Frond','Honey','Beeswax','Lavender','Blossom Flower','Whisper Petal','Waxroot Field Sample','Quietflower Field Sample','Memory Fragment','Woodland Token']) data.bag[item] = Math.max(data.bag[item] || 0, 10);
+        }
+    }
     syncDate();
     save();
-    return { data, affinity: affinities[data.affinity], save, syncDate, civilDay };
+    return { data, demo, affinity: affinities[data.affinity], save, syncDate, civilDay };
 })();
