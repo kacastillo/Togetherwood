@@ -29,3 +29,37 @@ body{margin:0;background:#71917a;overflow:hidden;font:16px system-ui;color:#5946
 .product-card:hover { background:#e4ecd3!important; }
 .product-icon { font-size:40px; line-height:1.2; }
 .product-card small { font-size:12px; font-weight:500; }
+
+/* Merchandise display: original illustrations, physical shelf rails and a persistent basket. */
+#panel.merch-panel { width:min(720px,92vw); max-height:88dvh; box-sizing:border-box; padding:18px; background:#fff6e6; }
+.merch-display { --wood:#c3a078; --rail:#b7d2d1; --back:#f9f2e3; border:2px solid var(--wood); border-radius:14px; overflow:hidden; background:var(--back); }
+.merch-display[data-shop="Nursery"] { --rail:#a6bd91; --back:#eff2db; }
+.merch-display[data-shop="Restaurant"] { --rail:#dab0a1; --back:#fff1dd; }
+.merch-display[data-shop="General Store"] { --rail:#c3a078; --back:#f1e3ce; }
+.merch-display[data-fixture="fridge"] { --rail:#aacacf; --back:#e9f3ef; }
+.merch-heading { padding:9px; background:var(--rail); text-align:center; font-size:13px; }
+.merch-shelves { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:6px 10px; gap:0 7px; }
+#panelContent .merch-product { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; min-width:0; padding:5px 3px 8px; border:0; border-bottom:9px solid var(--rail); border-radius:0; background:transparent; text-align:center; box-shadow:0 2px 0 #8e795338; }
+#panelContent .merch-product:hover, #panelContent .merch-product:focus-visible { background:#fff9e8; outline:2px solid #91aa82; outline-offset:-2px; }
+.merch-art { display:block; width:min(100%,110px); aspect-ratio:1; }
+.merch-art svg { display:block; width:100%; height:100%; }
+.merch-tag { display:inline-block; padding:4px 10px; border:1px solid #aa8664; border-radius:3px; background:#fff0c3; font:700 15px Georgia,serif; }
+.merch-name { font-size:12px; margin-top:4px; }
+.merch-quantity { font-size:11px; min-height:15px; color:#58734f; }
+.merch-footer { display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:14px; background:#f5e7d0; border-top:2px solid var(--wood); }
+.merch-list { background:#fff9e9; border:1px solid #c5aa85; border-radius:4px; padding:12px; box-shadow:2px 3px 0 #c5aa8540; font-size:13px; }
+.merch-list-row { display:flex; align-items:center; gap:5px; margin-top:3px; }
+.merch-list-row .merch-art { width:31px; flex:none; }
+.merch-list-row.found { color:#668654; text-decoration:line-through; }
+.merch-basket { background:repeating-linear-gradient(90deg,#bed2ad 0 12px,#c9dbb9 12px 19px); border:2px solid #829b75; border-top:9px solid #829b75; border-radius:8px 8px 18px 18px; padding:10px; color:#3f5940; }
+.merch-basket-items { display:flex; flex-wrap:wrap; gap:4px; min-height:48px; align-items:center; margin:5px 0; font-size:13px; }
+#panelContent .merch-basket-items button { padding:3px; background:#edf3df; border:1px solid #a4b696; font-size:11px; text-align:center; }
+.merch-basket-items .merch-art { width:43px; }
+.merch-basket small { display:block; font-weight:600; }
+@media(max-width:480px){ #panel.merch-panel{padding:10px;} .merch-footer{gap:6px;padding:8px;} .merch-list,.merch-basket{padding:7px;} .merch-tag{font-size:12px;padding:3px 5px;} .merch-name{font-size:11px;} }
+/* Keep shelf rows continuous even when the final row is partially stocked. */
+.merch-shelves { column-gap:0; }
+#panelContent .merch-product { border-bottom-width:8px; }
+.merch-shelves::after { content:''; border-bottom:8px solid var(--rail); box-shadow:0 2px 0 #8e795338; display:none; }
+.merch-shelves:has(> :last-child:nth-child(3n+2))::after { display:block; }
+.merch-shelves:has(> :last-child:nth-child(3n+1))::after { display:block; grid-column:span 2; }

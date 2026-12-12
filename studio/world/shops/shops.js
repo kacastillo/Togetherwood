@@ -52,7 +52,7 @@
     window.addEventListener('resize',()=>{pointer=null;tooltip.hidden=true;});
     function blocked(x,y){return x<55||x>745||y<116||y>642||obstacles.some(([a,b,w,h])=>x>a-9&&x<a+w+9&&y>b-6&&y<b+h+6);}
     function notify(t){$('notice').textContent=t;clearTimeout(notify.timer);notify.timer=setTimeout(()=>$('notice').textContent='',3800);}
-    function show(title){held.clear();$('panelTitle').textContent=title;content.replaceChildren();if(!panel.open)panel.showModal();}
+    function show(title){held.clear();panel.classList.remove('merch-panel');$('panelTitle').textContent=title;content.replaceChildren();if(!panel.open)panel.showModal();}
     function option(label,fn,disabled=false){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;b.onclick=fn;content.append(b);}
     function tools(){show('Tools');for(const tool of Story.tools)option(tool+(Story.data.equipped===tool?' · Equipped':Story.data.tools.includes(tool)?' · Equip':' · Locked'),()=>{Story.data.equipped=Story.data.equipped===tool?'':tool;Nature.save();panel.close();notify(Story.data.equipped||'Tool put away');},!Story.data.tools.includes(tool));}
     function legacyCatalog(){held.clear();if(nursery&&Story.data.finished&&!Gardening.data.lesson){Gardening.lesson();notify('Gardening lesson complete! Shovel, watering can and 3 seeds received.');}if(Economy.shops[shop]||Economy.exchanges[shop])window.dispatchEvent(new CustomEvent('togetherwood-shop',{detail:shop}));else {ActivityUI.open(shop);};}
@@ -72,26 +72,110 @@
         paragraph('Delivery reward: 35 coins.');
     }
     function browse(index) {
-        const kind=plan.fixtures[index][0];
+        const kind = plan.fixtures[index][0];
         show(sectionLabel(kind,index));
-        const goods=Shopping.goods(shop,index);
-        if (!goods.length) { paragraph('Nothing for sale on this display today.');return; }
-        paragraph('Select an item to place it in your unpaid basket.');
-        const active=shop==='Grocery'&&Errands.data.stage==='active';
-        if (active) paragraph('Maple’s list: Milk and Butter. Find the matching products.');
-        const grid=document.createElement('div');grid.className='product-grid';content.append(grid);
-        for (const [name,price] of goods) {
-            const b=document.createElement('button');b.type='button';b.className='product-card';
-            const icon=document.createElement('span');icon.className='product-icon';icon.textContent=Shopping.icons[name]||'🌱';
-            const label=document.createElement('strong');label.textContent=name;
-            const cost=document.createElement('small');cost.textContent=price+' coins';
-            const qty=document.createElement('small');qty.textContent='In basket: '+(Shopping.basket(shop)[name]||0);
-            b.append(icon,label,cost,qty);
-            b.onclick=()=>{if(Shopping.add(shop,index,name)){qty.textContent='In basket: '+Shopping.basket(shop)[name];feedback.textContent=name+' added. Pay at the counter.';}};
-            grid.append(b);
+        panel.classList.add('merch-panel');
+        const goods = Shopping.goods(shop,index);
+        if (!goods.length) { paragraph('Nothing for sale on this display today.'); return; }
+        const active = shop === 'Grocery' && Errands.data.stage === 'active';
+        const display = document.createElement('section');
+        display.className = 'merch-display';
+        display.dataset.shop = shop;
+        display.dataset.fixture = kind;
+        content.append(display);
+        const heading = document.createElement('div');
+        heading.className = 'merch-heading';
+        heading.textContent = 'Select merchandise · Pay at the register';
+        display.append(heading);
+        const grid = document.createElement('div');
+        grid.className = 'merch-shelves';
+        display.append(grid);
+        const footer = document.createElement('div');
+        footer.className = 'merch-footer';
+        display.append(footer);
+        const feedback = paragraph('');
+        feedback.setAttribute('role','status');
+        function refresh() {
+            footer.replaceChildren();
+            const list = document.createElement('section');
+            list.className = 'merch-list';
+            const title = document.createElement('strong');
+            title.textContent = active ? 'Maple’s shopping list' : 'Shopping notes';
+            list.append(title);
+            if (active) {
+                for (const [name,n] of Object.entries(Errands.required)) {
+                    const row = document.createElement('div');
+                    const paid = Nature.data.bag[name] || 0;
+                    const pending = Shopping.basket(shop)[name] || 0;
+                    row.className = 'merch-list-row';
+                    row.append(ProductArt.element(name), document.createTextNode(`${name} · ${Math.min(paid+pending,n)}/${n}`));
+                    if (paid+pending >= n) row.classList.add('found');
+                    list.append(row);
+                }
+            } else {
+                const note = document.createElement('p');
+                note.textContent = 'Browse at your own pace. Select an item to add it to your basket.';
+                list.append(note);
+            }
+            const basket = document.createElement('section');
+            basket.className = 'merch-basket';
+            const basketTitle = document.createElement('strong');
+            basketTitle.textContent = 'Your basket';
+            basket.append(basketTitle);
+            const items = document.createElement('div');
+            items.className = 'merch-basket-items';
+            for (const [name,n] of Object.entries(Shopping.basket(shop))) {
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.title = `Remove one ${name}`;
+                remove.setAttribute('aria-label',remove.title);
+                remove.append(ProductArt.element(name),document.createTextNode(`×${n} −`));
+                remove.onclick = () => { Shopping.remove(shop,name); refresh(); };
+                items.append(remove);
+            }
+            if (!items.children.length) items.textContent = 'Empty';
+            basket.append(items);
+            const total = document.createElement('small');
+            total.textContent = `${Shopping.total(shop)} coins · ${Economy.data.coins} available`;
+            basket.append(total);
+            footer.append(list,basket);
+            for (const card of grid.children) {
+                const n = Shopping.basket(shop)[card.dataset.item] || 0;
+                card.querySelector('.merch-quantity').textContent = n ? `×${n} in basket` : '';
+            }
         }
-        const feedback=paragraph('');feedback.setAttribute('role','status');
-        if(active&&index===0)option('Try picture matching',()=>matchDairy(index));
+        function add(name) {
+            if (Shopping.add(shop,index,name)) {
+                feedback.textContent = `${name} added to basket.`;
+                refresh();
+            } else feedback.textContent = 'Unable to add this item.';
+        }
+        for (const [name,price] of goods) {
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'merch-product';
+            card.dataset.item = name;
+            card.title = `${name} · ${price} coins`;
+            card.setAttribute('aria-label',`Add ${name}, ${price} coins`);
+            const art = ProductArt.element(name);
+            const tag = document.createElement('span');
+            tag.className = 'merch-tag';
+            tag.textContent = `${price} coins`;
+            const label = document.createElement('span');
+            label.className = 'merch-name';
+            label.textContent = name;
+            const qty = document.createElement('span');
+            qty.className = 'merch-quantity';
+            card.append(art,tag,label,qty);
+            card.onclick = () => add(name);
+            card.draggable = true;
+            card.ondragstart = e => e.dataTransfer.setData('text/plain',name);
+            grid.append(card);
+        }
+        footer.ondragover = e => e.preventDefault();
+        footer.ondrop = e => { e.preventDefault(); add(e.dataTransfer.getData('text/plain')); };
+        refresh();
+        if (active && index === 0) option('Try picture matching',()=>matchDairy(index));
         option('View basket',()=>basketPanel(false));
     }
     function matchDairy(index) {
@@ -104,7 +188,7 @@
         const choices=Shopping.goods(shop,index).slice();
         for(let i=choices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]];}
         for(const [name] of choices){
-            const b=document.createElement('button');b.type='button';b.className='product-card product-icon';b.textContent=Shopping.icons[name];b.setAttribute('aria-label',name);
+            const b=document.createElement('button');b.type='button';b.className='product-card product-icon';b.append(ProductArt.element(name));b.setAttribute('aria-label',name);
             b.onclick=()=>{if(name!==target){feedback.textContent='Not quite — try another picture.';return;}if(Shopping.add(shop,index,name))matchDairy(index);};grid.append(b);
         }
         const feedback=paragraph('');feedback.setAttribute('role','status');
