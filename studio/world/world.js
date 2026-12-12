@@ -417,6 +417,11 @@
     const actors=villagers.map(([name,species,fur,cloth,x,y],i)=>({name,x,y,baseX:x,baseY:y,phase:i*1.7,img:PixelActors.sheet({...defaults,species,fur,cloth,hairColor:[3,1,6,3,2,0,3,6][i],hair:['Braids','Side part','Bob','Fluffy','Curly','Long waves','Fluffy','Twin tails'][i],clothes:['Garden dress','Cardigan','Cardigan','Explorer','Overalls','Explorer','Overalls','Garden dress'][i],accessory:name==='Oliver'?'Round glasses':'None',hat:'None'})}));
     $('playerName').textContent=state.name||'Villager';$('avatar').innerHTML=renderAvatar(state,'face');
     // Guide uses a collision-aware grid route, with a pause when the player falls behind.
+    // Pick an accessible standing point beside the northern trail, outside the gateway.
+    const witchPoint = [[1100,255],[1090,280],[1080,245],[960,260],[955,285]].find(([x,y]) => !blocked(x,y) && !blocked(x,y+20) && !blocked(x-18,y+20)) || [1024,310];
+    const witch = {name:'Hannah',x:witchPoint[0],y:witchPoint[1],stationary:true,walking:false,img:new Image()};
+    witch.img.src='assets/characters/hannah/idle.png';
+    actors.push(witch);
     const guide = actors.find(a => a.name === 'Finn');
     const finnWalk = new Image();
     finnWalk.src = 'assets/characters/finn/walk.png';
@@ -547,7 +552,7 @@
     let enteringWoods=false;
     function enterWoods(){if(enteringWoods)return;enteringWoods=true;Object.assign(player,{x:1024,y:252});save();Nature.save();keys.clear();location.href="woods/";}
     function nearShop(){return locations.find(p=>p.kind==='shop'&&Math.hypot(player.x-p.x,player.y-p.y-24)<52);}
-    function nearNeighbor(){return Story.data.finished && actors.find(a=>Math.hypot(a.x-player.x,a.y-player.y)<48);}
+    function nearNeighbor(){return Story.data.finished && actors.filter(a=>Math.hypot(a.x-player.x,a.y-player.y)<48).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];}
     function nearCelebration(){return Story.data.finished && Community.pendingCelebrations().length && Math.hypot(player.x-1024,player.y-1130)<48;}
     function celebration(){
         const id=Community.pendingCelebrations()[0];if(!id)return;
@@ -558,7 +563,7 @@
         b.onclick=()=>{if(Climate.isPreview()){p.textContent='Return to live weather and time to record this celebration.';return;}if(Community.celebrate(id)){p.textContent='A shared milestone, remembered forever.';b.disabled=true;}};
         const close=document.createElement('button');close.textContent='Close';close.onclick=()=>d.close();d.append(h,p,b,close);d.onclose=()=>d.remove();document.body.append(d);d.showModal();
     }
-    function interact(){if(talkGuide())return;if(nearCelebration()){celebration();return;}const neighbor=nearNeighbor();if(neighbor){keys.clear();Neighbors.talk(neighbor.name);return;}const garden=nearGarden();if(garden){gardenAction(garden);return;}const shop=nearShop();if(shop){keys.clear();save();Nature.save();location.href="shops/?shop="+encodeURIComponent(shop.name);return;}if(nearMailbox()){keys.clear();window.dispatchEvent(new Event("togetherwood-mailbox"));return;}if(atWoods()){if(Story.data.finished)enterWoods();else notify("Finish Finn’s tour first.");return;}const target=nearbyFruit();if(target){harvest(target);return;}const home=locations.find(p=>p.name==='Your Home'); if(Math.hypot(player.x-home.x,player.y-home.y)<85){save();keys.clear();location.href='interiors/';return;} const npc=actors.find(a=>Math.hypot(a.x-player.x,a.y-player.y)<42);const nearest=[...locations].sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];$('toast').textContent=npc?`${npc.name} is enjoying the village. Conversations are coming later.`:Math.hypot(nearest.x-player.x,nearest.y-player.y)<100?`${nearest.name} · Interior interactions coming later.`:'Explore the paths to discover more places.';$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2400);}
+    function interact(){if(talkGuide())return;if(nearCelebration()){celebration();return;}const neighbor=nearNeighbor();if(neighbor){keys.clear();if(neighbor.stationary)Hannah.talk();else Neighbors.talk(neighbor.name);return;}const garden=nearGarden();if(garden){gardenAction(garden);return;}const shop=nearShop();if(shop){keys.clear();save();Nature.save();location.href="shops/?shop="+encodeURIComponent(shop.name);return;}if(nearMailbox()){keys.clear();window.dispatchEvent(new Event("togetherwood-mailbox"));return;}if(atWoods()){if(Story.data.finished)enterWoods();else notify("Finish Finn’s tour first.");return;}const target=nearbyFruit();if(target){harvest(target);return;}const home=locations.find(p=>p.name==='Your Home'); if(Math.hypot(player.x-home.x,player.y-home.y)<85){save();keys.clear();location.href='interiors/';return;} const npc=actors.find(a=>Math.hypot(a.x-player.x,a.y-player.y)<42);const nearest=[...locations].sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];$('toast').textContent=npc?`${npc.name} is enjoying the village. Conversations are coming later.`:Math.hypot(nearest.x-player.x,nearest.y-player.y)<100?`${nearest.name} · Interior interactions coming later.`:'Explore the paths to discover more places.';$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2400);}
     $('interact').onclick=interact;$('bag').onclick=()=>{keys.clear();refreshBag();$('bagDialog').showModal();};
     function openMap(){keys.clear();drawMap($('full'),true);$('mapDialog').showModal();}
     $('expand').onclick=$('mapButton').onclick=openMap;$('mini').onclick=openMap;$('closeMap').onclick=()=>$('mapDialog').close();
@@ -643,6 +648,7 @@
             const c=Climate.current();
             for(const a of actors){
                 a.walking=false;
+                if(a.stationary)continue;
                 const name=Neighbors.destination(a.name,c);
                 if(a.destination!==name){
                     a.destination=name;
@@ -667,7 +673,7 @@
         const visible=objects.filter(o=>o.x+o.img.width>cx&&o.x<cx+canvas.width&&o.y+o.img.height>cy&&o.y<cy+canvas.height).map(o=>({...o,depth:o.y+o.img.height}));
         for(const a of [...actors,{...player,name:'',img:avatarImage}])visible.push({...a,actor:true,depth:a.y});visible.sort((a,b)=>a.depth-b.depth);
         const climate=Climate.current();
-        for(const o of visible){if(!o.actor){const sway=o.fruit&&o.shake>now?Math.round(Math.sin(now/25)*3):0;ctx.drawImage(snow&&(o.snowRoof||trees.includes(o.img)||o.img===deepTree)?SnowArt.capped(o.img,o.snowRoof?8:12):o.img,Math.round(o.x+sway),Math.round(o.y));if(o.shop)shopDetails(o,now,climate);if(o.fruit&&ripe(o)){for(const [dx,dy] of [[-12,-43],[11,-38],[0,-52]])fruitIcon(ctx,o.baseX+dx+sway,o.baseY+dy,o.type);}continue;}ellipse(ctx,o.x,o.y,10,3,'#52694777');PixelActors.draw(ctx,o.name==='Finn'&&finnWalk.complete&&finnWalk.naturalWidth?finnWalk:o.img,{...o,walking:o.walking&&!document.querySelector('dialog[open]')},now);if(o.name&&Math.hypot(o.x-player.x,o.y-player.y)<120){ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff5df';ctx.fillRect(o.x-ctx.measureText(o.name).width/2-2,o.y-49,ctx.measureText(o.name).width+4,10);ctx.fillStyle='#594638';ctx.fillText(o.name,o.x,o.y-41);}}
+        for(const o of visible){if(!o.actor){const sway=o.fruit&&o.shake>now?Math.round(Math.sin(now/25)*3):0;ctx.drawImage(snow&&(o.snowRoof||trees.includes(o.img)||o.img===deepTree)?SnowArt.capped(o.img,o.snowRoof?8:12):o.img,Math.round(o.x+sway),Math.round(o.y));if(o.shop)shopDetails(o,now,climate);if(o.fruit&&ripe(o)){for(const [dx,dy] of [[-12,-43],[11,-38],[0,-52]])fruitIcon(ctx,o.baseX+dx+sway,o.baseY+dy,o.type);}continue;}ellipse(ctx,o.x,o.y,10,3,'#52694777');if(o.stationary){if(o.img.complete&&o.img.naturalWidth)ctx.drawImage(o.img,Math.round(o.x-17),Math.round(o.y-44),34,46);}else PixelActors.draw(ctx,o.name==='Finn'&&finnWalk.complete&&finnWalk.naturalWidth?finnWalk:o.img,{...o,walking:o.walking&&!document.querySelector('dialog[open]')},now);if(o.name&&Math.hypot(o.x-player.x,o.y-player.y)<120){ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff5df';ctx.fillRect(o.x-ctx.measureText(o.name).width/2-2,o.y-49,ctx.measureText(o.name).width+4,10);ctx.fillStyle='#594638';ctx.fillText(o.name,o.x,o.y-41);}}
         for(const drop of Object.values(Nature.data.drops)){for(let j=0;j<3;j++)fruitIcon(ctx,drop.x-8+j*8,drop.y+(j%2)*3,drop.type);}
         for(const p of Gardening.plots.filter(p=>p.id.startsWith('garden-'))){const plot=Gardening.state(p.id);box(ctx,p.x-10,p.y-8,20,16,plot.watered?.includes(Nature.civilDay())?'#856448':'#b18a60');if(plot.seed){const stage=Gardening.growth(plot);if(stage)flower(ctx,p.x-2,p.y-5,Gardening.plants[plot.seed].color);else ellipse(ctx,p.x,p.y,3,2,'#765238');}}
         if(Story.data.equipped==='Shovel'){box(ctx,player.x+11,player.y-23,2,18,'#895d40');box(ctx,player.x+8,player.y-7,8,6,'#9ba6ac');}if(Story.data.equipped==='Watering Can'){box(ctx,player.x+10,player.y-15,12,8,'#7cb5a9');box(ctx,player.x+20,player.y-19,3,8,'#7cb5a9');}

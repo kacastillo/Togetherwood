@@ -1,0 +1,20 @@
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const fs = require('node:fs');
+const path = require('node:path');
+const root=path.join(__dirname,'../studio/world');
+const context=vm.createContext({localStorage:{getItem:()=>null,setItem:()=>{}},location:{hostname:'localhost',search:''},URLSearchParams,console});
+for(const file of ['developer.js','nature.js','journal.js','economy.js','story.js','community.js','climate.js','gardening.js','errands.js','neighbors.js','hannah.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
+vm.runInContext(`
+if(Hannah.claim())throw Error('Tutorial guard');
+Story.data.finished=true;
+if(Hannah.claim())throw Error('Sample guard');
+Nature.data.bag['Waxroot Field Sample']=1;
+Nature.data.bag['Quietflower Field Sample']=1;
+Developer.active=true;
+if(Hannah.claim())throw Error('Preview guard');
+Developer.active=false;
+if(!Hannah.claim() || Hannah.claim())throw Error('Reward guard');
+if(Nature.data.bag['Bloom Boost']!==2 || Nature.data.bag['Waxroot Field Sample']!==1 || Nature.data.bag['Quietflower Field Sample']!==1)throw Error('Inventory');
+`,context);
+console.log('PASS: tutorial, prerequisites, preview, one-time reward, sample retention');
