@@ -10,8 +10,8 @@ const Shopping = (() => {
             4: ['Flour','Sugar'],
             5: ['Berry Tea','Apple Juice']
         },
-        Nursery: {0:['Flower Pot','Hydrangea Bush'],1:['Fruit Sapling'],2:['Blossom Seeds','Fern Seeds','Tulip Seeds','Sunflower Seeds','Lavender Seeds','Carrot Seeds','Basil Seeds','Mint Seeds','Tomato Seeds']},
-        Restaurant: {0:['Garden Boba'],1:['Mushroom Soup'],2:['Berry Pastry','Honeycloud Pastry']},
+        Nursery: {0:['Flower Pot','Hydrangea Bush'],1:['Fruit Sapling'],2:['Blossom Seeds','Fern Seeds','Tulip Seeds','Sunflower Seeds','Lavender Seeds','Carrot Seeds','Basil Seeds','Mint Seeds','Tomato Seeds','Pollinator Seeds']},
+        Restaurant: {0:['Garden Boba','Driftseed Tea'],1:['Mushroom Soup'],2:['Berry Pastry','Honeycloud Pastry']},
         'General Store': {2:['Reading Lamp'],3:['Flower Shelf'],4:['Petal Rug'],5:['Cozy Sofa'],6:['Wooden Chair']}
     };
     const icons = {Milk:'🥛',Butter:'🧈',Eggs:'🥚',Yogurt:'🥣',Cheese:'🧀',Bread:'🍞','Honey Toast':'🍯','Fruit Basket':'🧺','Carrot Bundle':'🥕','Garden Greens':'🥬',Flour:'🌾',Sugar:'🧂','Berry Tea':'🫖','Apple Juice':'🧃','Garden Boba':'🧋','Mushroom Soup':'🍲','Berry Pastry':'🥐','Honeycloud Pastry':'🧁','Wooden Chair':'🪑','Cozy Sofa':'🛋️','Reading Lamp':'💡','Petal Rug':'🧶','Flower Shelf':'🪴','Flower Pot':'🪴','Hydrangea Bush':'🌸','Fruit Sapling':'🌳'};

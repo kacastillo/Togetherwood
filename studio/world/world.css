@@ -103,3 +103,35 @@ dialog h2 { font: bold 22px Georgia, serif; margin: 5px 0 12px; }
 /* Left sidebar: override all earlier desktop and mobile positions. */
 .game > nav.journal-dock { position: absolute !important; left: 14px !important; right: auto !important; top: 50% !important; bottom: auto !important; transform: translateY(-50%); width: max-content; max-height: 48dvh; overflow-y: auto; }
 @media (max-width: 700px), (pointer: coarse) { .game > nav.journal-dock { left: 8px !important; max-height: 40dvh; } }
+.melody-dialog { width:min(480px,88vw); text-align:center; }
+.melody-phrase { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:18px 0; }
+.melody-phrase span { display:grid; place-items:center; width:36px; height:42px; border:1px solid #c1b18d; border-radius:8px; background:#e8dfcb; font-size:24px; }
+.melody-phrase .lit { background:#f4ce78; color:#58452e; }
+.melody-phrase .correct { background:#b8d1a2; }
+.melody-keys { display:grid; grid-template-columns:repeat(3,54px); justify-content:center; gap:6px; margin:16px auto; }
+.melody-keys button { font-size:25px; min-height:48px; }
+.melody-keys button:first-child { grid-column:2; }
+.melody-keys button:nth-child(2) { grid-column:1; }
+.melody-dialog > button { margin:4px; }
+.melody-book { max-height:85vh; overflow:auto; }
+.melody-entry { border-bottom:1px solid #d3c3a6; padding:10px 0; }
+.melody-entry h3 { margin:4px 0; }
+.melody-entry p { margin:4px 0; }
+.melody-entry button { margin:8px 6px 0 0; }
+.melody-entry small { display:block; color:#74634f; }
+.rhythm-track { position:relative; height:24px; margin:12px 8px; border:1px solid #bca781; border-radius:12px; background:linear-gradient(90deg,#e8ddc8 32%,#b8c99b 32%,#b8c99b 68%,#e8ddc8 68%); }
+.rhythm-track::after { content:''; position:absolute; left:50%; top:0; bottom:0; border-left:2px solid #6c8251; }
+.rhythm-marker { position:absolute; top:2px; bottom:2px; width:8px; left:0; border-radius:4px; background:#9c6747; transform:translateX(-50%); }
+.melody-phrase .miss { background:#e7b9ad; }
+
+/* Original Finn portrait and responsive conversation card. */
+.finn-dialog { width:min(960px,94vw); max-width:94vw; border:0; background:transparent; box-shadow:none; padding:0; margin:auto auto 4vh; overflow:visible; }
+.finn-dialog[open] { display:flex; align-items:end; }
+.finn-portrait { width:38%; aspect-ratio: 3 / 4; position:relative; overflow:hidden; flex:none; }
+.finn-portrait img { position:absolute; height:100%; width:auto; max-width:none; left:-14%; bottom:0; }
+.finn-message { flex:1; min-width:0; padding:24px; border:3px solid #8b9565; border-radius:28px 42px 32px 22px; background:#fff5df; box-shadow:inset 0 0 0 4px #e4d4b1,0 5px 0 #51483755; }
+.finn-message h2 { color:#637448; }
+.finn-message p { font-size:clamp(14px,2vw,20px); line-height:1.5; }
+.finn-message button { float:right; }
+@media(max-width:600px){ .finn-dialog[open]{align-items:end;} .finn-portrait{width:32%;} .finn-message{padding:14px;} }
+.finn-neighbor-portrait{height:150px;overflow:hidden;position:relative;} .finn-neighbor-portrait img{height:150px;width:auto;position:absolute;left:calc(50% - 65px);}

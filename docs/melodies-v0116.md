@@ -1,0 +1,7 @@
+# Togetherwood v0.11.6 — Melody Book
+
+Open Melodies from the village sidebar or the woodland controls. Discover Willow’s melody after the tour, and six woodland melodies by completing research then revisiting the discovery chest (first hive in Honeycomb Kingdom). Learn each phrase by listening and repeating it with arrow keys or on-screen controls. A learned song grants its token once. Book practice cannot grant quest rewards. Rhythm challenges unlock for learned songs; hit the displayed arrow as the marker crosses the center. Perfect timing earns two points (within 110 ms), good timing one (within 230 ms). A score of at least 80% is mastery. Personal bests are saved. No penalty for failure. All motifs are original synthesized sequences.
+
+The owl and Honey wishes have a fourth, musical stage. Existing completed wishes stay completed, and existing stage indices are preserved. A learned song satisfies the stage without consuming its token. Developer previews do not grant permanent melody rewards or rhythm scores.
+
+Testing: JavaScript syntax; isolated Chromium harness with actual inlined scripts and simulated local storage: village and woods render, seven book entries, Willow wrong/correct inputs, timed rhythm mastery, Honey and owl wish gates, Memory Forest song, save reload simulation, preview isolation. Physical NPC/chest navigation and audible sound quality not tested. Local navigation was blocked by the environment.

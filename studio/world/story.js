@@ -2,7 +2,7 @@
 const Story = (() => {
     const data = Nature.data.story ||= { step: 0, met: false, finished: false, tools: [], equipped: '', chapter: 1 };
     const stops = [
-        ['Village entrance', 1024, 1980, 'Welcome to Togetherwood! Follow me and I will show you around.'],
+        ['Village entrance', 1024, 1980, 'Oh, you made it! Welcome to Togetherwood. I’m Finn, a woodland explorer. Come along — I’ll show you around your new village.'],
         ['Garden & Nursery', 650, 1155, 'Grow flowers here and visit the nursery for seeds and saplings.'],
         ['General Store', 810, 1485, 'Buy furniture and sell gems at the general store.'],
         ['Grocery', 1450, 1155, 'Sell your harvest and find something delicious.'],

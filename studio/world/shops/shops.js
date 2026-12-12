@@ -56,20 +56,18 @@
     function option(label,fn,disabled=false){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;b.onclick=fn;content.append(b);}
     function tools(){show('Tools');for(const tool of Story.tools)option(tool+(Story.data.equipped===tool?' · Equipped':Story.data.tools.includes(tool)?' · Equip':' · Locked'),()=>{Story.data.equipped=Story.data.equipped===tool?'':tool;Nature.save();panel.close();notify(Story.data.equipped||'Tool put away');},!Story.data.tools.includes(tool));}
     function legacyCatalog(){held.clear();if(nursery&&Story.data.finished&&!Gardening.data.lesson){Gardening.lesson();notify('Gardening lesson complete! Shovel, watering can and 3 seeds received.');}if(Economy.shops[shop]||Economy.exchanges[shop])window.dispatchEvent(new CustomEvent('togetherwood-shop',{detail:shop}));else {ActivityUI.open(shop);};}
-    function plotAction(p){const state=Gardening.state(p.id);if(!Gardening.data.lesson){notify('Finish Maple’s tour, then visit the nursery counter.');return;}if(!state.dug){notify(Gardening.dig(p.id)?'Soil prepared. Press E again to plant.':'Equip your shovel first.');return;}if(!state.seed){show('Choose a seed');let available=0;for(const [seed,info] of Object.entries(Gardening.plants)){const n=Nature.data.bag[seed]||0;if(n>0){available++;option(`${seed} ×${n} · ${info.days} watered days`,()=>{if(Gardening.plant(p.id,seed)){panel.close();notify('Planted! Equip your watering can.');}});}}if(!available)content.textContent='Buy seeds at the nursery counter.';return;}if(Gardening.growth(state)>=Gardening.plants[state.seed].days){const crop=Gardening.harvest(p.id);notify(crop?'Harvested '+crop+'!':'Unable to harvest.');return;}held.clear();PlantCare.open(p.id,notify);}
+    function plotAction(p){const state=Gardening.state(p.id);if(!Gardening.data.lesson){notify('Finish Finn’s tour, then visit the nursery counter.');return;}if(!state.dug){notify(Gardening.dig(p.id)?'Soil prepared. Press E again to plant.':'Equip your shovel first.');return;}if(!state.seed){show('Choose a seed');let available=0;for(const [seed,info] of Object.entries(Gardening.plants)){const n=Nature.data.bag[seed]||0;if(n>0){available++;option(`${seed} ×${n} · ${info.days} watered days`,()=>{if(Gardening.plant(p.id,seed)){panel.close();notify('Planted! Equip your watering can.');}});}}if(!available)content.textContent='Buy seeds at the nursery counter.';return;}if(Gardening.growth(state)>=Gardening.plants[state.seed].days){const crop=Gardening.harvest(p.id);notify(crop?'Harvested '+crop+'!':'Unable to harvest.');return;}held.clear();PlantCare.open(p.id,notify);}
     const hasShopping = !!Shopping.sections[shop];
     const sectionLabel = (kind,index) => shop==='Grocery' && index===0 ? 'Dairy fridge' : fixtureNames[kind] || kind;
     function paragraph(value) { const p=document.createElement('p');p.textContent=value;content.append(p);return p; }
     function errandCard() {
-        show('Maple’s baking errand');
-        if (Errands.data.stage==='new') { paragraph('Talk to Maple in the village after the tutorial to receive an errand.');return; }
-        if (Errands.data.stage==='complete') { paragraph('Delivered! Maple has everything needed.');return; }
-        paragraph('Find the ingredients, pay at checkout, and deliver them to Maple.');
-        for (const [name,n] of Object.entries(Errands.required)) {
-            const paid=Nature.data.bag[name]||0, unpaid=Shopping.basket('Grocery')[name]||0;
-            paragraph(`${Shopping.icons[name]} ${name} · ${Math.min(paid,n)}/${n} paid${unpaid?' · '+unpaid+' in basket':''}`);
-        }
-        paragraph('Delivery reward: 35 coins.');
+        show('Neighbor shopping lists');
+        const list=Neighbors.shoppingList();
+        if(!Object.keys(list).length){paragraph('Speak to neighbors in the village to receive shopping requests.');return;}
+        paragraph('Find these products, pay at checkout, then return to the requesting neighbor.');
+        for(const [name,n] of Object.entries(list)) paragraph(`${name} · ${Math.min(Nature.data.bag[name]||0,n)}/${n} paid · ${Shopping.basket('Grocery')[name]||0} in basket`);
+        if(Errands.data.stage==='active')paragraph('Maple · Baking errand');
+        for(const r of Neighbors.active())paragraph(r.name+' · '+Object.keys(r.required).join(', ')+' · '+r.reward+' coins');
     }
     function browse(index) {
         const kind = plan.fixtures[index][0];
@@ -77,7 +75,7 @@
         panel.classList.add('merch-panel');
         const goods = Shopping.goods(shop,index);
         if (!goods.length) { paragraph('Nothing for sale on this display today.'); return; }
-        const active = shop === 'Grocery' && Errands.data.stage === 'active';
+        const active = shop === 'Grocery' && Object.keys(Neighbors.shoppingList()).length > 0;
         const display = document.createElement('section');
         display.className = 'merch-display';
         display.dataset.shop = shop;
@@ -100,10 +98,10 @@
             const list = document.createElement('section');
             list.className = 'merch-list';
             const title = document.createElement('strong');
-            title.textContent = active ? 'Maple’s shopping list' : 'Shopping notes';
+            title.textContent = active ? 'Neighbor shopping lists' : 'Shopping notes';
             list.append(title);
             if (active) {
-                for (const [name,n] of Object.entries(Errands.required)) {
+                for (const [name,n] of Object.entries(Neighbors.shoppingList())) {
                     const row = document.createElement('div');
                     const paid = Nature.data.bag[name] || 0;
                     const pending = Shopping.basket(shop)[name] || 0;
@@ -179,9 +177,9 @@
         option('View basket',()=>basketPanel(false));
     }
     function matchDairy(index) {
-        const missing=Object.keys(Errands.required).filter(name=>(Nature.data.bag[name]||0)+(Shopping.basket(shop)[name]||0)<Errands.required[name]);
+        const missing=Shopping.goods(shop,index).map(([name])=>name).filter(name=>(Nature.data.bag[name]||0)+(Shopping.basket(shop)[name]||0)<(Neighbors.shoppingList()[name]||0));
         show('Find the requested groceries');
-        if(!missing.length){paragraph('Both ingredients are accounted for. Visit checkout, then Maple.');option('View basket',()=>basketPanel(false));return;}
+        if(!missing.length){paragraph('All requested products on this shelf are accounted for. Continue shopping or visit checkout.');option('View basket',()=>basketPanel(false));return;}
         const target=missing[0];
         paragraph('Find the picture for: '+target);
         const grid=document.createElement('div');grid.className='product-grid';content.append(grid);

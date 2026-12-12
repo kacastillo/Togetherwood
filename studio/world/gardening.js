@@ -11,6 +11,7 @@ const Gardening = (() => {
         'Carrot Seeds': { crop: 'Carrot', color: '#e49a54', days: 2, price: 20 },
         'Basil Seeds': { crop: 'Basil', color: '#77a659', days: 2, price: 22 },
         'Mint Seeds': { crop: 'Mint', color: '#7dc7a5', days: 2, price: 22 },
+        'Pollinator Seeds': { crop: 'Pollinator Bloom', color: '#e9b86d', days: 3, price: 36 },
         'Tomato Seeds': { crop: 'Tomato', color: '#d86959', days: 3, price: 28 }
     };
     const plots = Array.from({length: 6}, (_, i) => ({ id: 'garden-' + i, x: 280 + i%3*33, y: 1397 + Math.floor(i/3)*32 }));

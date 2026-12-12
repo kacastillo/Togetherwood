@@ -49,14 +49,14 @@ const Journal = (() => {
         if (["Woodland Field Guide","Botanical Journal","Travel Postcard","Robin Keepsake","Star Plush","Cloud Plush"].includes(name)) return "Collectible";
         if (["Market Coupon","Meal Voucher","Furniture Voucher","Knowledge Token","Guest Souvenir","Arcade Ticket"].includes(name)) return "Collectible";
         if (["Sprout Mix","Bloom Boost","Stardust Compost"].includes(name)) return "Fertilizer";
-        if (["Blossom Flower","Fern Frond","Tulip","Sunflower","Lavender","Carrot","Basil","Mint","Tomato"].includes(name)) return "Crop";
+        if (["Pollinator Bloom","Blossom Flower","Fern Frond","Tulip","Sunflower","Lavender","Carrot","Basil","Mint","Tomato"].includes(name)) return "Crop";
         if (typeof Economy !== 'undefined') {
             if (Object.values(Economy.shops).some(shop=>shop.goods.some(([item])=>item===name))) return Economy.type(name);
             if (Economy.price(name) && /petalpear|honeydrop/i.test(name)) return 'Fruit';
         }
         if (["Memory Fragment","Rainbow Essence","Mirror Pearl","Cloud Cotton","Whisper Petal"].includes(name)) return "Collectible";
         if (/gem|crystal/i.test(name)) return 'Gem';
-        if (/token|ribbon|petal/i.test(name)) return 'Collectible';
+        if (/field sample|token|ribbon|petal/i.test(name)) return 'Collectible';
         if (/honey|beeswax/i.test(name)) return 'Material';
         return 'Fruit';
     }

@@ -21,6 +21,7 @@ const ProductArt = (() => {
             case 'Bread': case 'Honey Toast': s=path('M26 99V53Q7 33 30 25Q60 11 89 25Q113 36 94 54V99Z','#c98b56')+path('M34 91V48Q20 34 35 32Q60 22 84 32Q99 37 86 48V91Z','#f5dba4')+(name==='Honey Toast'?rect(45,48,30,25,'#efbd69',6):'');break;
             case 'Flour': s=bag('#e9c8a2','FLOUR');break;
             case 'Sugar': s=bag('#b7d6d9','SUGAR');break;
+            case 'Driftseed Tea': s=bottle('#b1c5d4','DRIFT');break;
             case 'Berry Tea': s=bottle('#b98ca8','BERRY');break;
             case 'Apple Juice': s=bottle('#e2b36b','APPLE');break;
             case 'Garden Boba': s=path('M35 34H85L77 100H43Z','#c1cd92')+rect(32,29,56,10,'#e5ba88')+rect(65,8,7,25,'#b78fa5')+[[50,84],[60,91],[70,84],[57,75],[72,72]].map(([x,y])=>ellipse(x,y,5,5,'#927365')).join('');break;

@@ -21,9 +21,20 @@ const ShopDecor = (() => {
             else if(p.pattern==='tile'){if((Math.floor((x-38)/48)+Math.floor((y-115)/28))%2===0)rect(x,y,Math.min(48,762-x),Math.min(28,646-y),'#ffffff25');}
             else if((x+y)%3===0){oval(x+20,y+12,3,3,'#fff4ce');rect(x+19,y+5,2,14,'#fff4ce');rect(x+13,y+11,14,2,'#fff4ce');}
         }
+        // Shop-specific floor finishes: no common wood floor for every interior.
+        if(shop==='Grocery'||shop==='Restaurant'||shop==='Nursery'){
+            const colors=shop==='Grocery'?['#e7f0dc','#cadbd0']:shop==='Restaurant'?['#f3d9c7','#dcaea3']:['#d7e0bd','#b8cba7'];
+            g.save();g.beginPath();g.rect(38,115,724,531);g.clip();
+            for(let y=115;y<646;y+=32)for(let x=38;x<762;x+=32){rect(x,y,32,32,colors[(Math.floor((x-38)/32)+Math.floor((y-115)/32))%2]);rect(x,y,32,1,'#ffffff55');rect(x,y,1,32,'#ffffff44');}g.restore();
+        }
+        if(shop==='Library'||shop==='Hotel'){const c=shop==='Library'?'#687d6d':'#9b6267';round(295,126,210,475,18,c);round(303,134,194,459,12,'#e9d7b0');round(310,141,180,445,10,c);for(let y=160;y<570;y+=42){oval(400,y,17,9,'#d8b77e');oval(400,y,9,5,c);}}
+        if(shop==='Arcade'){for(let y=140;y<640;y+=48)for(let x=65;x<750;x+=48){g.save();g.translate(x,y);g.rotate(Math.PI/4);rect(-3,-3,6,6,'#f5e0a1');g.restore();}}
         rect(38,36,724,78,p.wall);
         for(let x=39;x<762;x+=24){rect(x,36,10,71,'#fff9ed30');rect(x+12,36,1,71,'#98765916');}
         rect(38,93,724,14,'#f7e7cc');rect(38,107,724,7,p.trim);rect(38,113,724,3,'#83654d38');
+        if(shop==='Nursery'){for(let x=42;x<760;x+=60){rect(x,39,55,53,'#bfe4d5');rect(x+26,39,3,53,'#729b80');rect(x,65,55,2,'#729b80');}}
+        if(shop==='General Store'){for(let x=42;x<760;x+=92){rect(x,40,5,64,'#9b795c');rect(x+5,42,84,2,'#f4dfb7');}}
+        if(shop==='Arcade'){rect(42,48,716,5,'#f5b8d5');rect(42,83,716,4,'#a3e0d1');}
         // Baseboards and side trim give the room a furnished, enclosed feel.
         rect(38,116,8,530,'#fff4dd80');rect(754,116,8,530,'#95725235');
         for(const x of [75,625]){round(x,40,90,62,10,ink);round(x+4,44,82,54,7,'#d9eee5');
@@ -92,6 +103,15 @@ const ShopDecor = (() => {
             }
         }
         p.fixtures.forEach(fixture);
+        // Add merchandise texture and small crafted details within existing solid fixtures.
+        for(const [kind,x,y,w,h] of p.fixtures){
+            if(kind==='tools'){for(let j=0;j<5;j++){const a=x+22+j*30;round(a-7,y+14,18,11,3,'#79563d');round(a-4,y+16,12,7,2,'#d9b17e');if(j%2===0){round(a-12,y+h-40,26,23,5,'#778e91');round(a-9,y+h-39,20,17,4,'#b7cbca');}else{for(let k=0;k<4;k++)rect(a-10+k*6,y+h-39,3,23,'#758b8d');}}}
+            if(kind==='crates'||kind==='luggage'){for(let j=0;j<3;j++){const a=x+10+j*(w-20)/3,b=(w-28)/3;rect(a+3,y+27,b-6,2,'#936c4d');rect(a+3,y+h-24,b-6,2,'#936c4d');round(a+b/2-5,y+30,10,8,2,'#f1d29c');}}
+            if(kind==='sofa'||kind==='armchair'||kind==='booth'){for(let j=0;j<Math.floor(w/42);j++){round(x+17+j*40,y+29,24,18,6,j%2?'#edc59a':'#b8cdb0');oval(x+29+j*40,y+38,2,2,'#a58a70');}}
+            if(kind==='plant rack'){for(let j=0;j<Math.floor(w/24);j++)pot(x+14+j*24,y+h-20,['#e4a3b3','#f3d17d','#b7a8d8'][j%3]);}
+            if(kind==='table'||kind==='study'){oval(x+w/2,y+h*.55,10,8,'#c68d73');oval(x+w/2,y+h*.55-7,9,7,'#709b6b');for(let j=0;j<3;j++)oval(x+w/2-6+j*6,y+h*.55-12,4,4,'#f4d8a8');}
+        }
+
         const [x,y,w,h]=p.counter;round(x,y,w,h,9,ink);round(x+5,y+5,w-10,h-10,6,light);rect(x+8,y+h-18,w-16,10,wood);round(x+w-48,y+8,32,22,4,'#788b83');rect(x+w-44,y+11,24,13,'#d6e7d4');round(x+10,y+10,35,23,4,'#c9aa82');round(x+13,y+12,29,18,2,'#fff3d9');for(let j=0;j<3;j++)rect(x+17,y+16+j*4,18,1,'#ad8c6a');
         for(let j=0;j<3;j++){round(x+12+j*(w-24)/3,y+h-17,(w-32)/3,9,3,'#e9c79b');oval(x+12+j*(w-24)/3+(w-32)/6,y+h-13,2,2,'#b58c59');}
         // Illustrated clerk behind the counter; decorative, interaction uses the counter.

@@ -61,7 +61,13 @@
     function renderTasks(){
         content.replaceChildren();
         const tabs=el('div',undefined,'journal-filters');
-        for(const name of ['Story','Wishes','Errands','Tasks','Dailies']){const b=el('button',name);b.onclick=()=>{taskTab=name;renderTasks();};tabs.append(b);}content.append(tabs);
+        for(const name of ['Story','Wishes','Errands','Habitats','Tasks','Dailies']){const b=el('button',name);b.onclick=()=>{taskTab=name;renderTasks();};tabs.append(b);}content.append(tabs);
+        if(taskTab==='Habitats') {
+            const sites=[['honey','Honeycomb Kingdom'],['memory','Memory Forest'],['whisper','Whispering Garden'],['colorless','Colorless Forest'],['reflection','Reflection Lake'],['cloud','Cloud Garden']];
+            content.append(el('h3','Habitat field notes'),el('p','Complete a trail’s research, learn its melody and investigate a hidden habitat trace.'));
+            for(const [id,name] of sites)content.append(el('p',name+' · '+(Nature.data.habitatSecrets?.[id]?'Experiment complete':Nature.data.habitatAttunements?.[id]?'Trace interpreted':Nature.data.melodies?.[id]?'Ready to investigate':'Research and melody needed')));
+            return;
+        }
         if(taskTab==='Errands') {
             content.append(el('h3','Maple · A little baking errand'));
             if(Errands.data.stage==='new')content.append(el('p','Speak to Maple after the village tour to receive a shopping request.'));
@@ -70,30 +76,36 @@
                 for(const [name,n] of Object.entries(Errands.required))content.append(el('p',name+' · '+Math.min(Nature.data.bag[name]||0,n)+'/'+n+' purchased'));
                 content.append(el('p',Errands.ready()?'Return to Maple to deliver the ingredients.':'Visit the grocery, browse the dairy fridge and pay at checkout.'));
             }
+            for(const r of Neighbors.active()){
+                content.append(el('h3',r.name+' · Shopping request'),el('p',r.reward+' coins on delivery'));
+                for(const [item,n] of Object.entries(r.required))content.append(el('p',item+' · '+Math.min(n,Nature.data.bag[item]||0)+'/'+n+' purchased'));
+                content.append(el('p',Neighbors.ready(r.name)?'Ready to deliver.':'Browse grocery shelves and pay at checkout.'));
+            }
             return;
         }
         if(taskTab==='Wishes') {
+            if(Community.pendingCelebrations().length)content.append(el('p','A celebration is ready! Visit the south side of the Town Plaza.'));
             content.append(el('h3','Community Wishes'),el('p','Rare woodland residents: '+Community.data.residents.length+'/'+Community.rareSlots()+' unlocked slots (5 maximum)'));
             if(!Community.data.residents.length)content.append(el('p','Reconstruct the reading-room story in Memory Forest and meet the owl after reaching First Sprouts (Chapter 2). More residents will be added later.'));
             if(Story.data.finished&&!Object.hasOwn(Community.data.wishes,'honey')){
                 content.append(el('h3','Honey · The Perfect Dessert'),el('p','Help Honey develop a new signature pastry.'));
                 const start=el('button','Begin wish');start.onclick=()=>{Community.start('honey');renderTasks();};content.append(start);
             }
-            const active=[...Community.data.residents];if(Object.hasOwn(Community.data.wishes,'honey'))active.push({id:'honey'});
+            const active=[...Community.data.residents];for(const id of Community.standardWishes)if(Object.hasOwn(Community.data.wishes,id))active.push({id});
             for(const resident of active){
                 const def=Community.definitions[resident.id];if(!def)continue;
                 const index=Community.data.wishes[resident.id]||0;
-                content.append(el('h3',def.title),el('p',index+'/'+def.stages.length+' chapters completed'));
-                if(Community.data.completed[resident.id]){content.append(el('p',resident.id==='owl'?'Library opened!':'Honeycloud Pastry added to the restaurant menu!'));continue;}
+                content.append(el('h3',def.title),el('p',(Community.data.completed[resident.id]?def.stages.length:index)+'/'+def.stages.length+' chapters completed'));
+                if(Community.data.completed[resident.id]){content.append(el('p',def.outcome || (resident.id==='owl'?'Library opened!':'Honeycloud Pastry added to the restaurant menu!')));continue;}
                 const step=def.stages[index];content.append(el('p',step.label));
-                const button=el('button','Contribute');button.onclick=()=>{if(Community.advance(resident.id)){if(Community.data.completed[resident.id])location.reload();else renderTasks();}else{button.textContent='More materials or coins needed';}};content.append(button);
+                const button=el('button','Contribute');button.onclick=()=>{if(Community.advance(resident.id)){if(Community.data.completed[resident.id]){Nature.save();location.reload();}else renderTasks();}else{button.textContent=step.melody?'Learn the melody first':step.sample?'Discover the field sample first':step.neighbor?'Finish the neighbor errands first':'More materials or coins needed';}};content.append(button);
             }return;
         }
         if(taskTab==='Story') {
             const r=Story.rank();
             content.append(el('h3','Chapter '+r.chapter+' · '+r.name),el('p',Story.data.finished?'Village tour complete.':'Next stop: '+Story.stops[Story.data.step][0]));
-            const goals=['Complete Maple’s introduction and the nursery lesson.','Complete two different woodland research puzzles and one Community Wish.','Complete four different research puzzles and two Community Wishes.','Complete all six research puzzles.','All current community chapters complete.'];
-            content.append(el('p',goals[r.chapter-1]),el('p','Research discoveries: '+r.discoveries+'/6 · Wishes fulfilled: '+r.wishes+'/2'));
+            const goals=['Complete Finn’s introduction and the nursery lesson.','Complete two different woodland research puzzles and one Community Wish.','Complete four different research puzzles and two Community Wishes.','Complete all six research puzzles.','All current community chapters complete.'];
+            content.append(el('p',goals[r.chapter-1]),el('p','Research discoveries: '+r.discoveries+'/6 · Wishes fulfilled: '+r.wishes));
             return;
         }
         for(const [heading,items,counts] of [['Important tasks',Journal.tasks,Journal.data.totals],['Daily tasks',Journal.dailies,Journal.day()]]){
@@ -112,6 +124,7 @@
     const mail=el('button','✉ Mail');mail.onclick=()=>open('Mailbox');dock.append(mail);
     const events=el('button','☆ Events');events.onclick=()=>open('Events');dock.append(events);
     const friends=el('button','♧');friends.title='Friends · Coming soon';friends.setAttribute('aria-label','Friends · Coming soon');friends.onclick=()=>open('Friends');dock.append(friends);
+    const melodies=el('button','♫ Melodies');melodies.onclick=()=>Melodies.book();dock.append(melodies);
     const tasks=el('button','✓ Tasks');tasks.onclick=()=>open('Tasks & dailies');dock.append(tasks);
     document.querySelector('.game').append(dock);updateBadge();
     window.addEventListener('togetherwood-mailbox',()=>open('Mailbox'));
