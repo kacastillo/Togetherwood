@@ -18,3 +18,18 @@ if(!Hannah.claim() || Hannah.claim())throw Error('Reward guard');
 if(Nature.data.bag['Bloom Boost']!==2 || Nature.data.bag['Waxroot Field Sample']!==1 || Nature.data.bag['Quietflower Field Sample']!==1)throw Error('Inventory');
 `,context);
 console.log('PASS: tutorial, prerequisites, preview, one-time reward, sample retention');
+vm.runInContext(`
+if(Hannah.brew('sprout'))throw Error('Missing ingredients guard');
+Nature.data.bag.Mint=1;Nature.data.bag['Fern Frond']=1;
+Climate.preview(600,'Snow');if(Hannah.brew('sprout'))throw Error('Weather preview guard');Climate.preview('live','live');
+Developer.active=true;if(Hannah.brew('sprout'))throw Error('Dev guard');Developer.active=false;
+if(!Hannah.brew('sprout') || Hannah.brew('sprout'))throw Error('Recipe stock guard');
+if(Nature.data.bag['Sprout Mix']!==2 || Nature.data.bag.Mint!==0 || Nature.data.bag['Fern Frond']!==0)throw Error('Recipe inventory');
+Nature.data.bag.Honey=1;Nature.data.bag.Lavender=1;
+if(!Hannah.brew('bloom')||Nature.data.bag['Bloom Boost']!==4)throw Error('Bloom recipe');
+Nature.data.bag.Beeswax=1;Nature.data.bag['Blossom Flower']=1;Nature.data.bag['Whisper Petal']=1;
+if(!Hannah.brew('stardust')||Nature.data.bag['Stardust Compost']!==1)throw Error('Stardust recipe');
+if(Hannah.brew('constructor')||Hannah.brew('invalid'))throw Error('Invalid recipe guard');
+if(Nature.data.bag['Waxroot Field Sample']!==1||Nature.data.bag['Quietflower Field Sample']!==1)throw Error('Samples consumed');
+`,context);
+console.log('PASS: all three recipes, inventory costs, invalid recipes, preview isolation');

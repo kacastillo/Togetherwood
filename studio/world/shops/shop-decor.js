@@ -1,6 +1,7 @@
 // Individual floor plans: fixture footprints are also used for collision.
 const ShopDecor = (() => {
     const plans = {
+        'Witch Cottage':{wall:'#e5c6dc',floor:'#e4d3e3',trim:'#92718e',pattern:'star',counter:[275,175,250,72],activity:[400,420],fixtures:[['books',65,55,180,130],['pantry',545,55,180,130],['plant rack',65,300,145,105],['study',540,300,160,100],['rug',295,290,210,205]]},
         Nursery:{wall:'#b5d6bd',floor:'#e9e8ce',trim:'#729b80',pattern:'tile',counter:[270,45,260,70],activity:[400,545],fixtures:[['plant rack',65,80,100,44],['plant rack',635,80,100,44],['seed shelf',60,490,140,70],['workbench',600,490,140,70]]},
         Grocery:{wall:'#c9e1df',floor:'#f8ebd1',trim:'#78a6a5',pattern:'tile',counter:[535,510,190,64],activity:[110,550],fixtures:[['fridge',75,55,290,70],['bakery',475,55,245,70],['produce',85,185,190,100],['produce',85,340,190,100],['pantry',345,170,115,240],['drinks',545,190,175,105],['pantry',545,350,175,90]]},
         Restaurant:{wall:'#edc1b0',floor:'#efd0ad',trim:'#bd8273',pattern:'plank',counter:[65,350,245,85],activity:[185,235],fixtures:[['boba',65,55,285,100],['oven',460,55,245,110],['pastry',65,165,245,48],['table',480,230,112,95],['table',625,350,92,90],['table',440,460,112,95],['booth',65,510,220,65]]},
@@ -115,7 +116,7 @@ const ShopDecor = (() => {
         const [x,y,w,h]=p.counter;round(x,y,w,h,9,ink);round(x+5,y+5,w-10,h-10,6,light);rect(x+8,y+h-18,w-16,10,wood);round(x+w-48,y+8,32,22,4,'#788b83');rect(x+w-44,y+11,24,13,'#d6e7d4');round(x+10,y+10,35,23,4,'#c9aa82');round(x+13,y+12,29,18,2,'#fff3d9');for(let j=0;j<3;j++)rect(x+17,y+16+j*4,18,1,'#ad8c6a');
         for(let j=0;j<3;j++){round(x+12+j*(w-24)/3,y+h-17,(w-32)/3,9,3,'#e9c79b');oval(x+12+j*(w-24)/3+(w-32)/6,y+h-13,2,2,'#b58c59');}
         // Illustrated clerk behind the counter; decorative, interaction uses the counter.
-        oval(x+w/2,y-9,15,14,'#b48a66');oval(x+w/2-10,y-22,6,9,'#b48a66');oval(x+w/2+10,y-22,6,9,'#b48a66');oval(x+w/2,y-8,9,8,'#f4dfc4');oval(x+w/2-5,y-11,2,2,ink);oval(x+w/2+5,y-11,2,2,ink);
+        if(shop!=='Witch Cottage'){oval(x+w/2,y-9,15,14,'#b48a66');oval(x+w/2-10,y-22,6,9,'#b48a66');oval(x+w/2+10,y-22,6,9,'#b48a66');oval(x+w/2,y-8,9,8,'#f4dfc4');oval(x+w/2-5,y-11,2,2,ink);oval(x+w/2+5,y-11,2,2,ink);}
         const [ax,ay]=p.activity;round(ax-49,ay-16,98,32,8,p.trim);round(ax-45,ay-12,90,24,5,'#fff1d4');// A small painted activity emblem, not an always-visible text label.
         oval(ax,ay,8,8,'#e6b578');for(let j=0;j<5;j++)oval(ax+Math.cos(j*1.256)*7,ay+Math.sin(j*1.256)*7,4,4,'#fff6df');oval(ax,ay,3,3,p.trim);
         round(346,613,108,35,5,p.trim);for(let j=0;j<9;j++)rect(353+j*11,618,2,25,'#fff5df45');

@@ -1,10 +1,12 @@
 // Shared walkable shop rooms; nursery plots use the same persistent garden save.
 (() => {
-    const allowed=['Nursery','Grocery','General Store','Restaurant','Library','Hotel','Arcade'];
+    const allowed=['Nursery','Grocery','General Store','Restaurant','Library','Hotel','Arcade','Witch Cottage'];
     const requested=new URLSearchParams(location.search).get('shop');
     if(requested==='Library'&&!Community.available('Library')) { location.replace('../'); return; }
     const shop=allowed.includes(requested)?requested:'Nursery';
-    const nursery=shop==='Nursery';
+    const nursery=shop==='Nursery', witch=shop==='Witch Cottage';
+    if(witch&&!Story.data.finished){location.replace('../');return;}
+    const witchImage=new Image();if(witch)witchImage.src='../assets/characters/hannah/idle.png?v=0125';
     const canvas=$('room'),g=canvas.getContext('2d'),panel=$('panel'),content=$('panelContent');
     $('shopTitle').textContent=nursery?'Blossom & Bloom · Nursery':shop;
     const plots=nursery?Gardening.plots.filter(p=>p.id.startsWith('nursery-')):[];
@@ -21,13 +23,14 @@
     const [cx,cy,cw,ch]=plan.counter;
     const counter={x:cx+cw/2,y:cy+ch/2};
     obstacles.push(plan.counter,...plan.fixtures.filter(f=>f[0]!=='rug').map(f=>f.slice(1)));
+    if(witch)obstacles.push([362,397,76,46]);
     for(const p of plots)obstacles.push([p.x-48,p.y-24,96,48]);
     // Tooltip hit areas use the same logical canvas coordinates as collision.
     const fixtureNames = {'plant rack':'Plant rack','seed shelf':'Seed shelf','workbench':'Potting workbench','fridge':'Refrigerated goods','bakery':'Bakery shelf','produce':'Fresh produce','pantry':'Pantry shelf','drinks':'Drink shelf','boba':'Boba preparation','oven':'Bakery oven','pastry':'Pastry display','table':'Table','booth':'Booth seating','books':'Bookshelf','armchair':'Reading chair','study':'Study table','doors':'Guest rooms','sofa':'Sofa','luggage':'Luggage storage','tools':'Tool display','crates':'Storage crates','lamp':'Lighting display','rug':'Decorative rug','cabinet':'Arcade cabinet','claw':'Crane machine','prizes':'Prize display'};
     const tooltip = $('fixtureTooltip');
     const targets = plan.fixtures.map(([kind,x,y,w,h])=>({rect:[x,y,w,h],label:()=>(shop==='Grocery'&&kind==='fridge'?'Dairy fridge':fixtureNames[kind]||kind)}));
     targets.push({rect:plan.counter,label:()=>({Grocery:'Checkout',Nursery:'Seeds & supplies',Library:'Library checkout',Hotel:'Reception',Arcade:'Prize counter'}[shop]||'Shop counter')});
-    targets.push({rect:[plan.activity[0]-49,plan.activity[1]-16,98,32],label:()=>'Activities'});
+    targets.push({rect:[plan.activity[0]-49,plan.activity[1]-16,98,32],label:()=>witch?'Brewing table':'Activities'});
     targets.push({rect:[346,613,108,35],label:()=>'Exit'});
     for(const [i,p] of plots.entries())targets.push({rect:[p.x-48,p.y-24,96,48],label:()=>{
         const soil=Gardening.state(p.id),info=Gardening.plants[soil.seed];
@@ -204,10 +207,19 @@
         if(atCounter)option('Sell items / exchange rewards',()=>{panel.close();window.dispatchEvent(new CustomEvent('togetherwood-shop',{detail:{shop,mode:'services'}}));});
     }
     function catalog() {
+        if(witch){held.clear();Hannah.talk('../');return;}
         if(nursery&&Story.data.finished&&!Gardening.data.lesson){Gardening.lesson();notify('Gardening lesson complete! Shovel, watering can and 3 seeds received.');}
         if(hasShopping)basketPanel(true);else legacyCatalog();
     }
     function nearby(){
+        if(witch){
+            if(player.y>606&&Math.abs(player.x-400)<65)return {label:'Exit',run:()=>location.href='../'};
+            if(Math.hypot(player.x-400,player.y-420)<60)return {label:'Brewing table',run:()=>{held.clear();Hannah.brewUI();}};
+            if(Math.hypot(player.x-400,player.y-260)<48)return {label:'Talk to Hannah',run:catalog};
+            if(Math.hypot(player.x-620,player.y-420)<55)return {label:'Research desk',run:()=>{held.clear();Hannah.notes();}};
+            if(Math.hypot(player.x-620,player.y-205)<55)return {label:'Ingredient shelf',run:()=>{held.clear();Hannah.brewUI();}};
+            return null;
+        }
         if(Math.hypot(player.x-plan.activity[0],player.y-plan.activity[1])<38)return {label:'Shop challenge',run:()=>{held.clear();ActivityUI.open(shop);}};
         if(player.y>606&&Math.abs(player.x-400)<65)return {label:'Exit',run:()=>location.href='../'};
         const dist=([x,y,w,h])=>Math.hypot(Math.max(x-player.x,0,player.x-x-w),Math.max(y-player.y,0,player.y-y-h));
@@ -230,6 +242,14 @@
     for(const b of document.querySelectorAll('[data-dir]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held.add(b.dataset.dir);};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>held.delete(b.dataset.dir);}
     function draw(){
         ShopDecor.draw(shop,{rect,round,oval,text,pot,g});
+        if(witch){
+            // Copper brewing vessel, glass vials, wooden work surface.
+            round(350,398,100,48,8,'#77566b');round(355,401,90,39,6,'#d9aeb1');
+            oval(400,428,28,12,'#644e62');round(380,402,40,25,8,'#82647c');oval(400,402,23,9,'#59465a');oval(400,402,18,6,'#a5c8a4');
+            for(let j=0;j<3;j++){oval(393+j*7,398-Math.sin(performance.now()/500+j)*4,2,2,'#f4e5b9');}
+            for(const [x,c] of [[361,'#d591af'],[433,'#8fa6bb']]){round(x,410,9,16,3,c);rect(x+2,405,5,6,'#fff1d7');}
+        }
+        if(witch&&witchImage.complete&&witchImage.naturalWidth){g.imageSmoothingEnabled=false;g.drawImage(witchImage,376,113,48,64);}
         if(nursery){for(const [i,p] of plots.entries()){const s=Gardening.state(p.id),info=Gardening.plants[s.seed],stage=Gardening.growth(s);oval(p.x,p.y+24,50,7,'#74563c20');
             round(p.x-48,p.y-24,96,48,7,'#a27a54');
             round(p.x-45,p.y-21,90,42,6,'#ddba8c');

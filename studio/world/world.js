@@ -56,6 +56,7 @@
             'Restaurant': ['#a85d50','#f5d0a5','#e89978','RESTAURANT'],
             'Library': ['#526e99','#e8d9bb','#8b9d72','LIBRARY'],
             'Hotel': ['#957198','#f3d8ca','#c08a92','HOTEL'],
+            'Witch Cottage': ['#a87895','#f4d9ce','#d7a6b5','WITCH COTTAGE'],
             'Arcade': ['#65518b','#e0b5d8','#f4ce71','ARCADE']
         };
         const [roof,wall,accent,label] = designs[p.name];
@@ -73,7 +74,12 @@
             rect(8,51,126,83,'#594b47');rect(11,54,120,77,wall);
             for(let y=57;y<131;y+=9)rect(13,y,116,1,'#85694b22');
             // Distinct roof silhouettes, with pixel-scale tile and timber details.
-            if(p.name==='Hotel'){
+            if(p.name==='Witch Cottage'){
+                poly([[2,55],[28,30],[70,2],[105,26],[140,55]],'#594b47');
+                poly([[7,53],[31,32],[70,8],[102,30],[135,53]],roof);
+                for(let j=0;j<8;j++){const x=32+j*11,y=39-Math.max(0,25-Math.abs(x-70)*.65);ellipse(g,x,y,2,2,'#f6d69a');}
+                ellipse(g,70,36,9,9,'#f3d89b');ellipse(g,74,33,8,8,roof);
+            } else if(p.name==='Hotel'){
                 rect(13,17,116,47,'#594b47');rect(17,21,108,43,wall);
                 poly([[4,22],[24,3],[118,3],[138,22]],'#594b47');poly([[10,19],[27,6],[115,6],[132,19]],roof);
                 for(let x=24;x<120;x+=9)rect(x,8,1,11,'#594b4744');
@@ -418,10 +424,7 @@
     $('playerName').textContent=state.name||'Villager';$('avatar').innerHTML=renderAvatar(state,'face');
     // Guide uses a collision-aware grid route, with a pause when the player falls behind.
     // Pick an accessible standing point beside the northern trail, outside the gateway.
-    const witchPoint = [[1100,255],[1090,280],[1080,245],[960,260],[955,285]].find(([x,y]) => !blocked(x,y) && !blocked(x,y+20) && !blocked(x-18,y+20)) || [1024,310];
-    const witch = {name:'Hannah',x:witchPoint[0],y:witchPoint[1],stationary:true,walking:false,img:new Image()};
-    witch.img.src='assets/characters/hannah/idle.png';
-    actors.push(witch);
+
     const guide = actors.find(a => a.name === 'Finn');
     const finnWalk = new Image();
     finnWalk.src = 'assets/characters/finn/walk.png';
@@ -563,11 +566,11 @@
         b.onclick=()=>{if(Climate.isPreview()){p.textContent='Return to live weather and time to record this celebration.';return;}if(Community.celebrate(id)){p.textContent='A shared milestone, remembered forever.';b.disabled=true;}};
         const close=document.createElement('button');close.textContent='Close';close.onclick=()=>d.close();d.append(h,p,b,close);d.onclose=()=>d.remove();document.body.append(d);d.showModal();
     }
-    function interact(){if(talkGuide())return;if(nearCelebration()){celebration();return;}const neighbor=nearNeighbor();if(neighbor){keys.clear();if(neighbor.stationary)Hannah.talk();else Neighbors.talk(neighbor.name);return;}const garden=nearGarden();if(garden){gardenAction(garden);return;}const shop=nearShop();if(shop){keys.clear();save();Nature.save();location.href="shops/?shop="+encodeURIComponent(shop.name);return;}if(nearMailbox()){keys.clear();window.dispatchEvent(new Event("togetherwood-mailbox"));return;}if(atWoods()){if(Story.data.finished)enterWoods();else notify("Finish Finn’s tour first.");return;}const target=nearbyFruit();if(target){harvest(target);return;}const home=locations.find(p=>p.name==='Your Home'); if(Math.hypot(player.x-home.x,player.y-home.y)<85){save();keys.clear();location.href='interiors/';return;} const npc=actors.find(a=>Math.hypot(a.x-player.x,a.y-player.y)<42);const nearest=[...locations].sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];$('toast').textContent=npc?`${npc.name} is enjoying the village. Conversations are coming later.`:Math.hypot(nearest.x-player.x,nearest.y-player.y)<100?`${nearest.name} · Interior interactions coming later.`:'Explore the paths to discover more places.';$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2400);}
+    function interact(){if(talkGuide())return;if(nearCelebration()){celebration();return;}const neighbor=nearNeighbor();if(neighbor){keys.clear();if(neighbor.stationary)Hannah.talk();else Neighbors.talk(neighbor.name);return;}const garden=nearGarden();if(garden){gardenAction(garden);return;}const shop=nearShop();if(shop){if(shop.name==='Witch Cottage'&&!Story.data.finished){notify('Finish Finn’s tour first.');return;}keys.clear();save();Nature.save();location.href="shops/?shop="+encodeURIComponent(shop.name);return;}if(nearMailbox()){keys.clear();window.dispatchEvent(new Event("togetherwood-mailbox"));return;}if(atWoods()){if(Story.data.finished)enterWoods();else notify("Finish Finn’s tour first.");return;}const target=nearbyFruit();if(target){harvest(target);return;}const home=locations.find(p=>p.name==='Your Home'); if(Math.hypot(player.x-home.x,player.y-home.y)<85){save();keys.clear();location.href='interiors/';return;} const npc=actors.find(a=>Math.hypot(a.x-player.x,a.y-player.y)<42);const nearest=[...locations].sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];$('toast').textContent=npc?`${npc.name} is enjoying the village. Conversations are coming later.`:Math.hypot(nearest.x-player.x,nearest.y-player.y)<100?`${nearest.name} · Interior interactions coming later.`:'Explore the paths to discover more places.';$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2400);}
     $('interact').onclick=interact;$('bag').onclick=()=>{keys.clear();refreshBag();$('bagDialog').showModal();};
     function openMap(){keys.clear();drawMap($('full'),true);$('mapDialog').showModal();}
     $('expand').onclick=$('mapButton').onclick=openMap;$('mini').onclick=openMap;$('closeMap').onclick=()=>$('mapDialog').close();
-    const mapSymbols = {'Nursery':'✿','Grocery':'B','General Store':'T','Restaurant':'R','Library':'L','Hotel':'H','Arcade':'★','Garden':'✿','Deep Woods':'▲','Campground':'△','Fishing Pond':'~','Your Home':'⌂','Willow Falls':'≈','Fernbrook Bridge':'═','Farm':'F','Town Plaza':'●'};
+    const mapSymbols = {'Witch Cottage':'W','Nursery':'✿','Grocery':'B','General Store':'T','Restaurant':'R','Library':'L','Hotel':'H','Arcade':'★','Garden':'✿','Deep Woods':'▲','Campground':'△','Fishing Pond':'~','Your Home':'⌂','Willow Falls':'≈','Fernbrook Bridge':'═','Farm':'F','Town Plaza':'●'};
     // Status and merchandise are drawn live, not baked into the storefront sprite.
     function shopDetails(o, now, climate) {
         const x=o.x,y=o.y, name=o.shop;

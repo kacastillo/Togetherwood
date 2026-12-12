@@ -10,6 +10,7 @@ const locations = [
     { name: 'Arcade', x: 1610, y: 1390, kind: 'shop', color: '#b78bb0' },
     { name: 'Your Home', x: 990, y: 1780, kind: 'house', color: '#b98761' },
     { name: 'Campground', x: 390, y: 400, kind: 'camp', color: '#e2bb79' },
+    { name: 'Witch Cottage', x: 860, y: 390, kind: 'shop', color: '#bd8da9' },
     { name: 'Deep Woods', x: 1024, y: 160, kind: 'woods', color: '#49784d' },
     { name: 'Farm', x: 1560, y: 360, kind: 'farm', color: '#b75f55' },
     { name: 'Garden', x: 400, y: 1450, kind: 'garden', color: '#8eae66' },
@@ -39,6 +40,7 @@ for (const plot of Community.plots) {
 // separate road from each destination to the center of town.
 const routes = [
     [[1024,205],[1024,1495]],
+    [[860,400],[860,510]],
     [[520,510],[1710,510]],
     [[520,510],[520,1160]],
     [[220,865],[1820,865]],
