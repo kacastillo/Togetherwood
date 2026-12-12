@@ -16,7 +16,7 @@
         { name: 'Flower pot', rect: [6, 83, 20, 98], point: [23, 88], message: 'Fresh pink flowers.' },
         { name: 'Bunny basket', rect: [88, 74, 100, 89], point: [85, 85], message: 'A sleepy bunny plush.' }
     ];
-    actor.innerHTML = renderAvatar(state);
+    const sheet=PixelActors.sheet(state), sprite=document.createElement('canvas');sprite.width=48;sprite.height=64;actor.replaceChildren(sprite);
     const held = new Set();
     const keys = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', a: 'left', s: 'down', d: 'right' };
     function blocked(x, y) {
@@ -51,9 +51,12 @@
         const dt = Math.min(.05, (now-last)/1000); last=now;
         const dx = Number(held.has('right'))-Number(held.has('left'));
         const dy = Number(held.has('down'))-Number(held.has('up'));
+        const px=player.x,py=player.y;
         const speed = 22*dt/(Math.hypot(dx,dy)||1);
         if (!blocked(player.x+dx*speed,player.y)) player.x += dx*speed;
         if (!blocked(player.x,player.y+dy*speed)) player.y += dy*speed;
+        PixelActors.track(player,px,py);
+        const g=sprite.getContext('2d');g.clearRect(0,0,48,64);PixelActors.draw(g,sheet,{...player,x:24,y:62},now,48,64);
         actor.style.left = `${player.x}%`;
         actor.style.top = `${player.y}%`;
         const item = nearby();

@@ -8,7 +8,7 @@ const ink = '#725348';
 const soft = 'stroke="#ab8873" stroke-width="1.5"';
 let uid = 0;
 function renderAvatar(s, view = 'full') {
-    let id = 'g' + (++uid), skin = C.skin[s.skin] || C.skin[0], fur = C.fur[s.fur] || C.fur[0], hc = canHair(s) ? hairValue(s) : fur, ecL = leftEyeValue(s), ecR = s.matchEyes ? leftEyeValue(s) : rightEyeValue(s), cc = clothValue(s), animal = !['Human', 'Hybrid'].includes(s.species), face = animal ? fur : skin;
+    let id = 'g' + (++uid), skin = C.skin[s.skin] || C.skin[0], fur = C.fur[s.fur] || C.fur[0], hc = canHair(s) ? hairValue(s) : fur, ecL = leftEyeValue(s), ecR = s.matchEyes ? leftEyeValue(s) : rightEyeValue(s), cc = clothValue(s), animal = false, face = animal ? fur : skin;
     let g = `<defs><linearGradient id="${id}h" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="${hc}"/><stop offset="${s.ombre ? Math.max(0, 100 - s.ombreAmount) : 100}%" stop-color="${hc}"/><stop offset="100%" stop-color="${s.ombre ? validColor(s.ombreColor, '#deaaa9') : hc}"/></linearGradient><linearGradient id="${id}s" x2="0" y2="1"><stop stop-color="${face}"/><stop offset="1" stop-color="${face}"/></linearGradient><radialGradient id="${id}b"><stop stop-color="#e89183" stop-opacity=".65"/><stop offset="1" stop-color="#e89183" stop-opacity="0"/></radialGradient></defs>`;
     let H = `url(#${id}h)`, B = `url(#${id}b)`;
     let back = '', front = '', ears = '', tail = '';
@@ -32,7 +32,7 @@ function renderAvatar(s, view = 'full') {
         ears = P('M85 79Q42 52 43 122Q38 184 70 191Q93 177 96 116Z', hc) + P('M255 79Q298 52 297 122Q302 184 270 191Q247 177 244 116Z', hc);
         tail = P('M229 338Q273 333 285 288Q308 328 267 356L235 360Z', fur);
     }
-    else if (s.species === 'Bear') {
+    else if (['Bear','Sheep','Goat'].includes(s.species)) {
         ears = E(79, 74, 29, 29, fur) + E(261, 74, 29, 29, fur) + E(79, 74, 15, 15, '#d4a08a', ns) + E(261, 74, 15, 15, '#d4a08a', ns);
         tail = E(237, 337, 16, 16, fur);
     }

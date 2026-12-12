@@ -59,11 +59,18 @@ const Neighbors = (() => {
         return `${weather[climate.weather]||weather.Clear} ${destination(name,climate)==="Town Plaza"?'I’m meeting friends at the plaza.':'I’m spending time near '+destination(name,climate)+'.'}`;
     }
     function talk(name) {
-        const d=document.createElement('dialog'); d.className='journal-dialog';
-        function add(tag,value) { const el=document.createElement(tag);el.textContent=value;d.append(el);return el; }
+        const d=document.createElement('dialog'); d.className=name==='Finn'?'finn-dialog':'journal-dialog';
+        let content=d;
+        function add(tag,value) { const el=document.createElement(tag);el.textContent=value;content.append(el);return el; }
         function button(label,fn,disabled=false) { const b=add('button',label);b.disabled=disabled;b.onclick=fn;return b; }
         function render(message='') {
-            d.replaceChildren();if(name==='Finn'){const portrait=document.createElement('div');portrait.className='finn-neighbor-portrait';const img=document.createElement('img');img.src='assets/characters/finn/portrait.png';img.alt='Finn';portrait.append(img);d.append(portrait);}add('h2',name);add('p',greeting(name,Climate.current()));
+            d.replaceChildren();content=d;
+            if(name==='Finn'){
+                const portrait=document.createElement('div');portrait.className='finn-portrait';portrait.setAttribute('aria-hidden','true');
+                const img=document.createElement('img');img.src='assets/characters/finn/portrait.png';img.alt='';portrait.append(img);d.append(portrait);
+                content=document.createElement('section');content.className='finn-message';d.append(content);
+            }
+            add('h2',name);add('p',greeting(name,Climate.current()));
             if(message)add('p',message);
             if(name==='Maple' && Errands.data.stage!=='complete')button('Baking errand',()=>{d.close();Errands.talk();});
             else if(data.requests[name]) {
@@ -76,6 +83,11 @@ const Neighbors = (() => {
             const id=name.toLowerCase();
             if(Community.standardWishes.includes(id)&&!Object.hasOwn(Community.data.wishes,id))button('Discuss your wish',()=>{Community.start(id);render('The wish is in your Journal.');},!allowed());
             button('Close',()=>d.close());
+            if(name==='Finn'){
+                const actions=document.createElement('div');actions.className='conversation-actions';
+                for(const b of content.querySelectorAll(':scope > button'))actions.append(b);
+                content.append(actions);
+            }
         }
         d.onclose=()=>d.remove();document.body.append(d);render();d.showModal();
     }

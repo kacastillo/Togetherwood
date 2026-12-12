@@ -15,3 +15,5 @@ button:focus-visible, a:focus-visible { outline: 3px solid #81965c; }
 .hint { flex: 1; min-width: 130px; }
 #action { background: #e2e8c8; border-color: #899d62; }
 @media (max-width: 500px) { main { padding: 8px; } .pad button { padding: 8px 12px; } footer { gap: 8px; } }
+
+#actor canvas { width:100%; display:block; image-rendering:pixelated; }

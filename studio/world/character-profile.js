@@ -17,11 +17,12 @@ try {
     }
 }
 catch { }
+if (state.species === 'Hybrid') state.species = 'Fox';
 let history = [], future = [], tab = 'Hair', zoomed = false;
-const species = ['Human', 'Cat', 'Dog', 'Rabbit', 'Fox', 'Bear', 'Deer', 'Hybrid'];
+const species = ['Human', 'Cat', 'Dog', 'Rabbit', 'Fox', 'Bear', 'Deer', 'Sheep', 'Goat'];
 const hair = ['Fluffy', 'Side part', 'Bob', 'Long waves', 'Bun', 'Twin tails', 'Braids', 'Straight', 'Curly'];
 const frontStyles = ['Matching style', 'Straight bangs', 'Side bangs', 'Curtain bangs', 'Wispy bangs', 'Swept back', 'No bangs'];
-const canHair = s => ['Human', 'Hybrid'].includes(s.species);
+const canHair = s => true;
 const validColor = (v, f) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : f;
 const hairValue = s => validColor(s.customHair, C.hair[s.hairColor] || C.hair[0]);
 const clothValue = s => validColor(s.customCloth, C.cloth[s.cloth] || C.cloth[0]);

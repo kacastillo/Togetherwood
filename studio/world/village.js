@@ -27,9 +27,9 @@ locations.push({ name: 'Willow Falls', x: 1700, y: 1680, kind: 'waterfall', colo
 locations.push({ name: 'Fernbrook Bridge', x: 420, y: 1250, kind: 'bridge', color: '#bc9765' });
 const villagers = [
     ['Maple', 'Rabbit', 0, 1, 650, 1160], ['Oliver', 'Human', 2, 5, 815, 815],
-    ['Mochi', 'Cat', 4, 2, 440, 1890], ['Finn', 'Hybrid', 2, 0, 390, 480],
+    ['Mochi', 'Cat', 4, 2, 440, 1890], ['Finn', 'Fox', 2, 0, 390, 480],
     ['Honey', 'Bear', 2, 3, 1130, 815], ['Willow', 'Deer', 1, 0, 1024, 280],
-    ['Poppy', 'Dog', 1, 8, 1560, 440], ['Luna', 'Hybrid', 0, 2, 400, 1530]
+    ['Poppy', 'Dog', 1, 8, 1560, 440], ['Luna', 'Sheep', 0, 2, 400, 1530]
 ];
 for (const plot of Community.plots) {
     const status = Community.state(plot);

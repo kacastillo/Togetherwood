@@ -125,19 +125,3 @@ catch {
     $('notice').textContent = 'Browser storage is unavailable. Your character is not saved.';
 } drawPreview(); };
 draw();
-
-// Save the current appearance before opening the arrival prototype.
-$('begin').onclick = () => {
-    state.name = $('name').value.trim();
-    if (!state.name) {
-        $('notice').textContent = 'Give your villager a name first.';
-        $('name').focus();
-        return;
-    }
-    try {
-        localStorage.setItem('togetherwood.studio.v1', JSON.stringify(state));
-        location.href = './world/';
-    } catch {
-        $('notice').textContent = 'Unable to save your villager. Please enable browser storage.';
-    }
-};

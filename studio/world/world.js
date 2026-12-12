@@ -411,18 +411,10 @@
     try{const saved=JSON.parse(localStorage.getItem('togetherwood.world.position.v1'));if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)&&saved.x>20&&saved.y>20&&saved.x<SIZE-20&&saved.y<SIZE-20)Object.assign(player,saved);}catch{}
     function blocked(x,y){return Waterways.blocked(x,y)||x<18||y<18||x>SIZE-18||y>SIZE-18||obstacles.some(o=>x+6>o.x&&x-6<o.x+o.w&&y+3>o.y&&y-3<o.y+o.h);}
     if(blocked(player.x,player.y))Object.assign(player,{x:1024,y:1155});
-    function actorImage(profile) {
-        const img = new Image();
-        // Explicit intrinsic dimensions make SVG rasterization consistent across browsers.
-        const svg = renderAvatar(profile).replace('<svg ', '<svg width="370" height="475" ');
-        img.onerror = () => console.error('Could not decode villager sprite:', profile.species);
-        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-        return img;
-    }
     const mailboxSprite=sprite(25,32,g=>{box(g,10,15,5,16,"#79573e");box(g,2,5,21,15,"#75523d");box(g,3,3,19,14,"#c78d85");box(g,5,5,15,10,"#e3b2a1");box(g,8,8,9,2,"#79573e");box(g,20,0,2,10,"#b55751");box(g,15,0,7,4,"#b55751");});
     place(mailboxSprite,1028,1815);solid(1037,1837,8,10);
-    const avatarImage=actorImage(state);
-    const actors=villagers.map(([name,species,fur,cloth,x,y],i)=>({name,x,y,baseX:x,baseY:y,phase:i*1.7,img:actorImage({...defaults,species,fur,cloth,hairColor:i%10,accessory:'None',hat:'None'})}));
+    const avatarImage=PixelActors.sheet(state);
+    const actors=villagers.map(([name,species,fur,cloth,x,y],i)=>({name,x,y,baseX:x,baseY:y,phase:i*1.7,img:PixelActors.sheet({...defaults,species,fur,cloth,hairColor:[3,1,6,3,2,0,3,6][i],hair:['Braids','Side part','Bob','Fluffy','Curly','Long waves','Fluffy','Twin tails'][i],clothes:['Garden dress','Cardigan','Cardigan','Explorer','Overalls','Explorer','Overalls','Garden dress'][i],accessory:name==='Oliver'?'Round glasses':'None',hat:'None'})}));
     $('playerName').textContent=state.name||'Villager';$('avatar').innerHTML=renderAvatar(state,'face');
     // Guide uses a collision-aware grid route, with a pause when the player falls behind.
     const guide = actors.find(a => a.name === 'Finn');
@@ -644,7 +636,8 @@
     updateClimate();
     let last=performance.now(), mapTime=0, cameraX=player.x, cameraY=player.y;
     let snowyTerrain;
-    function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden&&!document.querySelector('dialog[open]'))Climate.advance(dt);const dx=Number(keys.has('right'))-Number(keys.has('left')),dy=Number(keys.has('down'))-Number(keys.has('up'));const moving=!!(dx||dy);if(moving&&!document.querySelector('dialog[open]')){const speed=95*dt/(Math.hypot(dx,dy)||1);if(!blocked(player.x+dx*speed,player.y))player.x+=dx*speed;if(!blocked(player.x,player.y+dy*speed))player.y+=dy*speed;}
+    function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden&&!document.querySelector('dialog[open]'))Climate.advance(dt);const dx=Number(keys.has('right'))-Number(keys.has('left')),dy=Number(keys.has('down'))-Number(keys.has('up'));const moving=!!(dx||dy);const px=player.x,py=player.y;if(moving&&!document.querySelector('dialog[open]')){const speed=95*dt/(Math.hypot(dx,dy)||1);if(!blocked(player.x+dx*speed,player.y))player.x+=dx*speed;if(!blocked(player.x,player.y+dy*speed))player.y+=dy*speed;}
+        PixelActors.track(player,px,py);
         guideTick(dt);
         if (Story.data.finished && !document.querySelector('dialog[open]')) {
             const c=Climate.current();
@@ -657,10 +650,11 @@
                     a.route=p?routeTo(a.x,a.y,p.x+Math.round(a.phase*5)-15,p.y+85):[];
                     if(a.route.length && blocked(a.x,a.y)){[a.x,a.y]=a.route[0];a.route.shift();}
                 }
-                if(a.route?.length){const [x,y]=a.route[0],d=Math.hypot(x-a.x,y-a.y),speed=48*dt;
+                if(a.route?.length){const ax=a.x,ay=a.y;const [x,y]=a.route[0],d=Math.hypot(x-a.x,y-a.y),speed=48*dt;
                     faceRoute(a,x,y);a.walking=d>0.1;
                     if(d<=speed){a.x=x;a.y=y;a.route.shift();}
                     else {const nx=a.x+(x-a.x)*speed/d,ny=a.y+(y-a.y)*speed/d;if(!blocked(nx,ny)){a.x=nx;a.y=ny;}else a.route=[];}
+                    PixelActors.track(a,ax,ay);
                 }
             }
         }
@@ -673,7 +667,7 @@
         const visible=objects.filter(o=>o.x+o.img.width>cx&&o.x<cx+canvas.width&&o.y+o.img.height>cy&&o.y<cy+canvas.height).map(o=>({...o,depth:o.y+o.img.height}));
         for(const a of [...actors,{...player,name:'',img:avatarImage}])visible.push({...a,actor:true,depth:a.y});visible.sort((a,b)=>a.depth-b.depth);
         const climate=Climate.current();
-        for(const o of visible){if(!o.actor){const sway=o.fruit&&o.shake>now?Math.round(Math.sin(now/25)*3):0;ctx.drawImage(snow&&(o.snowRoof||trees.includes(o.img)||o.img===deepTree)?SnowArt.capped(o.img,o.snowRoof?8:12):o.img,Math.round(o.x+sway),Math.round(o.y));if(o.shop)shopDetails(o,now,climate);if(o.fruit&&ripe(o)){for(const [dx,dy] of [[-12,-43],[11,-38],[0,-52]])fruitIcon(ctx,o.baseX+dx+sway,o.baseY+dy,o.type);}continue;}ellipse(ctx,o.x,o.y,10,3,'#52694777');if(o.name==='Finn'&&finnWalk.complete&&finnWalk.naturalWidth){const frame=o.walking?[1,0,2,0][Math.floor(now/140)%4]:0;ctx.drawImage(finnWalk,frame*48,(o.facing||0)*64,48,64,Math.round(o.x-17),Math.round(o.y-44),34,46);}else if(o.img.complete&&o.img.naturalWidth){const bob=(o.name||moving)?Math.round(Math.sin(now/140)*1.4):0;ctx.drawImage(o.img,Math.round(o.x-15),Math.round(o.y-39+bob),30,39);}if(o.name&&Math.hypot(o.x-player.x,o.y-player.y)<120){ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff5df';ctx.fillRect(o.x-ctx.measureText(o.name).width/2-2,o.y-49,ctx.measureText(o.name).width+4,10);ctx.fillStyle='#594638';ctx.fillText(o.name,o.x,o.y-41);}}
+        for(const o of visible){if(!o.actor){const sway=o.fruit&&o.shake>now?Math.round(Math.sin(now/25)*3):0;ctx.drawImage(snow&&(o.snowRoof||trees.includes(o.img)||o.img===deepTree)?SnowArt.capped(o.img,o.snowRoof?8:12):o.img,Math.round(o.x+sway),Math.round(o.y));if(o.shop)shopDetails(o,now,climate);if(o.fruit&&ripe(o)){for(const [dx,dy] of [[-12,-43],[11,-38],[0,-52]])fruitIcon(ctx,o.baseX+dx+sway,o.baseY+dy,o.type);}continue;}ellipse(ctx,o.x,o.y,10,3,'#52694777');PixelActors.draw(ctx,o.name==='Finn'&&finnWalk.complete&&finnWalk.naturalWidth?finnWalk:o.img,{...o,walking:o.walking&&!document.querySelector('dialog[open]')},now);if(o.name&&Math.hypot(o.x-player.x,o.y-player.y)<120){ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff5df';ctx.fillRect(o.x-ctx.measureText(o.name).width/2-2,o.y-49,ctx.measureText(o.name).width+4,10);ctx.fillStyle='#594638';ctx.fillText(o.name,o.x,o.y-41);}}
         for(const drop of Object.values(Nature.data.drops)){for(let j=0;j<3;j++)fruitIcon(ctx,drop.x-8+j*8,drop.y+(j%2)*3,drop.type);}
         for(const p of Gardening.plots.filter(p=>p.id.startsWith('garden-'))){const plot=Gardening.state(p.id);box(ctx,p.x-10,p.y-8,20,16,plot.watered?.includes(Nature.civilDay())?'#856448':'#b18a60');if(plot.seed){const stage=Gardening.growth(plot);if(stage)flower(ctx,p.x-2,p.y-5,Gardening.plants[plot.seed].color);else ellipse(ctx,p.x,p.y,3,2,'#765238');}}
         if(Story.data.equipped==='Shovel'){box(ctx,player.x+11,player.y-23,2,18,'#895d40');box(ctx,player.x+8,player.y-7,8,6,'#9ba6ac');}if(Story.data.equipped==='Watering Can'){box(ctx,player.x+10,player.y-15,12,8,'#7cb5a9');box(ctx,player.x+20,player.y-19,3,8,'#7cb5a9');}
