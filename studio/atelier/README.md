@@ -36,3 +36,9 @@ Adds independently composited illustrated hybrid features, proportion controls, 
 Six new original illustrated hairstyles, organized in masculine-inspired, feminine-inspired, and shared groups. All are available to all characters. Individual ear placement and horn layer order revised. Existing saves and starter outfit rules retained. No gameplay integration or directional sprites in this update.
 
 V14: calibrated hairstyle bounds, per-style fit adjustments saved with appearance, and fit-aware framing.
+
+## V18
+Hybrid layers share body/head transforms, use root-based fitting, and contribute to full-body and face framing. Per-artwork adjustment controls are stored with appearance slots. Existing root redirect is not replaced. Classic studio link assumes the legacy backup from the routing instructions.
+
+## V19 home and play integration
+Eight appearance slots are shared with the home collection. Let's Start saves and activates the selected appearance, then opens ../world/. Older saves without thumbnails open the editor first. The game uses the actual front portrait as a temporary repeated walking sprite (not authored directional art). World progress remains shared; the eight slots are appearances, not independent game saves. Demo uses legacy player rendering. Root redirect is not overwritten.

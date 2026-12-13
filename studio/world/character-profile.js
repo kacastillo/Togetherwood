@@ -20,6 +20,15 @@ catch { }
 if (state.species === 'Hybrid') state.species = 'Fox';
 if (state.hair === 'Bald') state.hair = 'None';
 if(typeof Wardrobe !== 'undefined') Wardrobe.enforce(state);
+// The illustrated collection is separate from the legacy studio and demo saves.
+try {
+    const isDemo = sessionStorage.getItem('togetherwood.demo') === '1';
+    const selected = JSON.parse(localStorage.getItem('togetherwood.illustrated.active.v1') || 'null');
+    if (!isDemo && selected?.appearance && typeof selected.portrait === 'string' && selected.portrait.startsWith('data:image/png;base64,')) {
+        const a = selected.appearance;
+        state = {...state, name: String(a.name || '').slice(0,40), illustratedPortrait: selected.portrait, illustratedSlot: selected.slot};
+    }
+} catch { /* Keep legacy profile if storage is unavailable. */ }
 let history = [], future = [], tab = 'Hair', zoomed = false;
 const species = ['Human', 'Cat', 'Dog', 'Rabbit', 'Fox', 'Bear', 'Deer', 'Sheep', 'Goat'];
 const hair = ['None', 'Fluffy', 'Side part', 'Bob', 'Long waves', 'Bun', 'Twin tails', 'Braids', 'Straight', 'Curly', 'Wild wolf', 'Comet fringe', 'Asymmetric sweep', 'Rose buns', 'Feathered mullet'];

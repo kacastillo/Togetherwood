@@ -22,6 +22,24 @@ const PixelActors = (() => {
     function sheet(profile) {
         const canvas=document.createElement('canvas');canvas.width=W*3;canvas.height=H*4;
         const ctx=canvas.getContext('2d');
+        // Temporary front-facing player sprite until directional artwork is authored.
+        // Only the actual selected player carries illustratedPortrait; NPCs are unchanged.
+        if (profile === state && profile.illustratedPortrait) {
+            canvas.ready = new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => {
+                    for (let row=0;row<4;row++) for(let col=0;col<3;col++) {
+                        ctx.drawImage(img,col*W,row*H+(col===1?-1:0),W,H);
+                    }
+                    const avatar=document.getElementById('avatar');
+                    if(avatar){const portrait=document.createElement('img');portrait.src=profile.illustratedPortrait;portrait.alt=profile.name||'Villager';portrait.style.cssText='width:100%;height:100%;object-fit:contain';avatar.replaceChildren(portrait);}
+                    resolve(canvas);
+                };
+                img.onerror=()=>{Promise.all(Array.from({length:12},(_,i)=>{const f=frame(profile,Math.floor(i/3),i%3);return f.ready.then(()=>ctx.drawImage(f,(i%3)*W,Math.floor(i/3)*H));})).then(()=>resolve(canvas));};
+                img.src=profile.illustratedPortrait;
+            });
+            return canvas;
+        }
         canvas.ready=Promise.all(Array.from({length:12},(_,i)=>{
             const f=frame(profile,Math.floor(i/3),i%3);
             return f.ready.then(()=>ctx.drawImage(f,(i%3)*W,Math.floor(i/3)*H));
