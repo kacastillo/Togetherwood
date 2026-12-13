@@ -38,7 +38,8 @@ function drawFittedHair(im,hb){
   }
 }
 const eyeDesigns=['Classic','Twilight','Luminous','Aurora','Eclipse','Crystal','Starburst','Bloom'];
-const fresh = () => ({highlight:'Original',lowerLash:'Original',irisAccent:'#a9c9ef',undercolor:false,underColor:'#5976b2',name:'',species:'Human',height:100,width:100,headSize:100,ears:'none',horn:'none',wing:'none',tail:'none',hairDesign:'none',ombre:false,ombreColor:'#a78dba',ombreStart:45,nose:'dot',paint:'none',eyeDesign:'Classic',hair:'wind',hairFit:{},hybridFit:{},hairColor:original,skin:original,outfit:'fern',outfitColor:original,eyeShape:'Open',leftEye:original,rightEye:original,linkedEyes:true,pupil:'Illustrated',lash:'Original',lashColor:original,mouth:'neutral'});
+const defaultEyeFit = () => ({x:0,y:0,spacing:0,width:100,height:100,tilt:0});
+const fresh = () => ({eyeFit:defaultEyeFit(),highlight:'Original',lowerLash:'Original',irisAccent:'#a9c9ef',undercolor:false,underColor:'#5976b2',name:'',species:'Human',height:100,width:100,headSize:100,ears:'none',horn:'none',wing:'none',tail:'none',hairDesign:'none',ombre:false,ombreColor:'#a78dba',ombreStart:45,nose:'dot',paint:'none',eyeDesign:'Classic',hair:'wind',hairFit:{},hybridFit:{},hairColor:original,skin:original,outfit:'fern',outfitColor:original,eyeShape:'Open',leftEye:original,rightEye:original,linkedEyes:true,pupil:'Illustrated',lash:'Original',lashColor:original,mouth:'neutral'});
 const storageKey = 'togetherwood.illustrated.atelier.v1';
 let portraits = Array(8).fill(null);
 let slots = Array(8).fill(null), slot = 0, state = fresh(), tab = 'Hair', zoomed = false, undoStack = [], redoStack = [];
@@ -77,6 +78,12 @@ function normalize(s) {
     fitClean[key]={x:clamp(f.x,-60,60,0),y:clamp(f.y,-60,60,0),scale:clamp(f.scale,60,140,100),spread:clamp(f.spread,-40,40,0)};
   }
   v.hybridFit=fitClean;
+  const eyeFit = defaultEyeFit();
+  for (const [key,min,max] of [['x',-18,18],['y',-24,24],['spacing',-20,20],['width',75,125],['height',75,125],['tilt',-15,15]]) {
+    const n = Number(v.eyeFit?.[key]);
+    if (Number.isFinite(n)) eyeFit[key] = Math.max(min,Math.min(max,n));
+  }
+  v.eyeFit=eyeFit;
   v.name=String(v.name||'').slice(0,40);return v;
 }
 const full = document.createElement('canvas'); full.width=W;full.height=H;
@@ -91,7 +98,7 @@ function blendPixel(data,i,rgb,weight){for(let k=0;k<3;k++)data[i+k]=Math.round(
 /* Selective texture-preserving recoloring. All base shapes originate in raster illustrations. */
 function recolor(id,color,skin=original){const key=[id,color,skin].join('|');if(cache.has(key))return cache.get(key);const im=images[id];if(color===original&&skin===original)return im;const c=canvas(im.width,im.height),ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0);const pic=ctx.getImageData(0,0,c.width,c.height),d=pic.data;const target=color===original?null:hexHsl(color),st=skin===original?null:hexHsl(skin);
   for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const [h,s,l]=rgbToHsl(d[i],d[i+1],d[i+2]);const x=(i/4)%c.width,y=Math.floor(i/4/c.width);let w=0,ref=.58;
-    if(id.startsWith('head')&&target){w=s>.04?1:0;ref=.86;}
+    if((id.startsWith('head')||id.startsWith('ears-elf-'))&&target){w=s>.04?1:0;ref=.86;}
     else if(id.startsWith('hair-')&&target){w=1;ref=(['hair-wind','hair-short','hair-swept'].includes(id)||newHair.includes(id.slice(5)))?.72:.29;if(newHair.includes(id.slice(5))&&h>=40&&h<=110&&s>.12)w=0; if(id==='hair-bloom'&&((x<135||x>340)&&y>125)&&(l>.48||h>40))w=0;}
     else if(id==='outfit-fern'&&target){w=h>=42&&h<=115&&s>.08?1:0;ref=.30;}
     else if(id==='outfit-dew'&&target){w=h>=175&&h<=265&&s>.08?1:0;ref=.33;}
@@ -172,6 +179,20 @@ function hybridLayers(){
   if(state.tail!=='none')body.push({id:'tail-'+state.tail,rect:[370,435,150,230]});
   return {head,body};
 }
+// Elf ears share the head's texture-preserving skin recolor, including custom tones.
+function drawHeadAttachment(layer){
+  if(layer.id.startsWith('ears-elf-')) put(recolor(layer.id,state.skin),...layer.rect);
+  else optional(layer.id,...layer.rect);
+}
+// Transform the complete painted eye around its own center. Positive tilt raises
+// the outer corners symmetrically; spacing moves each eye away from the nose.
+function drawFittedEye(side,color,baseHeight){
+  const f=state.eyeFit, sign=side==='left'?-1:1;
+  const cx=(side==='left'?246.5:353.5)+f.x+sign*f.spacing;
+  const cy=257.5+f.y, w=93*f.width/100, h=baseHeight*f.height/100;
+  g.save();g.translate(cx,cy);g.rotate(-sign*f.tilt*Math.PI/180);
+  put(eye('eye-'+side,color),-w/2,-h/2,w,h);g.restore();
+}
 function bounds(rects){return [Math.min(...rects.map(r=>r[0])),Math.min(...rects.map(r=>r[1])),Math.max(...rects.map(r=>r[0]+r[2])),Math.max(...rects.map(r=>r[1]+r[3]))];}
 function render(){if(!images.head)return;g.clearRect(0,0,W,H);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   const hybrid=state.species==='Hybrid',hb=fittedHair(),layers=hybridLayers(),hs=state.headSize/100;
@@ -187,15 +208,16 @@ function render(){if(!images.head)return;g.clearRect(0,0,W,H);g.imageSmoothingEn
   for(const l of layers.body)optional(l.id,...l.rect);
   const outfit='outfit-'+state.outfit;put(recolor(outfit,state.outfitColor,state.skin),state.outfit==='fern'?107:135,319,state.outfit==='fern'?386:330,433);
   g.save();g.translate(300,330);g.scale(hs,hs);g.translate(-300,-330);
-  for(const l of layers.head.filter(l=>!l.front))optional(l.id,...l.rect);
+  for(const l of layers.head.filter(l=>!l.front))drawHeadAttachment(l);
   put(recolor(hybrid&&state.ears!=='none'?'head-hybrid':'head',state.skin),158,74,284,270);
-  const eh={Open:65,Almond:53,Sleepy:41,Wide:75,Droopy:57}[state.eyeShape],ey=225+(65-eh)/2;
-  put(eye('eye-left',state.leftEye),200,ey,93,eh);put(eye('eye-right',state.linkedEyes?state.leftEye:state.rightEye),307,ey,93,eh);
+  const eh={Open:65,Almond:53,Sleepy:41,Wide:75,Droopy:57}[state.eyeShape];
+  drawFittedEye('left',state.leftEye,eh);
+  drawFittedEye('right',state.linkedEyes?state.leftEye:state.rightEye,eh);
   if(state.nose!=='none')optional('nose-'+state.nose,280,264,40,25);
   put(images['mouth-'+state.mouth],280,284,40,24);
   if(state.paint!=='none')optional('paint-'+state.paint,188,274,224,65);
   if(hb)drawFittedHair(hairImage('hair-'+state.hair),hb);
-  for(const l of layers.head.filter(l=>l.front))optional(l.id,...l.rect);
+  for(const l of layers.head.filter(l=>l.front))drawHeadAttachment(l);
   if(state.hairDesign!=='none')optional('clip-'+state.hairDesign,390,105,88,100);
   g.restore();g.restore();
   const p=$('preview').getContext('2d');p.clearRect(0,0,W,H);p.imageSmoothingEnabled=true;p.imageSmoothingQuality='high';
@@ -244,12 +266,32 @@ function hybridFitControls(kind,label){
 }
 function toggle(parent,key,label){const l=element('label','checkline');const c=element('input');c.type='checkbox';c.checked=state[key];c.onchange=()=>change({[key]:c.checked});l.append(c,document.createTextNode(label));parent.append(l);}
 function artChoices(parent,key,prefix,values){choices(parent,key,values.map(v=>({value:v,label:v[0].toUpperCase()+v.slice(1),image:v==='none'?null:prefix+v})));}
+function eyeFitControls(){
+  const p=section('Fine-tune eye fit','Adjust both eyes in head coordinates. Positive tilt raises the outer corners; spacing adjusts the distance from the nose.');
+  for(const [key,label,min,max,unit] of [['x','Eye horizontal position',-18,18,''],['y','Eye vertical position',-24,24,''],['spacing','Eye spacing',-20,20,''],['width','Eye width',75,125,'%'],['height','Eye height',75,125,'%'],['tilt','Eye tilt',-15,15,'°']]){
+    const row=element('label','range-row'), value=element('span','',label+' · '+state.eyeFit[key]+unit);
+    const input=element('input');input.type='range';input.min=min;input.max=max;input.value=state.eyeFit[key];input.setAttribute('aria-label',label);
+    let before=null;
+    input.oninput=()=>{
+      if(!before)before=state;
+      state=normalize({...state,eyeFit:{...state.eyeFit,[key]:Number(input.value)}});
+      value.textContent=label+' · '+input.value+unit;render();
+      $('status').textContent='Eye fit updated · unsaved';
+    };
+    input.onchange=()=>{
+      if(before){undoStack.push(before);if(undoStack.length>60)undoStack.shift();redoStack=[];before=null;render();}
+      else change({eyeFit:{...state.eyeFit,[key]:Number(input.value)}});
+    };
+    row.append(value,input);p.append(row);
+  }
+  const b=element('button','','Reset eye fit');b.type='button';b.onclick=()=>change({eyeFit:defaultEyeFit()});p.append(b);
+}
 function drawControls(){if(!images.head)return;$('controls').replaceChildren();$('tabs').replaceChildren();for(const t of ['Base','Hybrid','Hair','Face','Eyes','Wardrobe']){const b=element('button',t===tab?'active':'',t);b.type='button';b.onclick=()=>selectTab(t);b.setAttribute('aria-pressed',String(t===tab));$('tabs').append(b);}
   if(tab==='Base'){swatches(section('Skin tone','Original painted skin texture retained.'),'skin',['#f6d8c3','#e5b69d','#c58f70','#a87354','#794c39','#4b302b']);const b=section('Body proportions','The illustrated outfit scales with the body.');choices(b,'species',['Human','Hybrid']);rangeControl(b,'height','Height',85,115);rangeControl(b,'width','Width',85,115);rangeControl(b,'headSize','Head size',90,110);}
   if(tab==='Hybrid'){choices(section('Character type'),'species',['Human','Hybrid']);if(state.species==='Hybrid'){artChoices(section('Ear types'),'ears','ears-',['none','elf','fox','rabbit','dog']);hybridFitControls('ears','Ear');artChoices(section('Antlers & horns'),'horn','horn-',['none','antlers','ram']);hybridFitControls('horn','Horn / antler');artChoices(section('Wings'),'wing','wing-',['none','feather','butterfly','bat']);hybridFitControls('wing','Wing');artChoices(section('Tail'),'tail','tail-',['none','fox']);}else section('Human appearance','Choose Hybrid to add fantasy features.');}
   if(tab==='Hair'){const fixed=section('Fixed hairstyles','Complete curated looks: hairstyle, color, gradient and ornament are applied together. You can customize them afterwards.');const looks=[['Midnight scholar','tousled','#292c49','#5579b4','star'],['Rose crown','crown','#b47791','#e4c2ce','flower'],['Frostwind','mullet','#c8c9d5','#788ebd','none'],['Lunar twin tails','ponytails','#75628e','#c7a5d7','star'],['Woodland bloom','bloom','#614339','#a58a58','flower'],['Ember sweep','undercut','#6e303c','#d48761','none']];const fg=element('div','options');for(const [label,hair,hairColor,ombreColor,hairDesign] of looks){const b=element('button','option');const im=new Image();im.src=images['hair-'+hair].src;im.alt='';b.append(im,element('span','',label));b.onclick=()=>change({hair,hairColor,ombreColor,ombre:true,ombreStart:45,hairDesign,undercolor:false});fg.append(b);}fixed.append(fg);choices(section('Masculine-inspired hairstyles','Available to all characters.'),'hair',[{value:'undercut',label:'Swept undercut',image:'hair-undercut'},{value:'tousled',label:'Tousled crop',image:'hair-tousled'},{value:'mullet',label:'Feathered mullet',image:'hair-mullet'},{value:'short',label:'Short layers',image:'hair-short'},{value:'swept',label:'Reverse sweep',image:'hair-swept'}]);choices(section('Feminine-inspired hairstyles'),'hair',[{value:'cascade',label:'Flower cascade',image:'hair-cascade'},{value:'ponytails',label:'Ribbon twin tails',image:'hair-ponytails'},{value:'crown',label:'Crown braid',image:'hair-crown'},{value:'bloom',label:'Bloom braids',image:'hair-bloom'},{value:'braided',label:'Short bloom braids',image:'hair-braided'}]);choices(section('Shared styles'),'hair',[{value:'wind',label:'Windblown layers',image:'hair-wind'},{value:'none',label:'None'}]);hairFitControls();swatches(section('Hair color'),'hairColor',hairColors);const o=section('Ombré');toggle(o,'ombre','Enable gradient tips');if(state.ombre){swatches(o,'ombreColor',hairColors);rangeControl(o,'ombreStart','Gradient start',0,90);}const u=section('Undercolor','Tint the outer lower locks independently.');toggle(u,'undercolor','Enable undercolor');if(state.undercolor)swatches(u,'underColor',hairColors);artChoices(section('Hair decorations'),'hairDesign','clip-',['none','flower','star']);}
   if(tab==='Face'){choices(section('Expression'),'mouth',[{value:'neutral',label:'Neutral',image:'mouth-neutral'},{value:'smile',label:'Soft smile',image:'mouth-smile'},{value:'open',label:'Open smile',image:'mouth-open'},{value:'pout',label:'Pout',image:'mouth-pout'},{value:'lips',label:'Tinted lips',image:'mouth-lips'}]);artChoices(section('Nose'),'nose','nose-',['none','dot','button','soft']);artChoices(section('Face painting'),'paint','paint-',['none','freckles','stars','petals','stripes']);}
-  if(tab==='Eyes'){choices(section('Eye shape','Five shape variants resize the original painted eye art.'),'eyeShape',['Open','Almond','Sleepy','Wide','Droopy']);choices(section('Iris design'),'eyeDesign',eyeDesigns);swatches(section('Iris pattern accent'),'irisAccent',eyeColors);choices(section('Eye highlights'),'highlight',['Original','Star','Heart','Double','None']);choices(section('Lower lashes'),'lowerLash',['Original','Soft','Spiked']);choices(section('Pupil design','Original painted pupil or interchangeable raster pupil stamps.'),'pupil',['Illustrated','Round','Slit','Star','Heart','Diamond','Moon']);const check=section('Iris colors');const l=element('label','checkline');const ck=element('input');ck.type='checkbox';ck.checked=state.linkedEyes;ck.onchange=()=>change({linkedEyes:ck.checked,rightEye:ck.checked?state.leftEye:state.rightEye});l.append(ck,document.createTextNode('Match both eyes'));check.append(l,element('p','','Left eye'));swatches(check,'leftEye',eyeColors);if(!state.linkedEyes){check.append(element('p','','Right eye'));swatches(check,'rightEye',eyeColors);}choices(section('Eyelashes','Adjust the original lash artwork’s contrast.'),'lash',['Original','Soft','Bold']);swatches(section('Lash color'),'lashColor',['#35252b','#754b42','#ad8790','#55476c','#b29b86']);}
+  if(tab==='Eyes'){choices(section('Eye shape','Five shape variants resize the original painted eye art.'),'eyeShape',['Open','Almond','Sleepy','Wide','Droopy']);eyeFitControls();choices(section('Iris design'),'eyeDesign',eyeDesigns);swatches(section('Iris pattern accent'),'irisAccent',eyeColors);choices(section('Eye highlights'),'highlight',['Original','Star','Heart','Double','None']);choices(section('Lower lashes'),'lowerLash',['Original','Soft','Spiked']);choices(section('Pupil design','Original painted pupil or interchangeable raster pupil stamps.'),'pupil',['Illustrated','Round','Slit','Star','Heart','Diamond','Moon']);const check=section('Iris colors');const l=element('label','checkline');const ck=element('input');ck.type='checkbox';ck.checked=state.linkedEyes;ck.onchange=()=>change({linkedEyes:ck.checked,rightEye:ck.checked?state.leftEye:state.rightEye});l.append(ck,document.createTextNode('Match both eyes'));check.append(l,element('p','','Left eye'));swatches(check,'leftEye',eyeColors);if(!state.linkedEyes){check.append(element('p','','Right eye'));swatches(check,'rightEye',eyeColors);}choices(section('Eyelashes','Adjust the original lash artwork’s contrast.'),'lash',['Original','Soft','Bold']);swatches(section('Lash color'),'lashColor',['#35252b','#754b42','#ad8790','#55476c','#b29b86']);}
   if(tab==='Wardrobe'){choices(section('Starter outfit · choose one','Only outfit color can be changed at the beginning of the game.'),'outfit',[{value:'fern',label:'Ferntrail Mantle',image:'outfit-fern'},{value:'dew',label:'Dewthread Tunic',image:'outfit-dew'}],v=>({outfit:v,outfitColor:original}));swatches(section('Fabric color','Recolors the main fabric, preserving the embroidery, leather and trim.'),'outfitColor',clothColors);const locked=section('Future illustrated collections','Progression is read from your current world save; artwork not yet drawn cannot be selected, even in demo.');const grid=element('div','locked-grid');for(const [title,need] of [['Village clothing',2],['Scholar & witch clothing',3],['Festival clothing',4],['Royal & modular wardrobe',5]]){const c=element('div','locked-card');c.append(element('strong','',title),element('span','',(demo||chapter>=need?'Progression unlocked':'Locked · chapter '+need)+' · artwork pending'));grid.append(c);}locked.append(grid);}
   $('mode').textContent=demo?'Demo preview · all progression gates open':'Chapter '+chapter+' · starter artwork';$('demo').textContent=demo?'Exit demo preview':'Demo preview';
 }

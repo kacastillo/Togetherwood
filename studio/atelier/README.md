@@ -42,3 +42,9 @@ Hybrid layers share body/head transforms, use root-based fitting, and contribute
 
 ## V19 home and play integration
 Eight appearance slots are shared with the home collection. Let's Start saves and activates the selected appearance, then opens ../world/. Older saves without thumbnails open the editor first. The game uses the actual front portrait as a temporary repeated walking sprite (not authored directional art). World progress remains shared; the eight slots are appearances, not independent game saves. Demo uses legacy player rendering. Root redirect is not overwritten.
+
+## V20
+Elf ear layers inherit the selected skin color using the head recolor pipeline, retaining texture and shading. Eyes tab includes live horizontal/vertical placement, spacing, width, height and mirrored tilt, with reset and undo/redo. Settings persist in existing appearance slots; older slots default to neutral fit. V19 home and world integration files are unchanged.
+
+## V21 — world sprite scale
+The selected illustrated player portrait is cropped to its alpha bounds at runtime and fitted to Finn’s 58-pixel visible height in a 64-pixel frame, with the same foot baseline. Wide artwork receives a wider frame. Existing saved portraits work without re-saving. NPC artwork and game progression are unchanged. Directional artwork remains pending.

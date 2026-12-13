@@ -26,7 +26,7 @@ try {
     const selected = JSON.parse(localStorage.getItem('togetherwood.illustrated.active.v1') || 'null');
     if (!isDemo && selected?.appearance && typeof selected.portrait === 'string' && selected.portrait.startsWith('data:image/png;base64,')) {
         const a = selected.appearance;
-        state = {...state, name: String(a.name || '').slice(0,40), illustratedPortrait: selected.portrait, illustratedSlot: selected.slot};
+        state = {...state, name: String(a.name || '').slice(0,40), illustratedPortrait: selected.portrait, illustratedSlot: selected.slot, illustratedAppearance: a};
     }
 } catch { /* Keep legacy profile if storage is unavailable. */ }
 let history = [], future = [], tab = 'Hair', zoomed = false;
