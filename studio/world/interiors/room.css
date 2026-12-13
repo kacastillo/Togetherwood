@@ -17,3 +17,6 @@ button:focus-visible, a:focus-visible { outline: 3px solid #81965c; }
 @media (max-width: 500px) { main { padding: 8px; } .pad button { padding: 8px 12px; } footer { gap: 8px; } }
 
 #actor canvas { width:100%; display:block; image-rendering:pixelated; }
+
+/* Match the bedroom furniture scale without moving the foot anchor. */
+#actor.scaled-actor { width: 15%; }

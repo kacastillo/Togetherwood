@@ -16,6 +16,8 @@
     const player={x:400,y:605},held=new Set(),obstacles=[];
     const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right'};
     const img=PixelActors.sheet(state);
+    const actorHeight=witch||EnvironmentArt.style==='legacy'?54:76;
+    const actorWidth=Math.round(actorHeight*40/54);
     function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h);}
     function round(x,y,w,h,r,c){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();}
     function oval(x,y,rx,ry,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}
@@ -267,6 +269,6 @@
 
 
 
-        oval(player.x,player.y,13,5,'#5e755d55');PixelActors.draw(g,img,player,performance.now(),40,54);if(Story.data.equipped==='Shovel'){rect(player.x+18,player.y-34,3,27,'#8e6345');round(player.x+13,player.y-10,12,10,3,'#8d9fa7');}if(Story.data.equipped==='Watering Can'){round(player.x+15,player.y-24,17,12,4,'#7ca99d');rect(player.x+29,player.y-29,4,10,'#7ca99d');}}
+        oval(player.x,player.y,Math.round(13*actorHeight/54),5,'#5e755d55');PixelActors.draw(g,img,player,performance.now(),actorWidth,actorHeight);g.save();g.translate(player.x,player.y);g.scale(actorHeight/54,actorHeight/54);g.translate(-player.x,-player.y);if(Story.data.equipped==='Shovel'){rect(player.x+18,player.y-34,3,27,'#8e6345');round(player.x+13,player.y-10,12,10,3,'#8d9fa7');}if(Story.data.equipped==='Watering Can'){round(player.x+15,player.y-24,17,12,4,'#7ca99d');rect(player.x+29,player.y-29,4,10,'#7ca99d');}g.restore();}
     let last=performance.now();function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const px=player.x,py=player.y;if(!document.querySelector('dialog[open]')){const dx=Number(held.has('right'))-Number(held.has('left')),dy=Number(held.has('down'))-Number(held.has('up')),v=145*dt/(Math.hypot(dx,dy)||1);if(!blocked(player.x+dx*v,player.y))player.x+=dx*v;if(!blocked(player.x,player.y+dy*v))player.y+=dy*v;}PixelActors.track(player,px,py);draw();updateTooltip();const target=nearby();$('action').hidden=!target;$('action').textContent=target?target.label+' · E':'';requestAnimationFrame(frame);}requestAnimationFrame(frame);
 })();
