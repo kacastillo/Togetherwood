@@ -144,6 +144,33 @@ function bounds(rects){return [Math.min(...rects.map(r=>r[0])),Math.min(...rects
         return canvas;
     }
     function track(a,x,y){const dx=a.x-x,dy=a.y-y;a.walking=Math.abs(dx)+Math.abs(dy)>.001;if(a.walking)a.facing=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);}
-    function draw(g,s,a,now,width=34,height=46){if(!s||('complete' in s&&(!s.complete||!s.naturalWidth)))return;const f=a.walking?[1,0,2,0][Math.floor(now/140)%4]:0;g.imageSmoothingEnabled=false;const fw=(s.naturalWidth||s.width)/3, fh=(s.naturalHeight||s.height)/4; const metrics=s.illustratedMetrics; if(metrics){const scale=height/metrics.nominalHeight;const dw=fw*scale,dh=fh*scale;g.drawImage(s,f*fw,(a.facing||0)*fh,fw,fh,Math.round(a.x-dw/2),Math.round(a.y+2-height+(60-metrics.baseline)*scale),dw,dh);return;} const dw=height*fw/fh; g.drawImage(s,f*fw,(a.facing||0)*fh,fw,fh,Math.round(a.x-dw/2),Math.round(a.y-height+2),dw,height);}
+    function draw(g,s,a,now,width=34,height=46){
+        if(!s||('complete' in s&&(!s.complete||!s.naturalWidth)))return;
+        const f=a.walking?[1,0,2,0][Math.floor(now/140)%4]:0;
+        const sitting=!!a.sitting;
+        g.imageSmoothingEnabled=false;
+        const fw=(s.naturalWidth||s.width)/3, fh=(s.naturalHeight||s.height)/4;
+        const metrics=s.illustratedMetrics;
+        if(metrics){
+            let scale=height/metrics.nominalHeight;
+            let dw=fw*scale,dh=fh*scale;
+            let dx=Math.round(a.x-dw/2),dy=Math.round(a.y+2-height+(60-metrics.baseline)*scale);
+            if(sitting){
+                dw*=1.06;dh*=0.76;
+                dx=Math.round(a.x-dw/2);
+                dy=Math.round(a.y-dh+16);
+            }
+            g.drawImage(s,f*fw,(a.facing||0)*fh,fw,fh,dx,dy,dw,dh);
+            return;
+        }
+        let dw=height*fw/fh, dh=height;
+        let dx=Math.round(a.x-dw/2), dy=Math.round(a.y-height+2);
+        if(sitting){
+            dw*=1.08;dh*=0.72;
+            dx=Math.round(a.x-dw/2);
+            dy=Math.round(a.y-dh+16);
+        }
+        g.drawImage(s,f*fw,(a.facing||0)*fh,fw,fh,dx,dy,dw,dh);
+    }
     return {sheet,track,draw,normalize};
 })();
