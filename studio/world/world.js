@@ -1,5 +1,7 @@
 // Keep world helpers separate from the character renderer.
-(() => {
+(async () => {
+    await EnvironmentArt.load();
+    EnvironmentArt.controls();
     // Pixel-art village prototype. Canvas coordinates are native pixels, scaled crisply.
     const canvas = $('world'), ctx = canvas.getContext('2d');
     const terrain = document.createElement('canvas');
@@ -46,6 +48,7 @@
         }
         for(let i=0;i<12;i++)flower(g,10+(i*13)%36,12+(i*7)%30,'#fff1e6');
     }));
+    trees.forEach((img,i)=>EnvironmentArt.replace(img,EnvironmentArt.config.trees?.[i]));
     function flower(g,x,y,color='#fff2d5') { box(g,x+2,y+3,1,5,'#648c49'); box(g,x,y+1,5,3,color); box(g,x+1,y,3,5,color); box(g,x+2,y+2,1,1,'#e5ac4c'); }
     // Public buildings use distinct silhouettes and display items within their existing lots.
     function storefront(p) {
@@ -160,6 +163,7 @@
             if(shop){box(g,16,45,w-32,10,'#fff1d5');for(let x=16;x<w-16;x+=16)box(g,x,45,8,10,p.color);}
             box(g,mid-16,h-8,32,4,'#b39c80'); box(g,mid-14,h-7,28,2,'#ead5ad');
         });
+        EnvironmentArt.replace(image,p.kind==='farm'?'barn':'cottage');
         place(image,p.x-w/2,p.y-h+15);
         objects[objects.length-1].snowRoof=true;
         buildingBounds.push({x:p.x-w/2,y:p.y-h+15,w,h});
@@ -168,6 +172,7 @@
     function fence(x,y,w) {
         const posts = Math.max(2,Math.round(w/16)+1);
         solid(x,y,w,12);
+        if(EnvironmentArt.fence(t,x,y,w))return;
         box(t,x+2,y+3,w-4,3,'#98704b');
         box(t,x+2,y+8,w-4,2,'#98704b');
         for(let i=0;i<posts;i++){
@@ -175,12 +180,14 @@
             box(t,px,y,4,12,'#6b4c3d');box(t,px+1,y,2,10,'#c5935f');
         }
     }
-    function bench(x,y) {const img=sprite(34,23,g=>{box(g,2,2,30,8,'#6e4f3c');box(g,4,3,26,5,'#c79762');box(g,1,11,32,6,'#855c40');box(g,3,11,28,4,'#d4a36c');box(g,4,17,3,5,'#6e4f3c');box(g,27,17,3,5,'#6e4f3c');});place(img,x,y);solid(x,y+11,34,12);}
-    function lamp(x,y){lights.push([x+8,y+10]);const img=sprite(16,39,g=>{box(g,6,10,4,28,'#645247');box(g,3,4,10,12,'#745d48');box(g,5,6,6,8,'#ffe3a0');polygon(g,[[1,5],[8,0],[15,5]],'#5e524b');box(g,3,36,10,3,'#645247');});place(img,x,y);solid(x+3,y+33,10,6);}
+    function bench(x,y) {const img=sprite(34,23,g=>{box(g,2,2,30,8,'#6e4f3c');box(g,4,3,26,5,'#c79762');box(g,1,11,32,6,'#855c40');box(g,3,11,28,4,'#d4a36c');box(g,4,17,3,5,'#6e4f3c');box(g,27,17,3,5,'#6e4f3c');});EnvironmentArt.replace(img,'bench');place(img,x,y);solid(x,y+11,34,12);}
+    function lamp(x,y){lights.push([x+8,y+10]);const img=sprite(16,39,g=>{box(g,6,10,4,28,'#645247');box(g,3,4,10,12,'#745d48');box(g,5,6,6,8,'#ffe3a0');polygon(g,[[1,5],[8,0],[15,5]],'#5e524b');box(g,3,36,10,3,'#645247');});EnvironmentArt.replace(img,'lamp');place(img,x,y);solid(x+3,y+33,10,6);}
     function water(x,y,rx,ry){ellipse(t,x,y,rx+9,ry+9,'#76985b');ellipse(t,x,y,rx+4,ry+4,'#d4bc8b');ellipse(t,x,y,rx,ry,'#5896b4');ellipse(t,x,y,rx-5,ry-5,'#7bb8cd');for(let j=0;j<45;j++){const a=random()*6.28,r=Math.sqrt(random())*.84;box(t,x+Math.cos(a)*rx*r,y+Math.sin(a)*ry*r,6+random()*8,1,'#b4dce0');}}
     box(t,0,0,SIZE,SIZE,'#a9c875');
     for(let i=0;i<1700;i++){const x=random()*SIZE,y=random()*SIZE;ellipse(t,x,y,8+random()*40,5+random()*24,i%3===0?'#b5d184':'#a0bf6e');}
     for(let i=0;i<19000;i++){const x=random()*SIZE,y=random()*SIZE;box(t,x,y,2,1,i%3?'#90af62':'#c5da91');if(i%29===0)flower(t,x,y,i%2?'#f0b6c4':'#fff1d5');}
+    const grassPattern=EnvironmentArt.pattern(t,EnvironmentArt.config.ground);
+    if(grassPattern){t.save();t.globalAlpha=.78;box(t,0,0,SIZE,SIZE,grassPattern);t.restore();}
     const wetlandReserve=(x,y)=>x>235&&x<650&&y<315;
     const marshWater=(x,y)=>((x-440)/175)**2+((y-155)/110)**2<1;
     const marshIsland=(x,y)=>((x-440)/64)**2+((y-108)/46)**2<1;
@@ -203,7 +210,7 @@
     }
     // Roads are painted after grass patches so plots never erase the road.
     for(const r of routes)path(t,r,'#c1ac7c',39);
-    for(const r of routes)path(t,r,'#e8d4a5',33);
+    for(const r of routes)path(t,r,EnvironmentArt.pattern(t,EnvironmentArt.config.road)||'#e8d4a5',33);
     for(const p of locations.filter(p=>['house','shop','farm'].includes(p.kind))){
         // Keep the full width of the front approach clear.
         fence(p.x-70,p.y+30,44);fence(p.x+26,p.y+30,44);
@@ -323,6 +330,7 @@
         }
         if(bloom)for(let i=0;i<5;i++)flower(g,5+(i*11)%25,5+(i*7)%12,Nature.affinity.colors[i%3]);
     }));
+    shrubs.forEach(img=>EnvironmentArt.replace(img,'bush'));
     const log=sprite(41,23,g=>{
         ellipse(g,20,20,19,3,'#557b4a66');box(g,7,5,29,14,'#77583e');
         box(g,9,6,25,3,'#ad8057');box(g,12,13,23,2,'#573f33');
@@ -552,7 +560,7 @@
         return true;
     }
     const keys=new Set(), mapping={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right'};
-    window.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;const k=mapping[e.key]||mapping[e.key.toLowerCase()];if(k){e.preventDefault();keys.add(k);}if(e.key.toLowerCase()==='e'&&!e.repeat)interact();});
+    window.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.target?.matches?.('select,input,textarea'))return;const k=mapping[e.key]||mapping[e.key.toLowerCase()];if(k){e.preventDefault();keys.add(k);}if(e.key.toLowerCase()==='e'&&!e.repeat)interact();});
     window.addEventListener('keyup',e=>keys.delete(mapping[e.key]||mapping[e.key.toLowerCase()]));
     window.addEventListener('blur',()=>keys.clear());
     for(const b of document.querySelectorAll('[data-dir]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.dir);};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys.delete(b.dataset.dir);}
