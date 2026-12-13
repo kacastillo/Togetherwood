@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Togetherwood · Illustrated Atelier</title>
+  <link rel="stylesheet" href="css/atelier.css?v=17">
+</head>
+<body>
+  <header class="masthead">
+    <div><p class="eyebrow">TOGETHERWOOD · CHARACTER WORKSHOP</p><h1>Illustrated Atelier <span>✧</span></h1></div>
+    <div class="head-actions"><span id="mode" class="mode">Starter wardrobe</span><a href="../">Classic studio</a><button id="demo">Demo preview</button></div>
+  </header>
+  <main class="layout">
+    <section class="left" aria-label="Character previews">
+      <div class="preview-card">
+        <div class="preview-toolbar"><span id="viewLabel">Full character</span><button id="zoom" aria-pressed="false">Face zoom</button></div>
+        <div class="stage"><canvas id="preview" width="600" height="800" aria-label="Illustrated character preview"></canvas></div>
+        <div class="preview-footer"><button id="undo" title="Undo">↶ Undo</button><button id="redo" title="Redo">↷ Redo</button><button id="random">Randomize</button></div>
+      </div>
+      <div class="scale-card"><canvas id="small" width="96" height="128" aria-label="Front sprite size test"></canvas><div><strong>Overworld scale test</strong><p>Front artwork only. Dedicated directional sprite layers are not in this pack yet.</p></div></div>
+    </section>
+    <section class="editor" aria-label="Character customization">
+      <div class="profile-row"><label>Character name<input id="name" maxlength="40" placeholder="Name your villager"></label><label>Appearance slot<select id="slot"></select></label><button id="save">Save appearance</button></div>
+      <nav class="tabs" aria-label="Customization categories" id="tabs"></nav>
+      <div id="controls" class="controls" aria-live="polite"></div>
+      <div class="bottom-actions"><button id="reset">Reset appearance</button><button id="export" class="primary">Export character PNG</button></div>
+      <p id="status" class="status" role="status">Loading illustrated layers…</p>
+      <p class="fine">Development branch · Artwork pack 03. Saved appearances are isolated from the playable game. Only the illustrated assets shown here are selectable.</p>
+    </section>
+  </main>
+  <script src="js/atelier.js?v=17"></script>
+</body>
+</html>
