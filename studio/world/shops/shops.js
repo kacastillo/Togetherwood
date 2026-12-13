@@ -1,10 +1,11 @@
 // Shared walkable shop rooms; nursery plots use the same persistent garden save.
-(() => {
+(async () => {
     const allowed=['Nursery','Grocery','General Store','Restaurant','Library','Hotel','Arcade','Hearth & Hollow'];
     const rawShop=new URLSearchParams(location.search).get('shop');
     const requested=rawShop==='Witch Cottage'?'Hearth & Hollow':rawShop;
     if(requested==='Library'&&!Community.available('Library')) { location.replace('../'); return; }
     const shop=allowed.includes(requested)?requested:'Nursery';
+    if(shop!=='Hearth & Hollow')await EnvironmentArt.load();
     const nursery=shop==='Nursery', witch=shop==='Hearth & Hollow';
     const outside=witch?'../swamp/?from=cottage':'../';
     if(witch&&(!Story.data.finished||!Hannah.unlocked())){location.replace('../');return;}

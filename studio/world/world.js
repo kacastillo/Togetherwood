@@ -138,8 +138,10 @@
             else if(p.name==='Hotel'){pot(18,121,accent);pot(110,121,accent);rect(95,117,12,12,'#b48654');rect(98,114,6,4,'#805a42');}
             else {for(const x of [18,116]){rect(x,113,9,17,'#55426c');rect(x+2,115,5,7,'#e9c66e');rect(x+2,124,5,2,'#d7a8e1');}}
         });
+        const newFacade=EnvironmentArt.replace(image,({'Hotel':'hotel','Restaurant':'restaurant','Grocery':'grocery','General Store':'general-store','Nursery':'greenhouse'}[p.name]));
         place(image,p.x-w/2,p.y-h+15);
         objects[objects.length-1].shop=p.name;
+        objects[objects.length-1].newFacade=newFacade;
         objects[objects.length-1].snowRoof=true;
         buildingBounds.push({x:p.x-w/2,y:p.y-h+15,w,h});
         lights.push([p.x-36,p.y-28],[p.x+36,p.y-28]);
@@ -629,12 +631,13 @@
     function shopDetails(o, now, climate) {
         const x=o.x,y=o.y, name=o.shop;
         const staffed=climate.minute>=8*60&&climate.minute<20*60;
-        if(climate.minute<360||climate.minute>=1140){
+        if(!o.newFacade&&(climate.minute<360||climate.minute>=1140)){
             for(const dx of [23,95]){box(ctx,x+dx+1,y+86,22,24,'#f6cd85');box(ctx,x+dx+11,y+85,2,26,'#ad855d');box(ctx,x+dx,y+97,24,2,'#ad855d');}
         }
         const stock=Economy.stock(name);
         const status=stock.length?(staffed?'OPEN':'SELF-SERVICE'):'COMING SOON';
         ctx.font='bold 7px sans-serif';ctx.textAlign='center';
+        if(o.newFacade){const width=Math.max(60,Math.ceil(ctx.measureText(name.toUpperCase()).width)+12);box(ctx,x+71-width/2,y+2,width,19,'#594638');box(ctx,x+72-width/2,y+3,width-2,17,'#e8c69b');ctx.fillStyle='#594638';ctx.fillText(name.toUpperCase(),x+71,y+10);ctx.fillText(status,x+71,y+18);return;}
         box(ctx,x+47,y+78,48,10,'#66513f');box(ctx,x+48,y+79,46,8,stock.length?(staffed?'#c9df9e':'#f1d6a4'):'#ddd0bd');ctx.fillStyle='#514637';ctx.fillText(status,x+71,y+85);
         if(name==='Restaurant')for(let i=0;i<3;i++){const f=(now/900+i/3)%1;ellipse(ctx,x+116+f*9,y+7-f*20,3+f*4,2+f*3,`rgba(230,223,209,${(1-f)*.48})`);}
         if(name==='Nursery')for(let i=0;i<3;i++){const f=(now/1500+i/3)%1;box(ctx,x+12+f*33,y+100+Math.sin(f*6.28)*12,3,2,'#f6cad6');}
