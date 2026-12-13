@@ -444,7 +444,12 @@
     const mailboxSprite=sprite(25,32,g=>{box(g,10,15,5,16,"#79573e");box(g,2,5,21,15,"#75523d");box(g,3,3,19,14,"#c78d85");box(g,5,5,15,10,"#e3b2a1");box(g,8,8,9,2,"#79573e");box(g,20,0,2,10,"#b55751");box(g,15,0,7,4,"#b55751");});
     place(mailboxSprite,1028,1815);solid(1037,1837,8,10);
     const avatarImage=PixelActors.sheet(state);
-    const actors=villagers.map(([name,species,fur,cloth,x,y],i)=>({name,x,y,baseX:x,baseY:y,phase:i*1.7,img:PixelActors.sheet({...defaults,species,fur,cloth,hairColor:[3,1,6,3,2,0,3,6][i],hair:['Braids','Side part','Bob','Fluffy','Curly','Long waves','Fluffy','Twin tails'][i],clothes:['Garden dress','Cardigan','Cardigan','Explorer','Overalls','Explorer','Overalls','Garden dress'][i],accessory:name==='Oliver'?'Round glasses':'None',hat:'None'})}));
+    const finnWalkImage=new Image(); finnWalkImage.src='assets/characters/finn/walk.png';
+    const actors=villagers.map(([name,species,fur,cloth,x,y],i)=>{
+        const profile=(typeof getResidentProfile==='function') ? getResidentProfile(name) : normalizeAtelierProfile({ ...defaults, species, fur, cloth, name });
+        const img = name==='Finn' ? finnWalkImage : PixelActors.sheet(profile);
+        return {name,x,y,baseX:x,baseY:y,phase:i*1.7,img,profile};
+    });
     $('playerName').textContent=state.name||'Villager';$('avatar').innerHTML=renderAvatar(state,'face');
     // Guide uses a collision-aware grid route, with a pause when the player falls behind.
     // Pick an accessible standing point beside the northern trail, outside the gateway.

@@ -7,7 +7,7 @@ const ns = 'stroke="none"';
 const ink = '#725348';
 const soft = 'stroke="#ab8873" stroke-width="1.5"';
 let uid = 0;
-let artMode = 'storybook';
+let artMode = 'atelier';
 function tone(hex, factor, white=0){ return '#'+[1,3,5].map(i=>Math.min(255,Math.max(0,Math.round(parseInt(hex.slice(i,i+2),16)*factor+white))).toString(16).padStart(2,'0')).join(''); }
 
 function renderAvatar(s, view = 'full', direction = 0, step = 0) {

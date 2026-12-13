@@ -29,6 +29,6 @@ const PixelActors = (() => {
         return canvas;
     }
     function track(a,x,y){const dx=a.x-x,dy=a.y-y;a.walking=Math.abs(dx)+Math.abs(dy)>.001;if(a.walking)a.facing=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);}
-    function draw(g,s,a,now,width=34,height=46){if(!s||('complete' in s&&(!s.complete||!s.naturalWidth)))return;const f=a.walking?[1,0,2,0][Math.floor(now/140)%4]:0;g.imageSmoothingEnabled=false;g.drawImage(s,f*W,(a.facing||0)*H,W,H,Math.round(a.x-width/2),Math.round(a.y-height+2),width,height);}
+    function draw(g,s,a,now,width=34,height=46){if(!s||('complete' in s&&(!s.complete||!s.naturalWidth)))return;const f=a.walking?[1,0,2,0][Math.floor(now/140)%4]:0;g.imageSmoothingEnabled=false;const fw=(s.naturalWidth||s.width)/3, fh=(s.naturalHeight||s.height)/4; const dw=height*fw/fh; g.drawImage(s,f*fw,(a.facing||0)*fh,fw,fh,Math.round(a.x-dw/2),Math.round(a.y-height+2),dw,height);}
     return {sheet,track,draw,normalize};
 })();

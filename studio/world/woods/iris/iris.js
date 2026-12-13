@@ -4,7 +4,7 @@
     const canvas = document.getElementById('world'), g = canvas.getContext('2d');
     const W=960,H=640, player={x:480,y:560,facing:3}, iris={x:480,y:235,facing:0};
     const actor=PixelActors.sheet(state);
-    const companion=PixelActors.sheet({...defaults,name:'Iris',species:'Human',hair:'Bob',frontHair:'Side bangs',customHair:'#d98283',wings:'Seraph',wingColor:'#fff2df',wingAccent:'#c8a6b7',clothes:'Garden dress',customCloth:'#40394b',customEyeLeft:'#7294bf',customEyeRight:'#bf9c61',matchEyes:false,faceMark:'Celestial',accessory:'Star clip'});
+    const companion=new Image();companion.src='../../assets/characters/iris/walk.png?v=0135';
     const bg=document.createElement('canvas');bg.width=W;bg.height=H;const t=bg.getContext('2d');
     let seed=32415;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
     function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);}

@@ -32,6 +32,61 @@ const villagers = [
     ['Honey', 'Bear', 2, 3, 1130, 815], ['Willow', 'Deer', 1, 0, 1024, 280],
     ['Poppy', 'Dog', 1, 8, 1560, 440], ['Luna', 'Sheep', 0, 2, 400, 1530]
 ];
+
+const residentProfiles = {
+    Maple: {
+        species: 'Rabbit', fur: 0, hair: 'Braids', frontHair: 'Straight bangs', addOnHair: 'Mini braid',
+        customHair: '#bc8b7d', eyes: 'Sparkly', pupilStyle: 'Flower', customEyeLeft: '#8f7b52', customEyeRight: '#8f7b52',
+        clothes: 'Cottage pinafore', customCloth: '#d89ba3', accessory: 'Flower clip', blush: true
+    },
+    Oliver: {
+        species: 'Human', skin: 1, hair: 'Side part', frontHair: 'Curtain bangs', customHair: '#dcc2a0',
+        eyes: 'Almond', pupilStyle: 'Gem', customEyeLeft: '#7d93be', customEyeRight: '#7d93be',
+        clothes: 'Scholar uniform', customCloth: '#7b88b2', accessory: 'Round glasses', brows: 'Soft'
+    },
+    Mochi: {
+        species: 'Cat', fur: 4, hair: 'Bob', frontHair: 'Side bangs', customHair: '#8777a8',
+        eyes: 'Sleepy', pupilStyle: 'Moon', customEyeLeft: '#8f78ac', customEyeRight: '#8f78ac',
+        clothes: 'Ribbon cardigan', customCloth: '#b19fd1', accessory: 'Bow'
+    },
+    Finn: {
+        species: 'Fox', fur: 2, hair: 'Wild wolf', frontHair: 'Asymmetric sweep', customHair: '#efede8',
+        eyes: 'Almond', pupilStyle: 'Slit', customEyeLeft: '#8ba8d7', customEyeRight: '#c9a564', matchEyes: false,
+        clothes: 'Explorer', customCloth: '#8e9a71', accessory: 'Scarf'
+    },
+    Honey: {
+        species: 'Bear', fur: 2, hair: 'Curly', frontHair: 'Wispy bangs', customHair: '#d4ad77',
+        eyes: 'Round', pupilStyle: 'Sunburst', customEyeLeft: '#c48c42', customEyeRight: '#c48c42',
+        clothes: 'Bakery uniform', customCloth: '#c69774', accessory: 'Bow', blush: true
+    },
+    Willow: {
+        species: 'Deer', fur: 1, hair: 'Long waves', frontHair: 'Curtain bangs', customHair: '#97ad8f',
+        eyes: 'Droopy', pupilStyle: 'Star', customEyeLeft: '#6a855f', customEyeRight: '#6a855f',
+        hornStyle: 'Antlers', clothes: 'Forest ranger', customCloth: '#7b9370', accessory: 'Flower clip'
+    },
+    Poppy: {
+        species: 'Dog', fur: 1, hair: 'Feathered mullet', frontHair: 'Comet fringe', customHair: '#d39b86',
+        eyes: 'Happy', pupilStyle: 'Cross', customEyeLeft: '#c77f62', customEyeRight: '#c77f62',
+        clothes: 'Rain traveler', customCloth: '#9a806f', accessory: 'Satchel'
+    },
+    Luna: {
+        species: 'Sheep', fur: 0, hair: 'Twin tails', frontHair: 'Straight bangs', customHair: '#b6acd8',
+        eyes: 'Sparkly', pupilStyle: 'Moon', customEyeLeft: '#9188c5', customEyeRight: '#9188c5',
+        hornStyle: 'Ram', clothes: 'Moon priestess', customCloth: '#8d80b0', accessory: 'Star clip'
+    },
+    Iris: {
+        species: 'Human', skin: 0, hair: 'Long waves', frontHair: 'Side bangs', addOnHair: 'Side locks', customHair: '#d98283',
+        eyes: 'Almond', pupilStyle: 'Gem', customEyeLeft: '#7294bf', customEyeRight: '#bf9c61', matchEyes: false,
+        clothes: 'Moonlace dress', customCloth: '#40394b', wings: 'Seraph', wingColor: '#fff2df', wingAccent: '#c8a6b7',
+        faceMark: 'Celestial', accessory: 'Star clip'
+    }
+};
+function getResidentProfile(name) {
+    const key = String(name || '').replace(/'s House$/, '');
+    return normalizeAtelierProfile({ ...defaults, ...(residentProfiles[key] || {}), name: key });
+}
+window.TogetherwoodResidentProfiles = residentProfiles;
+window.getResidentProfile = getResidentProfile;
 for (const plot of Community.plots) {
     const status = Community.state(plot);
     locations.push({ ...plot, name: status === 'built' ? 'Library' : status === 'garden' ? plot.garden : status === 'reserved' ? 'Library project' : 'Open plot', kind: status === 'built' ? 'shop' : 'community', status, color:'#638b72' });
