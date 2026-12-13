@@ -29,9 +29,19 @@ function drawPanel() { let p = $('panel'), scroll = p.scrollTop; let html = ''; 
     if(tab==='Body') html += `<section class="section">${colorControl('wingColor','Wing main color',state.wingColor)}${colorControl('wingAccent','Wing accent',state.wingAccent)}${colorControl('hornColor','Horn color',state.hornColor)}</section>`;
     if(tab==='Clothes') html += choose('top',['Embroidered vest','Lace bodice','Ribbon blouse','Celestial blouse','Military jacket','Hooded knit'],'Modular tops',v=>thumb('top',v,'full'))+choose('lower',['Pleated skirt','Layered skirt','Long skirt','Tailored trousers','Cargo trousers','Shorts'],'Modular bottoms',v=>thumb('lower',v,'full'))+choose('sleeve',['None','Short','Long','Puff','Bell','Cuffed'],'Modular sleeves',v=>thumb('sleeve',v,'full'))+`<section class="section">${colorControl('topColor','Top color',state.topColor)}${colorControl('lowerColor','Bottom color',state.lowerColor)}${colorControl('sleeveColor','Sleeve color',state.sleeveColor)}${colorControl('shoeColor','Shoe color',state.shoeColor)}</section>`+choose('bottoms',['Matching outfit','Shorts','Trousers','Skirt'],'Bottoms',v=>thumb('bottoms',v,'full'))+choose('shoes',['Boots','Mary Janes','Sneakers','Lace boots'],'Shoes',v=>thumb('shoes',v,'full'))+choose('socks',['Cream','Dark'],'Socks',v=>thumb('socks',v,'full'));
     if(tab==='Outerwear') html = choose('outerwear',['None','Embroidered cape','Short shawl','Open coat'],'Outerwear',v=>thumb('outerwear',v,'full')) + `<section class="section">${colorControl('outerColor','Outerwear color',state.outerColor)}</section>`; if(tab==='Extras') html += choose('extraAccessory',accessories,'Second accessory',v=>thumb('extraAccessory',v,'full'));
+    if(tab==='Clothes') {
+        const rank=Wardrobe.access();
+        const available=clothes.filter(v=>Wardrobe.required(v)<=rank);
+        const locked=clothes.filter(v=>Wardrobe.required(v)>rank);
+        const colors=swatches('cloth',C.cloth,'Outfit dye')+`<section class="section">${colorControl('customCloth','Custom outfit color',clothValue(state))}</section>`;
+        if(rank===1) html=choose('clothes',Wardrobe.starters,'Choose one starter outfit',v=>thumb('clothes',v,'full'))+colors;
+        else if(rank<5)html=choose('clothes',available,'Unlocked outfits',v=>thumb('clothes',v,'full'))+colors;
+        if(locked.length)html+=`<section class="section"><h2>Locked wardrobe · chapter ${rank}/5</h2><p>Discover outfits as you progress through Togetherwood.</p><div class="tiles">${locked.map(v=>`<button class="tile" disabled title="Unlock in chapter ${Wardrobe.required(v)}">${thumb('clothes',v,'full')}<span>🔒 ${esc(v)} · Ch. ${Wardrobe.required(v)}</span></button>`).join('')}</div></section>`;
+    }
+    if(Wardrobe.access()===1 && ['Outerwear','Extras'].includes(tab))html='<section class="section"><h2>Locked until chapter 2</h2><p>Finish Finn’s tour and the gardening lesson to unlock accessories and outerwear.</p></section>';
     p.innerHTML = html; p.scrollTop = scroll; }
 function drawPreview() { $('avatar').innerHTML = renderAvatar(state, zoomed ? 'face' : 'full'); updatePixelPreview(); $('portrait').innerHTML = renderAvatar(state); $('speaker').textContent = state.name || 'Your villager'; $('speciesLabel').textContent = state.species + ' · ' + state.expression; $('previewLabel').textContent = zoomed ? 'Face detail' : 'Your villager · Front view'; $('zoom').textContent = zoomed ? 'Full body' : 'Zoom face'; }
-function draw() { if (tab === 'Hair' && !canHair(state))
+function draw() { Wardrobe.enforce(state);  if (tab === 'Hair' && !canHair(state))
     tab = 'Body'; $('tabs').style.gridTemplateColumns = `repeat(${canHair(state) ? 6 : 5},minmax(0,1fr))`; $('tabs').innerHTML = Object.keys(icons).filter(t => t !== 'Hair' || canHair(state)).map(t => `<button data-tab="${t}" class="${tab === t ? 'selected' : ''}" aria-pressed="${tab === t}"><svg viewBox="0 0 24 24">${icons[t]}</svg>${t}</button>`).join(''); drawPreview(); drawPanel(); $('name').value = state.name; $('undo').disabled = !history.length; $('redo').disabled = !future.length; }
 
 // Live preview uses the very same sprite generator as the game.

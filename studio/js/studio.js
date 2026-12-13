@@ -1,5 +1,6 @@
 $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) {
     tab = b.dataset.tab;
+    zoomed = tab === "Face";
     $('panel').scrollTop = 0;
     draw();
 } };
@@ -117,7 +118,7 @@ $('redo').onclick = () => { if (future.length) {
     draw();
 } };
 $('reset').onclick = () => { history.push({ ...state }); future = []; state = { ...defaults }; draw(); };
-$('random').onclick = () => { history.push({ ...state }); future = []; const pick = a => a[Math.floor(Math.random() * a.length)]; const match = Math.random() > .35; const left = Math.floor(Math.random() * C.eye.length), right = match ? left : Math.floor(Math.random() * C.eye.length); state = { ...state, species: pick(species), height: Math.round(Math.random() * 100), build: Math.round(Math.random() * 100), hair: pick(hair), frontHair: pick(frontStyles), addOnHair: pick(hairAddOns), customHair: null, ombre: false, hairColor: Math.floor(Math.random() * C.hair.length), skin: Math.floor(Math.random() * C.skin.length), fur: Math.floor(Math.random() * C.fur.length), eyes: pick(eyes), matchEyes: match, eyeColorLeft: left, eyeColorRight: right, customEyeLeft: null, customEyeRight: null, nose: pick(noses), mouth: pick(mouths), clothes: pick(clothes), cloth: Math.floor(Math.random() * C.cloth.length), customCloth: null, hat: pick(hats), accessory: pick(accessories) }; draw(); };
+$('random').onclick = () => { history.push({ ...state }); future = []; const pick = a => a[Math.floor(Math.random() * a.length)]; const match = Math.random() > .35; const left = Math.floor(Math.random() * C.eye.length), right = match ? left : Math.floor(Math.random() * C.eye.length); state = { ...state, species: pick(species), height: Math.round(Math.random() * 100), build: Math.round(Math.random() * 100), hair: pick(hair), frontHair: pick(frontStyles), addOnHair: pick(hairAddOns), customHair: null, ombre: false, hairColor: Math.floor(Math.random() * C.hair.length), skin: Math.floor(Math.random() * C.skin.length), fur: Math.floor(Math.random() * C.fur.length), eyes: pick(eyes), matchEyes: match, eyeColorLeft: left, eyeColorRight: right, customEyeLeft: null, customEyeRight: null, nose: pick(noses), mouth: pick(mouths), clothes: pick(clothes.filter(v=>Wardrobe.required(v)<=Wardrobe.access())), cloth: Math.floor(Math.random() * C.cloth.length), customCloth: null, hat: pick(hats), accessory: pick(accessories) }; draw(); };
 // Character slots store appearances only; village progress remains shared.
 const slotKey = 'togetherwood.character-slots.v1';
 const activeKey = 'togetherwood.studio.v1';
@@ -148,6 +149,7 @@ $('characterSlot').onchange = e => {
     $('notice').textContent = 'Editing slot ' + (selectedSlot+1) + '. Save to use this appearance in the world.';
 };
 function saveCharacter() {
+    Wardrobe.enforce(state);
     state.name = $('name').value.trim();
     try {
         slots[selectedSlot] = {...state};

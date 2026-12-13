@@ -160,6 +160,25 @@ function renderAvatar(s, view = 'full', direction = 0, step = 0) {
     if(s.clothes==='Scholar uniform') outfit=P('M125 302H215L236 354Q170 372 104 354Z','#6f5d78')+P(shirt,'#fff4eb')+P('M137 222L170 255L203 222L218 308L186 320L170 305L154 320L122 308Z',cc)+P('M145 218L170 240L195 218L186 246H154Z','#ead6bf')+P('M170 240L159 234L159 247L170 243L181 247L181 234Z','#7b5462')+line('M135 226L154 266L170 255L186 266L205 226M130 334Q170 348 210 334',trim)+R(141,289,18,6,2,'#ddc4a3')+R(181,289,18,6,2,'#ddc4a3')+[267,282,297].map(y=>E(170,y,3,3,'#d9a65b')).join('');
     if(s.clothes==='Traveler coat') outfit=trousers+P('M137 218L110 232L89 271L112 285L128 263L110 359L156 365L170 324L184 365L230 359L212 263L228 285L251 271L230 232L203 218Z',cc)+P('M141 219L170 254L199 219L192 314H148Z','#efe2cf')+line('M115 250L210 327','stroke="#855f4d" stroke-width="6"')+R(197,311,28,26,5,'#b08b68');
     if(s.clothes==='Mushroom poncho') outfit=trousers+P('M92 249Q170 183 248 249L224 321Q170 347 116 321Z',cc)+P('M110 254Q170 206 230 254L219 286Q170 308 121 286Z','#fff5e4')+[122,144,170,196,218].map(x=>E(x,264,7,5,'#f6e1d7')).join('');
+    // Two original starter outfits: fixed garment composition, customizable main dye.
+    if(s.clothes==='Ferntrail mantle') {
+        outfit=trousers+P('M137 218Q170 203 203 218L233 239L254 299L226 313L207 279L212 342Q170 360 126 342L131 279L112 313L86 299L107 239Z',cc)
+          +P('M137 219Q170 248 203 219L217 238Q170 273 123 238Z',tone(cc,.78))
+          +P('M125 301Q167 323 213 295L220 331Q170 354 120 335Z',tone(cc,1.12))
+          +line('M119 247Q128 281 117 303M221 247Q212 281 223 303M137 327Q170 340 206 320','stroke="#ead3a2" stroke-width="3"')
+          +R(130,280,80,12,3,'#80583f')+R(159,278,20,16,3,'#d9b36e')+R(164,282,10,8,1,'#80583f')
+          +E(170,243,6,8,'#d9b36e')+flower(193,246,.65);
+        for(let i=0;i<7;i++)outfit+=line(`M${139+i*10} ${338-Math.abs(i-3)*2}l-2 7`,'stroke="#dfc49c" stroke-width="2"');
+    }
+    if(s.clothes==='Dewthread tunic') {
+        outfit=trousers+P('M137 219L108 235L87 286L111 305L132 269L120 347L161 356L170 332L179 356L220 347L208 269L229 305L253 286L232 235L203 219Z',cc)
+          +P('M137 219L170 238L203 219L215 242L190 263L170 252L150 263L125 242Z',tone(cc,.77))
+          +P('M156 253L170 264L184 253L188 329L170 344L152 329Z',tone(cc,1.14))
+          +line('M132 333L160 342M180 342L208 333M94 283L111 294M246 283L229 294','stroke="#e5d2a7" stroke-width="3"')
+          +R(127,282,86,11,3,'#725749')+R(162,280,16,15,3,'#d9b36e')+R(166,284,8,7,1,'#725749')
+          +R(129,303,21,20,4,tone(cc,.8))+R(190,303,21,20,4,tone(cc,.8));
+        for(const y of [266,276])outfit+=E(170,y,3,3,'#e3c68b');
+    }
     // Modular wardrobe: each piece replaces its own silhouette, not a full-set overlay.
     const sets = {
       'Rose court':['Lace bodice','Layered skirt','Puff','#bb8397','#92677d','#f6ded7'],
