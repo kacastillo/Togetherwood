@@ -63,3 +63,5 @@ body{margin:0;background:#71917a;overflow:hidden;font:16px system-ui;color:#5946
 .merch-shelves::after { content:''; border-bottom:8px solid var(--rail); box-shadow:0 2px 0 #8e795338; display:none; }
 .merch-shelves:has(> :last-child:nth-child(3n+2))::after { display:block; }
 .merch-shelves:has(> :last-child:nth-child(3n+1))::after { display:block; grid-column:span 2; }
+
+#room{image-rendering:pixelated}.shop-scene{background:#171411}

@@ -5,7 +5,9 @@
     const requested=rawShop==='Witch Cottage'?'Hearth & Hollow':rawShop;
     if(requested==='Library'&&!Community.available('Library')) { location.replace('../'); return; }
     const shop=allowed.includes(requested)?requested:'Nursery';
-    if(shop!=='Hearth & Hollow')await EnvironmentArt.load();
+    if(EnvironmentArt.style!=='legacy')await EnvironmentArt.load();
+    const reconstructed=EnvironmentArt.style!=='legacy'&&await InteriorV5.load(shop);
+    const roomArt=InteriorV5Data[shop];
     const nursery=shop==='Nursery', witch=shop==='Hearth & Hollow';
     const outside=witch?'../swamp/?from=cottage':'../';
     if(witch&&(!Story.data.finished||!Hannah.unlocked())){location.replace('../');return;}
@@ -13,10 +15,10 @@
     const canvas=$('room'),g=canvas.getContext('2d'),panel=$('panel'),content=$('panelContent');
     $('shopTitle').textContent=nursery?'Blossom & Bloom · Nursery':shop;
     const plots=nursery?Gardening.plots.filter(p=>p.id.startsWith('nursery-')):[];
-    const player={x:400,y:605},held=new Set(),obstacles=[];
+    const player={x:400,y:605,seated:null},held=new Set(),obstacles=[];
     const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right'};
     const img=PixelActors.sheet(state);
-    const actorHeight=witch||EnvironmentArt.style==='legacy'?54:76;
+    const actorHeight=EnvironmentArt.style==='legacy'?54:76;
     const actorWidth=Math.round(actorHeight*40/54);
     function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h);}
     function round(x,y,w,h,r,c){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();}
@@ -29,9 +31,11 @@
     const counter={x:cx+cw/2,y:cy+ch/2};
     obstacles.push(plan.counter,...plan.fixtures.filter(f=>f[0]!=='rug').map(f=>f.slice(1)));
     if(witch)obstacles.push([362,397,76,46]);
+    if(reconstructed)obstacles.push(...roomArt.extraObstacles);
+    const seats=reconstructed?roomArt.seats:[];
     for(const p of plots)obstacles.push([p.x-48,p.y-24,96,48]);
     // Tooltip hit areas use the same logical canvas coordinates as collision.
-    const fixtureNames = {'plant rack':'Plant rack','seed shelf':'Seed shelf','workbench':'Potting workbench','fridge':'Refrigerated goods','bakery':'Bakery shelf','produce':'Fresh produce','pantry':'Pantry shelf','drinks':'Drink shelf','boba':'Boba preparation','oven':'Bakery oven','pastry':'Pastry display','table':'Table','booth':'Booth seating','books':'Bookshelf','armchair':'Reading chair','study':'Study table','doors':'Guest rooms','sofa':'Sofa','luggage':'Luggage storage','tools':'Tool display','crates':'Storage crates','lamp':'Lighting display','rug':'Decorative rug','cabinet':'Arcade cabinet','claw':'Crane machine','prizes':'Prize display'};
+    const fixtureNames = {'plant rack':'Plant rack','seed shelf':'Seed shelf','workbench':'Potting workbench','fridge':'Refrigerated goods','bakery':'Bakery shelf','produce':'Fresh produce','pantry':'Pantry shelf','drinks':'Drink shelf','boba':'Boba preparation','oven':'Bakery oven','pastry':'Pastry display','table':'Table','booth':'Booth seating','books':'Bookshelf','armchair':'Reading chair','study':'Study table','doors':'Guest rooms','sofa':'Sofa','luggage':'Luggage storage','tools':'Tool display','crates':'Storage crates','lamp':'Lighting display','rug':'Decorative rug','cabinet':'Arcade cabinet','claw':'Crane machine','prizes':'Prize display','cauldron':'Brewing cauldron','bed':'Bed','nightstand':'Nightstand','wardrobe':'Wardrobe','stool':'Stool','picture':'Wall picture'};
     const tooltip = $('fixtureTooltip');
     const targets = plan.fixtures.map(([kind,x,y,w,h])=>({rect:[x,y,w,h],label:()=>(shop==='Grocery'&&kind==='fridge'?'Dairy fridge':fixtureNames[kind]||kind)}));
     targets.push({rect:plan.counter,label:()=>({Grocery:'Checkout',Nursery:'Seeds & supplies',Library:'Library checkout',Hotel:'Reception',Arcade:'Prize counter'}[shop]||'Shop counter')});
@@ -59,6 +63,8 @@
     window.addEventListener('blur',()=>{pointer=null;tooltip.hidden=true;});
     window.addEventListener('resize',()=>{pointer=null;tooltip.hidden=true;});
     function blocked(x,y){return x<55||x>745||y<116||y>642||obstacles.some(([a,b,w,h])=>x>a-9&&x<a+w+9&&y>b-6&&y<b+h+6);}
+    function stand(){if(!player.seated)return;const seat=player.seated;player.seated=null;[player.x,player.y]=seat.exit;player.walking=false;}
+    function sit(seat){if(blocked(...seat.exit))return;held.clear();player.seated=seat;player.x=seat.x;player.y=seat.y;player.facing=0;player.walking=false;}
     function notify(t){$('notice').textContent=t;clearTimeout(notify.timer);notify.timer=setTimeout(()=>$('notice').textContent='',3800);}
     function show(title){held.clear();panel.classList.remove('merch-panel');$('panelTitle').textContent=title;content.replaceChildren();if(!panel.open)panel.showModal();}
     function option(label,fn,disabled=false){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;b.onclick=fn;content.append(b);}
@@ -217,6 +223,9 @@
         if(hasShopping)basketPanel(true);else legacyCatalog();
     }
     function nearby(){
+        if(player.seated)return {label:'Stand up',run:stand};
+        const seat=seats.filter(s=>!blocked(...s.exit)).map(s=>({s,d:Math.hypot(player.x-s.exit[0],player.y-s.exit[1])})).sort((a,b)=>a.d-b.d)[0];
+        if(seat&&seat.d<18)return {label:seat.s.label,run:()=>sit(seat.s)};
         if(witch){
             if(player.y>606&&Math.abs(player.x-400)<65)return {label:'Exit',run:()=>location.href=outside};
             if(Math.hypot(player.x-400,player.y-420)<60)return {label:'Brewing table',run:()=>{held.clear();Hannah.brewUI();}};
@@ -242,19 +251,19 @@
     $('errand').hidden=shop!=='Grocery';$('errand').onclick=errandCard;
     $('exit').onclick=()=>location.href=outside;$('tools').onclick=tools;$('bag').onclick=()=>{show('Bag');for(const [name,n] of Journal.inventory())paragraph(name+' × '+n);};
     $('action').onclick=()=>nearby()?.run();
-    window.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;const k=map[e.key]||map[e.key.toLowerCase()];if(k){e.preventDefault();held.add(k);}if(e.key.toLowerCase()==='e'&&!e.repeat)nearby()?.run();});
+    window.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;const k=map[e.key]||map[e.key.toLowerCase()];if(k){e.preventDefault();stand();held.add(k);}if(e.key.toLowerCase()==='e'&&!e.repeat)nearby()?.run();});
     window.addEventListener('keyup',e=>held.delete(map[e.key]||map[e.key.toLowerCase()]));window.addEventListener('blur',()=>held.clear());
-    for(const b of document.querySelectorAll('[data-dir]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held.add(b.dataset.dir);};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>held.delete(b.dataset.dir);}
+    for(const b of document.querySelectorAll('[data-dir]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);stand();held.add(b.dataset.dir);};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>held.delete(b.dataset.dir);}
     function draw(){
-        ShopDecor.draw(shop,{rect,round,oval,text,pot,g});
-        if(witch){
+        if(reconstructed){InteriorV5.ground(g,shop);InteriorV5.objects(g,shop,player.seated?player.y+25:player.y,false);}else ShopDecor.draw(shop,{rect,round,oval,text,pot,g});
+        if(witch&&!reconstructed){
             // Copper brewing vessel, glass vials, wooden work surface.
             round(350,398,100,48,8,'#77566b');round(355,401,90,39,6,'#d9aeb1');
             oval(400,428,28,12,'#644e62');round(380,402,40,25,8,'#82647c');oval(400,402,23,9,'#59465a');oval(400,402,18,6,'#a5c8a4');
             for(let j=0;j<3;j++){oval(393+j*7,398-Math.sin(performance.now()/500+j)*4,2,2,'#f4e5b9');}
             for(const [x,c] of [[361,'#d591af'],[433,'#8fa6bb']]){round(x,410,9,16,3,c);rect(x+2,405,5,6,'#fff1d7');}
         }
-        if(witch&&witchImage.complete&&witchImage.naturalWidth){g.imageSmoothingEnabled=false;g.drawImage(witchImage,376,113,48,64);}
+        if(witch&&witchImage.complete&&witchImage.naturalWidth){g.imageSmoothingEnabled=false;g.drawImage(witchImage,376,100,Math.round(actorWidth),actorHeight);}
         if(nursery){for(const [i,p] of plots.entries()){const s=Gardening.state(p.id),info=Gardening.plants[s.seed],stage=Gardening.growth(s);oval(p.x,p.y+24,50,7,'#74563c20');
             round(p.x-48,p.y-24,96,48,7,'#a27a54');
             round(p.x-45,p.y-21,90,42,6,'#ddba8c');
@@ -269,6 +278,6 @@
 
 
 
-        oval(player.x,player.y,Math.round(13*actorHeight/54),5,'#5e755d55');PixelActors.draw(g,img,player,performance.now(),actorWidth,actorHeight);g.save();g.translate(player.x,player.y);g.scale(actorHeight/54,actorHeight/54);g.translate(-player.x,-player.y);if(Story.data.equipped==='Shovel'){rect(player.x+18,player.y-34,3,27,'#8e6345');round(player.x+13,player.y-10,12,10,3,'#8d9fa7');}if(Story.data.equipped==='Watering Can'){round(player.x+15,player.y-24,17,12,4,'#7ca99d');rect(player.x+29,player.y-29,4,10,'#7ca99d');}g.restore();}
-    let last=performance.now();function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const px=player.x,py=player.y;if(!document.querySelector('dialog[open]')){const dx=Number(held.has('right'))-Number(held.has('left')),dy=Number(held.has('down'))-Number(held.has('up')),v=145*dt/(Math.hypot(dx,dy)||1);if(!blocked(player.x+dx*v,player.y))player.x+=dx*v;if(!blocked(player.x,player.y+dy*v))player.y+=dy*v;}PixelActors.track(player,px,py);draw();updateTooltip();const target=nearby();$('action').hidden=!target;$('action').textContent=target?target.label+' · E':'';requestAnimationFrame(frame);}requestAnimationFrame(frame);
+        if(player.seated){g.save();g.beginPath();g.rect(player.x-actorWidth,player.y-actorHeight,actorWidth*2,actorHeight);g.clip();PixelActors.draw(g,img,{...player,y:player.y+Math.round(actorHeight*.27),walking:false},performance.now(),actorWidth,actorHeight);g.restore();}else{oval(player.x,player.y,Math.round(13*actorHeight/54),5,'#5e755d55');PixelActors.draw(g,img,player,performance.now(),actorWidth,actorHeight);}g.save();g.translate(player.x,player.y);g.scale(actorHeight/54,actorHeight/54);g.translate(-player.x,-player.y);if(!player.seated&&Story.data.equipped==='Shovel'){rect(player.x+18,player.y-34,3,27,'#8e6345');round(player.x+13,player.y-10,12,10,3,'#8d9fa7');}if(!player.seated&&Story.data.equipped==='Watering Can'){round(player.x+15,player.y-24,17,12,4,'#7ca99d');rect(player.x+29,player.y-29,4,10,'#7ca99d');}g.restore();if(reconstructed)InteriorV5.objects(g,shop,player.seated?player.y+25:player.y,true);}
+    let last=performance.now();function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const px=player.x,py=player.y;if(!document.querySelector('dialog[open]')&&!player.seated){const dx=Number(held.has('right'))-Number(held.has('left')),dy=Number(held.has('down'))-Number(held.has('up')),v=145*dt/(Math.hypot(dx,dy)||1);if(!blocked(player.x+dx*v,player.y))player.x+=dx*v;if(!blocked(player.x,player.y+dy*v))player.y+=dy*v;}PixelActors.track(player,px,py);draw();updateTooltip();const target=nearby();$('action').hidden=!target;$('action').textContent=target?target.label+' · E':'';requestAnimationFrame(frame);}requestAnimationFrame(frame);
 })();
