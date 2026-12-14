@@ -1,2 +1,4 @@
-# Custom Valley v31
-Install overlay at project root and open /world/custom-valley/. Existing village unchanged. Standalone HTML requires no server. Layout uses user export; two extra timber bridges connect disconnected districts. Central bridge rotated, stairs extended. Cascade sprites replaced by water-only highlights. Collision sampled at 4 world pixels. 23 landmark approaches verified connected by offline flood fill; browser gameplay not verified. Existing full game mechanics and interiors not integrated; prototype includes basic fishing, farming, shop actions and Finn quest. Source data contains the collision mask and object placements. build-layout.py is a development snapshot with original runtime paths, not a portable build command.
+# Togetherwood v32 · Living Woodland
+Latest user layout: togetherwood-my-layout (2).json. Original retained under custom-valley/original-layout.json. Added 53 objects across themed areas, plus minor dirt path connectors. Cascades composited into terrain and crossing geometry adjusted.
+
+Open /world/custom-valley/ via npm run studio or standalone HTML. Source includes original and editable layout. Offline collision check: 32/34 landmark points share the largest walkable component. Browser gameplay not verified. New scenic interactions are descriptions, not full gameplay activities.
