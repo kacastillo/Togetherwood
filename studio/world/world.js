@@ -234,8 +234,15 @@
         }
     }
     // Roads are painted after grass patches so plots never erase the road.
-    for(const r of routes)path(t,r,'#c0b48b',38);
-    for(const r of routes)path(t,r,EnvironmentArt.pattern(t,landscape?'dirt':EnvironmentArt.config.road)||'#d9c39b',32);
+    // One continuous raster path mask: junctions join before texturing, so no stroke seams.
+    function paintNetwork(g, list, material, width){
+        const mask=sprite(SIZE,SIZE,c=>{for(const r of list)path(c,r,'#fff',width);});
+        const m=mask.getContext('2d');const pixels=m.getImageData?.(0,0,SIZE,SIZE);
+        if(pixels&&pixels.data){const d=pixels.data, original=new Uint8ClampedArray(d);for(let y=2;y<SIZE-2;y+=2)for(let x=2;x<SIZE-2;x+=2){const i=(y*SIZE+x)*4;const near=original[i+3];const edge=original[i-8+3]!==near||original[i+8+3]!==near||original[i-8*SIZE+3]!==near||original[i+8*SIZE+3]!==near;if(!edge)continue;const h=(Math.imul(x+17,73856093)^Math.imul(y+37,19349663))>>>0;if(h%5>1)continue;for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++)d[((y+dy)*SIZE+x+dx)*4+3]=near?0:255;}m.putImageData(pixels,0,0);}
+        const texture=EnvironmentArt.pattern(m,material);m.globalCompositeOperation='source-in';m.fillStyle=texture||'#cbb58b';m.fillRect(0,0,SIZE,SIZE);m.globalCompositeOperation='source-over';g.drawImage(mask,0,0);
+    }
+    paintNetwork(t,routes,'v24-trail',36);
+
     if(landscape) LandscapeV14.features(t,EnvironmentArt);
     for(const p of locations.filter(p=>['house','shop','farm'].includes(p.kind))){
         // Keep the full width of the front approach clear.
@@ -246,18 +253,13 @@
     path(t,Waterways.creek,'#85877b',58);
     path(t,Waterways.creek,'#b7d9ce',53);
     path(t,Waterways.creek,'#167e9e',50);
-    path(t,Waterways.creek,EnvironmentArt.pattern(t,'v20-water')||'#239db0',44);
-    for(let i=0;i<90;i++){
-        const p=Waterways.creek[Math.floor(random()*Waterways.creek.length)],x=p[0]+(random()-.5)*92,y=p[1]+(random()-.5)*66;
-        if(Waterways.blocked(x,y)||Waterways.onBridge(x,y)||protectedRoute(x,y,14))continue;
-        if(i%4===0)EnvironmentArt.fitted(t,'rock',x-10,y-8,22,18);
-        else if(i%4===1)flower(t,x,y,i%2?'#f0c4cc':'#fff1d8');
-        else if(i%4===2){ellipse(t,x,y,8,4,'#6e955f');box(t,x-1,y-1,3,1,'#d9edba');}
-        else {for(let k=0;k<3;k++)box(t,x+k*2,y-k,1,4,'#5d7f52');}
+    path(t,Waterways.creek,EnvironmentArt.pattern(t,'v24-water')||'#239db0',44);
+    for(const [x,y] of [[55,1170],[145,1185],[240,1207],[300,1284],[510,1219],[557,1303]]){
+        if(!protectedRoute(x,y,16))EnvironmentArt.fitted(t,'rock',x-9,y-9,18,18);
     }
     const bridge = Waterways.bridge;
     t.save();t.translate((bridge.left+bridge.right)/2,(bridge.top+bridge.bottom)/2);t.rotate(Math.PI/2);
-    const creekIllustrated=LandscapeV14.illustrated(t,'timber-bridge',-36,-44,72,88);t.restore();
+    const creekIllustrated=LandscapeV14.illustrated(t,'deck',-36,-43,72,86);t.restore();
     if(!creekIllustrated){
     // Stone arch bridge with parapets over Fernbrook creek.
     ellipse(t,(bridge.left+bridge.right)/2,bridge.bottom+10,52,14,'#5b5652');
@@ -285,7 +287,9 @@
     function onMarshTrail(x,y){return y>=240&&y<=320&&x>=410&&x<=550;}
     // Connected civic courtyard; the same stone texture is used throughout the district.
     const plazaOutline=[[875,984],[930,958],[1080,958],[1152,992],[1200,1050],[1200,1135],[1160,1190],[905,1190],[860,1142],[860,1030]];
-    polygon(t,plazaOutline,EnvironmentArt.pattern(t,'stone-warm')||'#d5c2a3');
+    polygon(t,plazaOutline,EnvironmentArt.pattern(t,'v24-paving')||'#d5c2a3');
+    // Connected stone approach, clipped to the civic courtyard footprint.
+    t.save();t.beginPath();plazaOutline.forEach(([x,y],i)=>i?t.lineTo(x,y):t.moveTo(x,y));t.closePath();t.clip();paintNetwork(t,[[[820,1090],[1245,1090]],[[1024,958],[1024,1190]]],'v24-paving',44);t.restore();
     // These two structures have independent transparent sprites and existing collision footprints.
     if(safeDecoration(895,1002,50,36)){
         const fountain=sprite(84,58,g=>{if(!LandscapeV14.illustrated(g,'fountain',0,0,84,58)){ellipse(g,42,39,27,18,'#857d70');ellipse(g,42,38,21,14,'#78bdc5');}});
@@ -347,7 +351,7 @@
     }
     function placeCuratedTree(baseX, baseY, kind = 'broad', scale = 1) {
         const family = treeFamilies[kind] || treeFamilies.broad;
-        const img = scaledTree(family, kind==='pine' ? 1.25 : kind==='blossom' ? 1.15 : 1.22);
+        const img = scaledTree(family, kind==='pine' ? 1.25 : kind==='blossom' ? 1.10 : 1.18);
         if (!canopyVariants.includes(img)) canopyVariants.push(img);
         if (!canPlaceTree(baseX, baseY, img)) return false;
         place(img, baseX - img.width / 2, baseY - img.height + 7);
@@ -461,7 +465,7 @@
     bench(1598,1700);lamp(1584,1675);
     } else {solid(1620,1600,160,115);bench(1598,1700);lamp(1584,1675);}
     function drawWaterfall(now){
-        if(paintedFalls){for(let i=0;i<6;i++){const x=1681+i*3,y=1604+(now/90+i*9)%42;box(ctx,x,y,1,4,'#d7f5ed99');}return;}
+        if(paintedFalls)return;
         for(let i=0;i<8;i++){
             const x=1687+i*4,y=1608+(now/65+i*11)%58;
             box(ctx,x,y,2,11,i%2?'#e0f7ef':'#79bdd0');
@@ -494,7 +498,7 @@
             && !objects.some(o=>Math.abs(x-(o.x+o.img.width/2))<r+o.img.width/2+5&&Math.abs(y-(o.y+o.img.height))<r+12)
             && !obstacles.some(o=>x+r>o.x&&x-r<o.x+o.w&&y+r>o.y&&y-r<o.y+o.h);
     }
-    for(const [i,[x,y]] of WorldLayout.plantingPoints(78).entries()){
+    for(const [i,[x,y]] of [[110,430],[180,520],[118,790],[214,920],[580,275],[732,275],[1480,298],[1830,684],[1838,864],[1788,1160],[1440,1456],[1500,1520],[320,1660],[1220,1830],[1540,1870]].entries()){
         const r=22;
         if(!clearScenery(x,y,r))continue;
         const img=i%13===0?log:shrubs[i%2];
@@ -511,7 +515,7 @@
             box(g,x,y,2,5,'#f1dfbd');ellipse(g,x+1,y,4,3,c);box(g,x,y-1,2,1,'#f9e8ce');
         }
     });
-    for(const [x,y] of WorldLayout.plantingPoints(110)){
+    for(const [x,y] of [[145,344],[246,606],[640,1410],[300,1726],[1196,1710],[1690,380],[1760,1420]]){
         if(clearScenery(x,y,12))place(mushrooms,x-10,y-13);
     }
     // A picnic blanket on the west creek bank, away from the crossing.

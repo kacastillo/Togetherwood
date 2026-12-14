@@ -20,8 +20,8 @@
     bridges[0]=[330,270,370,432];bridges[1]=[636,330,680,492];bridges[2]=[636,466,750,505];
     const walkable=(x,y)=>land(x,y)||inBridge(x,y);
     const blocked=(x,y)=>[[0,0],[-5,0],[5,0],[0,-4],[0,4]].some(([a,b])=>!walkable(x+a,y+b))||solids.some(([a,b,w,h])=>x+5>a&&x-5<a+w&&y+3>b&&y-3<b+h);
-    const path=(pts)=>{line(t,pts,'#667c52',29);line(t,pts,'#a8a777',21);};
-    function fillIslandPattern(alpha=.38,name='v22-grass-soft'){ const p=EnvironmentArt.pattern(t,name); if(!p)return; t.save(); t.globalAlpha=alpha; t.beginPath(); for(const island of islands){ island.forEach(([x,y],i)=>i?t.lineTo(x,y):t.moveTo(x,y)); t.closePath(); } t.clip(); t.fillStyle=p; t.fillRect(0,0,W,H); t.restore(); }
+    const path=(pts)=>{line(t,pts,'#667c52',29);line(t,pts,EnvironmentArt.pattern(t,'v24-trail')||'#a8a777',21);};
+    function fillIslandPattern(alpha=.38,name='v24-meadow'){ const p=EnvironmentArt.pattern(t,name); if(!p)return; t.save(); t.globalAlpha=alpha; t.beginPath(); for(const island of islands){ island.forEach(([x,y],i)=>i?t.lineTo(x,y):t.moveTo(x,y)); t.closePath(); } t.clip(); t.fillStyle=p; t.fillRect(0,0,W,H); t.restore(); }
     rect(t,0,0,W,H,'#28535a');
     for(let i=0;i<200;i++){oval(t,rand()*W,rand()*H,30+rand()*120,16+rand()*70,i%2?'#41756b33':'#7aa3a31a');}
     for(let i=0;i<2800;i++){const x=rand()*W,y=rand()*H;rect(t,x,y,2+rand()*10,1+rand()*2,['#315f60','#386d69','#487d73','#21484e'][i%4]);}
@@ -48,7 +48,6 @@
     for(const [i,[x,y]] of treePoints.entries())place(trees[i%3],x-55,y-137,[x-13,y-12,26,15]);
     if(EnvironmentArt.style!=='legacy'){
         for(const [x,y,w,h,name] of [[254,356,44,28,'rock'],[356,368,44,28,'rock'],[706,468,50,30,'rock'],[472,242,44,26,'bush'],[786,528,44,26,'bush']]) EnvironmentArt.fitted(t,name,x,y,w,h,name==='bush');
-        for(const ridge of [[[160,156],[292,130],[428,150],[570,134]],[[452,618],[590,594],[716,611],[846,590]]]){ line(t,ridge,'#4a5e56',20); line(t,ridge,'#80917a',12); }
     }
     // Reed tufts, mushrooms and lily pads, outside the paths and bridges.
     for(let i=0;i<270;i++){const x=rand()*W,y=rand()*H;if(bridges.some(([a,b,c,d])=>x>a-10&&x<c+10&&y>b-10&&y<d+10))continue;if(!land(x,y)){if(rand()<.3){oval(t,x,y,7,4,'#50785a');poly(t,[[x,y],[x+8,y-3],[x+8,y+3]],'#28535a');rect(t,x-3,y-2,3,1,'#84a673');}}else if(rand()<.65){for(let j=0;j<4;j++){line(t,[[x+j*2,y+4],[x+j*2-3,y-3-rand()*4]],'#4f7049',1);}if(i%4===0){rect(t,x,y-4,2,4,'#d3b68c');oval(t,x+1,y-5,4,2,'#d28e9e');}}}
