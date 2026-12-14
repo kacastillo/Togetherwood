@@ -1,1 +1,1078 @@
-const InteriorV5Data = {"Hearth & Hollow":{"background":"hearth-hollow-room","objects":[{"asset":"potions","x":90,"y":58,"w":132,"h":128,"depth":186},{"asset":"magic-desk","x":317,"y":70,"w":165,"h":152,"depth":222},{"asset":"potions","x":578,"y":58,"w":132,"h":128,"depth":186},{"asset":"herbs","x":90,"y":292,"w":118,"h":120,"depth":412},{"asset":"cauldron","x":334,"y":286,"w":132,"h":140,"depth":426},{"asset":"reception","x":544,"y":500,"w":76,"h":68,"depth":568},{"asset":"reception","x":622,"y":500,"w":76,"h":68,"depth":568},{"asset":"dining","x":252,"y":492,"w":138,"h":88,"depth":580},{"asset":"armchair","x":430,"y":490,"w":88,"h":92,"depth":582}],"seats":[{"x":473,"y":568,"exit":[473,602],"label":"Sit in chair"},{"x":321,"y":566,"exit":[321,604],"label":"Sit at table"}],"extraObstacles":[]},"Nursery":{"background":"nursery-room","objects":[{"asset":"seeds","x":82,"y":76,"w":152,"h":158,"depth":234},{"asset":"plants","x":284,"y":74,"w":126,"h":122,"depth":196},{"asset":"plants","x":566,"y":74,"w":126,"h":122,"depth":196},{"asset":"produce","x":86,"y":236,"w":162,"h":148,"depth":384},{"asset":"dining","x":286,"y":246,"w":146,"h":96,"depth":342},{"asset":"potting","x":528,"y":362,"w":190,"h":176,"depth":538},{"asset":"plants","x":86,"y":468,"w":122,"h":100,"depth":568},{"asset":"reception","x":522,"y":492,"w":88,"h":72,"depth":564},{"asset":"reception","x":612,"y":492,"w":88,"h":72,"depth":564}],"seats":[],"extraObstacles":[]},"Grocery":{"background":"grocery-room","objects":[{"asset":"fridge","x":78,"y":58,"w":102,"h":76,"depth":134},{"asset":"fridge","x":182,"y":58,"w":102,"h":76,"depth":134},{"asset":"bakery","x":516,"y":58,"w":100,"h":76,"depth":134},{"asset":"bakery","x":618,"y":58,"w":100,"h":76,"depth":134},{"asset":"produce","x":92,"y":198,"w":132,"h":108,"depth":306},{"asset":"produce","x":92,"y":320,"w":132,"h":108,"depth":428},{"asset":"produce","x":278,"y":214,"w":116,"h":100,"depth":314},{"asset":"produce","x":278,"y":328,"w":116,"h":100,"depth":428},{"asset":"produce","x":424,"y":214,"w":116,"h":100,"depth":314},{"asset":"produce","x":424,"y":328,"w":116,"h":100,"depth":428},{"asset":"pantry","x":602,"y":178,"w":120,"h":116,"depth":294},{"asset":"pantry","x":602,"y":300,"w":120,"h":116,"depth":416},{"asset":"pantry","x":604,"y":440,"w":116,"h":90,"depth":530},{"asset":"produce","x":286,"y":472,"w":174,"h":86,"depth":558},{"asset":"reception","x":88,"y":504,"w":88,"h":68,"depth":572},{"asset":"reception","x":178,"y":504,"w":88,"h":68,"depth":572}],"seats":[],"extraObstacles":[]},"Restaurant":{"background":"restaurant-room","objects":[{"asset":"cafe","x":88,"y":70,"w":238,"h":108,"depth":178},{"asset":"bakery","x":94,"y":184,"w":70,"h":48,"depth":232},{"asset":"bakery","x":168,"y":184,"w":70,"h":48,"depth":232},{"asset":"bakery","x":242,"y":184,"w":70,"h":48,"depth":232},{"asset":"oven","x":490,"y":72,"w":208,"h":118,"depth":190},{"asset":"reception","x":86,"y":236,"w":96,"h":76,"depth":312},{"asset":"reception","x":184,"y":236,"w":96,"h":76,"depth":312},{"asset":"dining","x":106,"y":392,"w":116,"h":92,"depth":484},{"asset":"dining","x":262,"y":392,"w":116,"h":92,"depth":484},{"asset":"dining","x":448,"y":370,"w":116,"h":92,"depth":462},{"asset":"sofa","x":520,"y":514,"w":170,"h":70,"depth":584},{"asset":"armchair","x":84,"y":516,"w":88,"h":84,"depth":600}],"seats":[{"x":164,"y":470,"exit":[164,500],"label":"Sit at table"},{"x":320,"y":470,"exit":[320,500],"label":"Sit at table"},{"x":506,"y":448,"exit":[506,478],"label":"Sit at table"},{"x":605,"y":566,"exit":[605,600],"label":"Sit in booth"},{"x":128,"y":590,"exit":[128,620],"label":"Sit in chair"}],"extraObstacles":[]},"Library":{"background":"library-room","objects":[{"asset":"bookcase","x":88,"y":56,"w":126,"h":76,"depth":132},{"asset":"bookcase","x":214,"y":56,"w":126,"h":76,"depth":132},{"asset":"bookcase","x":340,"y":56,"w":126,"h":76,"depth":132},{"asset":"bookcase","x":466,"y":56,"w":126,"h":76,"depth":132},{"asset":"bookcase","x":592,"y":56,"w":126,"h":76,"depth":132},{"asset":"bookcase","x":72,"y":170,"w":128,"h":232,"depth":402},{"asset":"bookcase","x":600,"y":170,"w":128,"h":232,"depth":402},{"asset":"reading-desk","x":286,"y":214,"w":224,"h":110,"depth":324},{"asset":"reading-desk","x":286,"y":354,"w":224,"h":110,"depth":464},{"asset":"armchair","x":90,"y":488,"w":88,"h":86,"depth":574},{"asset":"armchair","x":626,"y":488,"w":88,"h":86,"depth":574},{"asset":"reception","x":316,"y":544,"w":82,"h":62,"depth":606},{"asset":"reception","x":402,"y":544,"w":82,"h":62,"depth":606}],"seats":[{"x":134,"y":568,"exit":[134,602],"label":"Sit in chair"},{"x":670,"y":568,"exit":[670,602],"label":"Sit in chair"},{"x":398,"y":316,"exit":[398,344],"label":"Sit and read"},{"x":398,"y":456,"exit":[398,484],"label":"Sit and read"}],"extraObstacles":[]},"Hotel":{"background":"hotel-room","objects":[{"asset":"bed","x":98,"y":94,"w":138,"h":98,"depth":192},{"asset":"bed","x":504,"y":94,"w":138,"h":98,"depth":192},{"asset":"nightstand","x":278,"y":110,"w":58,"h":66,"depth":176},{"asset":"wardrobe","x":356,"y":78,"w":96,"h":114,"depth":192},{"asset":"picture","x":360,"y":206,"w":88,"h":44,"depth":250},{"asset":"sofa","x":284,"y":234,"w":170,"h":90,"depth":324},{"asset":"houseplant","x":100,"y":224,"w":54,"h":90,"depth":314},{"asset":"houseplant","x":650,"y":224,"w":54,"h":90,"depth":314},{"asset":"dining","x":128,"y":376,"w":150,"h":96,"depth":472},{"asset":"dining","x":508,"y":376,"w":150,"h":96,"depth":472},{"asset":"stool","x":176,"y":468,"w":42,"h":40,"depth":508},{"asset":"stool","x":558,"y":468,"w":42,"h":40,"depth":508},{"asset":"reception","x":90,"y":504,"w":86,"h":68,"depth":572},{"asset":"reception","x":180,"y":504,"w":86,"h":68,"depth":572},{"asset":"luggage","x":544,"y":520,"w":138,"h":62,"depth":582}],"seats":[{"x":369,"y":316,"exit":[369,346],"label":"Sit on sofa"},{"x":196,"y":504,"exit":[196,536],"label":"Sit at table"},{"x":578,"y":504,"exit":[578,536],"label":"Sit at table"}],"extraObstacles":[]},"General Store":{"background":"general-store-room","objects":[{"asset":"tools","x":78,"y":70,"w":182,"h":152,"depth":222},{"asset":"crate","x":306,"y":80,"w":76,"h":98,"depth":178},{"asset":"crate","x":384,"y":80,"w":76,"h":98,"depth":178},{"asset":"lamp","x":532,"y":76,"w":26,"h":100,"depth":176},{"asset":"lamp","x":560,"y":76,"w":26,"h":100,"depth":176},{"asset":"lamp","x":588,"y":76,"w":26,"h":100,"depth":176},{"asset":"lamp","x":616,"y":76,"w":26,"h":100,"depth":176},{"asset":"lamp","x":644,"y":76,"w":26,"h":100,"depth":176},{"asset":"lamp","x":672,"y":76,"w":26,"h":100,"depth":176},{"asset":"pantry","x":84,"y":272,"w":168,"h":116,"depth":388},{"asset":"dining","x":300,"y":254,"w":170,"h":104,"depth":358},{"asset":"sofa","x":536,"y":246,"w":176,"h":88,"depth":334},{"asset":"armchair","x":566,"y":384,"w":90,"h":92,"depth":476},{"asset":"crate","x":314,"y":432,"w":60,"h":82,"depth":514},{"asset":"crate","x":378,"y":432,"w":60,"h":82,"depth":514},{"asset":"reception","x":86,"y":500,"w":88,"h":72,"depth":572},{"asset":"reception","x":178,"y":500,"w":88,"h":72,"depth":572}],"seats":[{"x":624,"y":328,"exit":[624,360],"label":"Sit on sofa"},{"x":612,"y":470,"exit":[612,502],"label":"Sit in chair"}],"extraObstacles":[]},"Arcade":{"background":"arcade-room","objects":[{"asset":"arcade","x":80,"y":75,"w":79,"h":125,"depth":200},{"asset":"arcade","x":80,"y":240,"w":79,"h":125,"depth":365},{"asset":"arcade","x":80,"y":405,"w":79,"h":125,"depth":530},{"asset":"claw","x":620,"y":76,"w":115,"h":154,"depth":230},{"asset":"arcade","x":638,"y":280,"w":79,"h":125,"depth":405},{"asset":"arcade","x":641,"y":445,"w":73,"h":115,"depth":560},{"asset":"prizes","x":275,"y":170,"w":62,"h":65,"depth":235},{"asset":"prizes","x":338,"y":170,"w":62,"h":65,"depth":235},{"asset":"prizes","x":400,"y":170,"w":62,"h":65,"depth":235},{"asset":"prizes","x":463,"y":170,"w":62,"h":65,"depth":235},{"asset":"reception","x":275,"y":61,"w":83,"h":64,"depth":125},{"asset":"reception","x":358,"y":61,"w":83,"h":64,"depth":125},{"asset":"reception","x":442,"y":61,"w":83,"h":64,"depth":125}],"seats":[],"extraObstacles":[]}};
+const InteriorV5Data = {
+  "Hearth & Hollow": {
+    "background": "v10-hearth-hollow",
+    "objects": [],
+    "seats": [],
+    "extraObstacles": [],
+    "walkable": [
+      [
+        55,
+        116,
+        690,
+        526
+      ]
+    ],
+    "sections": {},
+    "plan": {
+      "counter": [
+        255,
+        437,
+        298,
+        138
+      ],
+      "activity": [
+        408,
+        386
+      ],
+      "fixtures": [
+        [
+          "pantry",
+          45,
+          88,
+          279,
+          199
+        ],
+        [
+          "pantry",
+          491,
+          112,
+          135,
+          176
+        ],
+        [
+          "cauldron",
+          309,
+          230,
+          185,
+          136
+        ],
+        [
+          "study",
+          255,
+          437,
+          298,
+          138
+        ],
+        [
+          "plant rack",
+          31,
+          327,
+          136,
+          133
+        ],
+        [
+          "pantry",
+          621,
+          300,
+          119,
+          129
+        ],
+        [
+          "crates",
+          30,
+          479,
+          89,
+          129
+        ],
+        [
+          "plant rack",
+          688,
+          516,
+          81,
+          105
+        ]
+      ]
+    },
+    "spawn": [
+      399,
+      618
+    ],
+    "hannah": [
+      558,
+      407
+    ],
+    "witchTargets": {
+      "brew": [
+        411,
+        386
+      ],
+      "research": [
+        408,
+        594
+      ],
+      "ingredients": [
+        558,
+        310
+      ],
+      "talk": [
+        558,
+        409
+      ]
+    }
+  },
+  "Nursery": {
+    "background": "v11-nursery",
+    "objects": [],
+    "seats": [],
+    "extraObstacles": [
+      [
+        28,
+        385,
+        180,
+        90
+      ],
+      [
+        556,
+        220,
+        188,
+        108
+      ],
+      [
+        268,
+        360,
+        268,
+        124
+      ],
+      [
+        606,
+        404,
+        138,
+        120
+      ]
+    ],
+    "walkable": [
+      [
+        55,
+        116,
+        690,
+        526
+      ]
+    ],
+    "sections": {
+      "0": 0,
+      "1": 1,
+      "2": 2
+    },
+    "plan": {
+      "counter": [
+        28,
+        372,
+        180,
+        120
+      ],
+      "activity": [
+        629,
+        279
+      ],
+      "fixtures": [
+        [
+          "seed shelf",
+          104,
+          136,
+          144,
+          168
+        ],
+        [
+          "plant rack",
+          266,
+          360,
+          266,
+          122
+        ],
+        [
+          "plant rack",
+          607,
+          405,
+          138,
+          120
+        ],
+        [
+          "workbench",
+          556,
+          220,
+          186,
+          110
+        ]
+      ]
+    },
+    "spawn": [
+      400,
+      594
+    ]
+  },
+  "Grocery": {
+    "background": "v10-grocery",
+    "objects": [],
+    "seats": [],
+    "extraObstacles": [],
+    "walkable": [
+      [
+        55,
+        116,
+        690,
+        526
+      ]
+    ],
+    "sections": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4,
+      "5": 5
+    },
+    "plan": {
+      "counter": [
+        29,
+        464,
+        294,
+        146
+      ],
+      "activity": [
+        404,
+        531
+      ],
+      "fixtures": [
+        [
+          "fridge",
+          101,
+          153,
+          227,
+          83
+        ],
+        [
+          "bakery",
+          334,
+          86,
+          113,
+          151
+        ],
+        [
+          "produce",
+          233,
+          271,
+          143,
+          212
+        ],
+        [
+          "produce",
+          454,
+          271,
+          143,
+          212
+        ],
+        [
+          "pantry",
+          454,
+          83,
+          125,
+          155
+        ],
+        [
+          "drinks",
+          585,
+          83,
+          131,
+          155
+        ],
+        [
+          "produce",
+          675,
+          369,
+          97,
+          196
+        ],
+        [
+          "plant rack",
+          24,
+          222,
+          76,
+          229
+        ],
+        [
+          "crates",
+          615,
+          540,
+          155,
+          102
+        ]
+      ]
+    },
+    "spawn": [
+      402,
+      608
+    ]
+  },
+  "Restaurant": {
+    "background": "v10-restaurant",
+    "objects": [],
+    "seats": [
+      {
+        "x": 582,
+        "y": 343,
+        "exit": [
+          540,
+          358
+        ],
+        "label": "Sit at table"
+      },
+      {
+        "x": 561,
+        "y": 550,
+        "exit": [
+          516,
+          559
+        ],
+        "label": "Sit at table"
+      }
+    ],
+    "extraObstacles": [],
+    "walkable": [
+      [
+        55,
+        116,
+        690,
+        526
+      ]
+    ],
+    "sections": {
+      "0": 0,
+      "1": 1,
+      "2": 2
+    },
+    "plan": {
+      "counter": [
+        234,
+        323,
+        231,
+        196
+      ],
+      "activity": [
+        499,
+        292
+      ],
+      "fixtures": [
+        [
+          "boba",
+          214,
+          127,
+          131,
+          144
+        ],
+        [
+          "oven",
+          36,
+          95,
+          136,
+          158
+        ],
+        [
+          "pastry",
+          33,
+          324,
+          190,
+          191
+        ],
+        [
+          "table",
+          570,
+          211,
+          183,
+          150
+        ],
+        [
+          "table",
+          544,
+          394,
+          214,
+          178
+        ],
+        [
+          "pantry",
+          347,
+          184,
+          87,
+          127
+        ],
+        [
+          "plant rack",
+          32,
+          531,
+          78,
+          102
+        ],
+        [
+          "plant rack",
+          700,
+          553,
+          76,
+          83
+        ]
+      ]
+    },
+    "spawn": [
+      399,
+      608
+    ]
+  },
+  "Library": {
+    "background": "v10-library",
+    "objects": [],
+    "seats": [
+      {
+        "x": 134,
+        "y": 362,
+        "exit": [
+          234,
+          362
+        ],
+        "label": "Sit in chair"
+      },
+      {
+        "x": 353,
+        "y": 417,
+        "exit": [
+          352,
+          460
+        ],
+        "label": "Sit and read"
+      }
+    ],
+    "extraObstacles": [],
+    "walkable": [
+      [
+        55,
+        116,
+        690,
+        526
+      ]
+    ],
+    "sections": {},
+    "plan": {
+      "counter": [
+        382,
+        525,
+        263,
+        99
+      ],
+      "activity": [
+        388,
+        479
+      ],
+      "fixtures": [
+        [
+          "books",
+          50,
+          49,
+          221,
+          210
+        ],
+        [
+          "books",
+          525,
+          53,
+          239,
+          216
+        ],
+        [
+          "armchair",
+          42,
+          268,
+          173,
+          204
+        ],
+        [
+          "study",
+          294,
+          259,
+          244,
+          180
+        ],
+        [
+          "study",
+          621,
+          286,
+          142,
+          140
+        ],
+        [
+          "books",
+          714,
+          397,
+          55,
+          204
+        ],
+        [
+          "plant rack",
+          33,
+          491,
+          72,
+          117
+        ]
+      ]
+    },
+    "spawn": [
+      352,
+      619
+    ]
+  },
+  "Hotel": {
+    "background": "inn-v8",
+    "objects": [],
+    "seats": [
+      {
+        "x": 304,
+        "y": 379,
+        "exit": [
+          304,
+          402
+        ],
+        "label": "Sit in armchair"
+      },
+      {
+        "x": 528,
+        "y": 379,
+        "exit": [
+          528,
+          402
+        ],
+        "label": "Sit in armchair"
+      },
+      {
+        "x": 370,
+        "y": 415,
+        "exit": [
+          370,
+          438
+        ],
+        "label": "Sit on stool"
+      }
+    ],
+    "extraObstacles": [
+      [
+        22,
+        54,
+        756,
+        52
+      ],
+      [
+        0,
+        106,
+        22,
+        470
+      ],
+      [
+        778,
+        106,
+        22,
+        470
+      ],
+      [
+        24,
+        156,
+        152,
+        37
+      ],
+      [
+        258,
+        184,
+        70,
+        79
+      ],
+      [
+        550,
+        184,
+        120,
+        74
+      ],
+      [
+        22,
+        235,
+        214,
+        130
+      ],
+      [
+        236,
+        245,
+        55,
+        40
+      ],
+      [
+        30,
+        484,
+        53,
+        31
+      ],
+      [
+        582,
+        406,
+        55,
+        43
+      ],
+      [
+        24,
+        510,
+        290,
+        122
+      ],
+      [
+        487,
+        510,
+        290,
+        122
+      ],
+      [
+        306,
+        481,
+        28,
+        85
+      ],
+      [
+        472,
+        481,
+        28,
+        85
+      ]
+    ],
+    "plan": {
+      "counter": [
+        20,
+        365,
+        215,
+        112
+      ],
+      "activity": [
+        610,
+        506
+      ],
+      "fixtures": [
+        [
+          "bed",
+          335,
+          125,
+          72,
+          77
+        ],
+        [
+          "bed",
+          441,
+          125,
+          72,
+          77
+        ],
+        [
+          "wardrobe",
+          600,
+          97,
+          75,
+          83
+        ],
+        [
+          "books",
+          178,
+          110,
+          80,
+          74
+        ],
+        [
+          "sofa",
+          328,
+          288,
+          161,
+          61
+        ],
+        [
+          "armchair",
+          276,
+          335,
+          57,
+          55
+        ],
+        [
+          "armchair",
+          500,
+          335,
+          57,
+          55
+        ],
+        [
+          "table",
+          355,
+          350,
+          108,
+          42
+        ],
+        [
+          "stool",
+          344,
+          386,
+          52,
+          34
+        ],
+        [
+          "table",
+          615,
+          262,
+          116,
+          68
+        ],
+        [
+          "luggage",
+          640,
+          402,
+          130,
+          84
+        ]
+      ]
+    }
+  },
+  "General Store": {
+    "background": "v9-general-store",
+    "objects": [
+      {
+        "asset": "tools",
+        "x": 73,
+        "y": 100,
+        "w": 144,
+        "h": 140,
+        "depth": 240
+      },
+      {
+        "asset": "crate",
+        "x": 246,
+        "y": 115,
+        "w": 72,
+        "h": 80,
+        "depth": 195
+      },
+      {
+        "asset": "lamp",
+        "x": 618,
+        "y": 95,
+        "w": 33,
+        "h": 130,
+        "depth": 225
+      },
+      {
+        "asset": "pantry",
+        "x": 72,
+        "y": 280,
+        "w": 117,
+        "h": 120,
+        "depth": 400
+      },
+      {
+        "asset": "rug-green",
+        "x": 324,
+        "y": 270,
+        "w": 93,
+        "h": 70,
+        "depth": 340
+      },
+      {
+        "asset": "sofa",
+        "x": 547,
+        "y": 335,
+        "w": 161,
+        "h": 110,
+        "depth": 445
+      },
+      {
+        "asset": "chair",
+        "x": 644,
+        "y": 407,
+        "w": 40,
+        "h": 70,
+        "depth": 477
+      },
+      {
+        "asset": "reception",
+        "x": 74,
+        "y": 510,
+        "w": 136,
+        "h": 105,
+        "depth": 615
+      },
+      {
+        "asset": "crate",
+        "x": 456,
+        "y": 120,
+        "w": 72,
+        "h": 80,
+        "depth": 200
+      }
+    ],
+    "seats": [
+      {
+        "x": 628,
+        "y": 428,
+        "exit": [
+          628,
+          469
+        ],
+        "label": "Sit on sofa"
+      },
+      {
+        "x": 664,
+        "y": 466,
+        "exit": [
+          664,
+          501
+        ],
+        "label": "Sit in chair"
+      }
+    ],
+    "extraObstacles": [],
+    "walkable": [
+      [
+        55,
+        115,
+        690,
+        235
+      ],
+      [
+        55,
+        350,
+        455,
+        300
+      ],
+      [
+        510,
+        350,
+        235,
+        175
+      ]
+    ],
+    "sections": {
+      "2": 2,
+      "3": 3,
+      "4": 4,
+      "5": 5,
+      "6": 6
+    },
+    "plan": {
+      "counter": [
+        74,
+        552,
+        136,
+        63
+      ],
+      "activity": [
+        400,
+        500
+      ],
+      "fixtures": [
+        [
+          "tools",
+          73,
+          156,
+          144,
+          84
+        ],
+        [
+          "crates",
+          246,
+          147,
+          72,
+          48
+        ],
+        [
+          "lamp",
+          618,
+          147,
+          33,
+          78
+        ],
+        [
+          "pantry",
+          72,
+          328,
+          117,
+          72
+        ],
+        [
+          "rug",
+          324,
+          298,
+          93,
+          42
+        ],
+        [
+          "sofa",
+          547,
+          379,
+          161,
+          66
+        ],
+        [
+          "armchair",
+          644,
+          435,
+          40,
+          42
+        ],
+        [
+          "crates",
+          456,
+          152,
+          72,
+          48
+        ]
+      ]
+    },
+    "spawn": [
+      400,
+      594
+    ]
+  },
+  "Arcade": {
+    "background": "v11-arcade",
+    "objects": [],
+    "seats": [
+      {
+        "x": 403,
+        "y": 453,
+        "exit": [
+          403,
+          505
+        ],
+        "label": "Sit on sofa"
+      },
+      {
+        "x": 318,
+        "y": 469,
+        "exit": [
+          318,
+          516
+        ],
+        "label": "Sit in chair"
+      },
+      {
+        "x": 487,
+        "y": 469,
+        "exit": [
+          487,
+          516
+        ],
+        "label": "Sit in chair"
+      },
+      {
+        "x": 661,
+        "y": 576,
+        "exit": [
+          661,
+          615
+        ],
+        "label": "Sit on bench"
+      }
+    ],
+    "extraObstacles": [
+      [
+        28,
+        223,
+        168,
+        159
+      ],
+      [
+        305,
+        135,
+        390,
+        103
+      ],
+      [
+        607,
+        331,
+        162,
+        169
+      ],
+      [
+        251,
+        378,
+        285,
+        138
+      ],
+      [
+        627,
+        520,
+        122,
+        76
+      ]
+    ],
+    "walkable": [
+      [
+        55,
+        116,
+        690,
+        526
+      ]
+    ],
+    "sections": {},
+    "plan": {
+      "counter": [
+        28,
+        224,
+        168,
+        159
+      ],
+      "activity": [
+        403,
+        449
+      ],
+      "fixtures": [
+        [
+          "prizes",
+          28,
+          223,
+          168,
+          159
+        ],
+        [
+          "cabinet",
+          310,
+          144,
+          60,
+          92
+        ],
+        [
+          "cabinet",
+          389,
+          144,
+          60,
+          92
+        ],
+        [
+          "cabinet",
+          465,
+          126,
+          108,
+          112
+        ],
+        [
+          "cabinet",
+          612,
+          144,
+          72,
+          92
+        ],
+        [
+          "cabinet",
+          691,
+          144,
+          72,
+          92
+        ],
+        [
+          "claw",
+          607,
+          332,
+          162,
+          169
+        ]
+      ]
+    },
+    "spawn": [
+      400,
+      594
+    ]
+  }
+};

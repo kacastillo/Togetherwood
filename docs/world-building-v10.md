@@ -1,0 +1,5 @@
+# v10 — Illustrated interiors, first installment
+
+Requires the cumulative v9 patch. Replaces Restaurant, Grocery, Hearth & Hollow and Library with original AI-generated full-room illustrations; the other rooms (including Hotel) are unchanged. The updated data file specifies collision rectangles, merchandise section IDs, entry points, four seats across Restaurant and Library, and Hannah's existing interaction targets. Existing shop logic is reused. Furniture is baked into the background; true foreground occlusion and authentic seated sprites are not implemented. Coordinates are approximate and require live playtesting. The grocery bakery and restaurant drinks are mapped to the nearest relevant displays rather than exact item-by-item artwork.
+
+The collision reachability check is a static approximation (4-pixel grid) and does not simulate interaction priority or browser rendering. Existing five test suites passed. Run `node --test tests/*.cjs` and `npm run studio` from the repository root.

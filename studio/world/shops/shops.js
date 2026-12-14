@@ -15,10 +15,10 @@
     const canvas=$('room'),g=canvas.getContext('2d'),panel=$('panel'),content=$('panelContent');
     $('shopTitle').textContent=nursery?'Blossom & Bloom · Nursery':shop;
     const plots=nursery?Gardening.plots.filter(p=>p.id.startsWith('nursery-')):[];
-    const player={x:400,y:605,seated:null},held=new Set(),obstacles=[];
+    const player={x:400,y:shop==='Hotel'&&reconstructed?560:605,seated:null},held=new Set(),obstacles=[];
     const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right'};
     const img=PixelActors.sheet(state);
-    const actorHeight=EnvironmentArt.style==='legacy'?54:76;
+    const actorHeight=EnvironmentArt.style==='legacy'?54:(shop==='Hotel'&&reconstructed?68:76);
     const actorWidth=Math.round(actorHeight*40/54);
     function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h);}
     function round(x,y,w,h,r,c){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();}
@@ -26,7 +26,7 @@
     function text(t,x,y,size=14,color='#594638'){g.fillStyle=color;g.font=`600 ${size}px system-ui`;g.textAlign='center';g.fillText(t,x,y);}
     function plant(x,y,color,stage=3){rect(x-2,y-8,4,17,'#4e8254');if(stage>0){oval(x-7,y,8,4,'#7bac66');oval(x+7,y-5,8,4,'#61985d');}if(stage>1){for(let i=0;i<6;i++)oval(x+Math.cos(i*Math.PI/3)*7,y-13+Math.sin(i*Math.PI/3)*7,5,5,color);oval(x,y-13,4,4,'#f5d47b');}}
     function pot(x,y,c){round(x-11,y,22,19,4,'#c58e72');rect(x-13,y,26,4,'#e2b396');plant(x,y-7,c);}
-    const plan=ShopDecor.plans[shop];
+    const plan=(reconstructed&&roomArt.plan)||ShopDecor.plans[shop];
     const [cx,cy,cw,ch]=plan.counter;
     const counter={x:cx+cw/2,y:cy+ch/2};
     obstacles.push(plan.counter,...plan.fixtures.filter(f=>f[0]!=='rug').map(f=>f.slice(1)));
