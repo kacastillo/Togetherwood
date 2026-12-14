@@ -1,4 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),V=require('../studio/world/woodland-valley/layout.js');
-test('spawn and landmarks walkable',()=>{assert(V.walkable(600,746));for(const [n,x,y] of V.sites)assert(V.walkable(x,y),n);});
-test('ocean and central gazebo blocked',()=>{for(const p of [[0,1200],[600,612],[606,703],[1200,1200]])assert(!V.walkable(...p));});
-test('all landmarks connected on sampled grid',()=>{let q=[[600,746]],seen=new Set(['600,746']);for(let i=0;i<q.length;i++){let [x,y]=q[i];for(const [dx,dy] of [[4,0],[-4,0],[0,4],[0,-4]]){let a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&V.walkable(a,b)){seen.add(k);q.push([a,b]);}}}for(const [n,x,y] of V.sites)assert(q.some(([a,b])=>Math.hypot(x-a,y-b)<7),n);});
+test('landmarks and spawn walkable',()=>{assert(V.walkable(V.spawn.x,V.spawn.y));for(const [n,x,y] of V.sites)assert(V.walkable(x,y),n)});
+test('ocean and plaza structures blocked',()=>{for(const p of [[0,1200],[617,623],[618,733],[1200,1200],[555,400]])assert(!V.walkable(...p))});
+test('mainland landmarks connected',()=>{for(const [n,x,y] of V.sites.filter(s=>s[0]!=='Your home')){const r=V.route(V.spawn,{x,y});assert(r.length,n);assert(r.every(p=>V.walkable(p.x,p.y)),n);assert(Math.hypot(r.at(-1).x-x,r.at(-1).y-y)<7,n)}});
+test('home island reachable from boat landing, not by walking on water',()=>{const h=V.sites.find(s=>s[0]==='Your home');assert.equal(V.route(V.spawn,{x:h[1],y:h[2]}).length,0);assert(V.route(V.homeLanding,{x:h[1],y:h[2]}).length);assert(V.route(V.spawn,V.harborLanding).length)});
