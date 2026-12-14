@@ -1,13 +1,15 @@
 // Single source of truth for the playable geography and both maps.
 const SIZE = 2048;
 const locations = [
+    { name: 'Thread & Thistle', x: 820, y: 1010, kind: 'shop', color: '#a47789' },
+    { name: 'Adventure Guild', x: 1245, y: 1010, kind: 'shop', color: '#6e8b64' },
+    { name: 'Petal & Fern Salon', x: 1245, y: 1320, kind: 'shop', color: '#bd9875' },
     { name: 'Town Plaza', x: 1024, y: 1040, kind: 'plaza', color: '#81748c' },
     { name: 'Restaurant', x: 1130, y: 735, kind: 'shop', color: '#bd6a67' },
     { name: 'Hotel', x: 1500, y: 735, kind: 'shop', color: '#b77a9e' },
     { name: 'Nursery', x: 650, y: 1080, kind: 'shop', color: '#79a397' },
     { name: 'Grocery', x: 1450, y: 1080, kind: 'shop', color: '#6485b1' },
     { name: 'General Store', x: 810, y: 1410, kind: 'shop', color: '#9878aa' },
-    { name: 'Arcade', x: 1610, y: 1390, kind: 'shop', color: '#b78bb0' },
     { name: 'Your Home', x: 990, y: 1780, kind: 'house', color: '#b98761' },
     { name: 'Campground', x: 390, y: 400, kind: 'camp', color: '#e2bb79' },
     { name: 'Shroomswamp', x: 440, y: 110, kind: 'swamp', color: '#bd8da9' },
@@ -94,6 +96,9 @@ for (const plot of Community.plots) {
 // Shared street network, with short front-door approaches rather than a
 // separate road from each destination to the center of town.
 const routes = [
+    [[820,1040],[820,1160]],
+    [[820,1090],[1245,1090]],
+    [[1024,1370],[1245,1370],[1245,1350]],
     [[1024,190],[1024,1495]],
     [[520,510],[520,300],[440,270],[440,240]],
     [[520,510],[1710,510]],
@@ -116,7 +121,7 @@ const routes = [
 ];
 const streetY = {
     'Restaurant':865, 'Hotel':865, 'Nursery':1160, 'Grocery':1160,
-    'General Store':1495, 'Arcade':1495, 'Your Home':1915,
+    'General Store':1495, 'Your Home':1915,
     'Farm':510, "Maple's House":1160, "Oliver's House":510,
     "Mochi's House":1915, "Finn's House":865, "Honey's House":510,
     "Willow's House":375, "Poppy's House":625, "Luna's House":1160,
