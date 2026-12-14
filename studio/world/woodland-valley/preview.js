@@ -1,0 +1,20 @@
+(()=>{'use strict';
+const c=document.getElementById('game'),g=c.getContext('2d'),status=document.getElementById('status');
+const map=new Image(),finn=new Image();map.src='map.png';finn.src='finn.png';
+const p={x:600,y:746,dir:0},keys=new Set();let zoom=1.6,overview=false,mask=false,last=0,cam={x:0,y:0,s:1},target=null,walking=false;
+function resize(){c.width=Math.max(1,Math.round(c.clientWidth));c.height=Math.max(1,Math.round(c.clientHeight));}window.addEventListener('resize',resize);resize();
+const aliases={w:'ArrowUp',a:'ArrowLeft',s:'ArrowDown',d:'ArrowRight'};
+function key(k){return aliases[k.toLowerCase()]||k;}
+window.addEventListener('keydown',e=>{let k=key(e.key);if(k.startsWith('Arrow')){e.preventDefault();keys.add(k);target=null;}if(k.toLowerCase()==='e')inspect();});window.addEventListener('keyup',e=>keys.delete(key(e.key)));window.addEventListener('blur',()=>keys.clear());
+for(const b of document.querySelectorAll('[data-key]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);target=null;};b.onpointerup=b.onpointercancel=()=>keys.delete(b.dataset.key);}
+document.getElementById('overview').onclick=()=>overview=!overview;document.getElementById('zoom').onclick=()=>{overview=false;zoom=zoom>=2.6?1.2:zoom+.4;};document.getElementById('mask').onclick=()=>mask=!mask;document.getElementById('reset').onclick=()=>{p.x=600;p.y=746;target=null;};
+c.onclick=e=>{let r=c.getBoundingClientRect(),x=(e.clientX-r.left-cam.x)/cam.s,y=(e.clientY-r.top-cam.y)/cam.s;if(Valley.walkable(x,y))target={x,y};};
+function inspect(){let s=Valley.sites.reduce((a,b)=>Math.hypot(p.x-a[1],p.y-a[2])<Math.hypot(p.x-b[1],p.y-b[2])?a:b);status.textContent=Math.hypot(p.x-s[1],p.y-s[2])<55?s[0]+' · Exterior preview; interactions not connected.':'Explore the marked routes.';}
+function frame(now){let dt=Math.min(.035,(now-last)/1000||0);last=now;let dx=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')),dy=Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp'));if(target&&!dx&&!dy){dx=target.x-p.x;dy=target.y-p.y;if(Math.hypot(dx,dy)<3){target=null;dx=dy=0;}}let l=Math.hypot(dx,dy);walking=false;if(l){dx/=l;dy/=l;p.dir=Math.abs(dx)>Math.abs(dy)?dx<0?1:2:dy<0?3:0;let step=85*dt;let ox=p.x,oy=p.y;if(Valley.walkable(p.x+dx*step,p.y))p.x+=dx*step;if(Valley.walkable(p.x,p.y+dy*step))p.y+=dy*step;walking=ox!==p.x||oy!==p.y;if(!walking)target=null;}
+ g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);let s=overview?Math.min(c.width,c.height)/1254:zoom;let x=overview?(c.width-1254*s)/2:Math.min(0,Math.max(c.width-1254*s,c.width/2-p.x*s)),y=overview?(c.height-1254*s)/2:Math.min(0,Math.max(c.height-1254*s,c.height/2-p.y*s));cam={x,y,s};g.setTransform(s,0,0,s,x,y);g.imageSmoothingEnabled=false;if(map.naturalWidth)g.drawImage(map,0,0,1254,1254);
+ // Small highlights restricted to open ocean and the visible cascade faces.
+ g.fillStyle='#d5f8f3';for(let i=0;i<36;i++){let x=20+(i*83)%1210,y=1160+(i*37)%85;g.globalAlpha=.12+.19*(1+Math.sin(now/800+i))/2;g.fillRect(x+Math.sin(now/1800+i)*5,y,5+i%6,1);}for(const [x,y,w,h] of [[316,267,17,57],[1042,60,26,65],[1013,183,28,64]])for(let i=0;i<7;i++){g.globalAlpha=.32;g.fillRect(x+(i*7)%w,y+(now/24+i*11)%h,1,6);}g.globalAlpha=1;
+ if(mask){g.strokeStyle='#f9ef7c99';g.lineWidth=22;g.lineCap='round';g.lineJoin='round';for(const r of Valley.trails){g.beginPath();r.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();}g.fillStyle='#f9ef7c55';g.beginPath();Valley.plaza.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();}
+ g.fillStyle='#243b4266';g.beginPath();g.ellipse(p.x,p.y,8,3,0,0,Math.PI*2);g.fill();if(finn.naturalWidth){let f=walking?[1,0,2,0][Math.floor(now/140)%4]:0;g.drawImage(finn,f*48,p.dir*64,48,64,Math.round(p.x-12),Math.round(p.y-32),24,32);}requestAnimationFrame(frame);}
+ map.onload=()=>{status.textContent='Explore the illustrated village. Press E near a landmark.';};map.onerror=()=>status.textContent='Map image failed to load.';requestAnimationFrame(frame);
+})();
