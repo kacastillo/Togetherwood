@@ -99,7 +99,7 @@ const routes = [
     [[820,1040],[820,1160]],
     [[820,1090],[1245,1090]],
     [[1024,1370],[1245,1370],[1245,1350]],
-    [[1024,190],[1024,1495]],
+    [[1024,190],[1024,930],[1135,930],[1135,1160],[1024,1160],[1024,1495]],
     [[520,510],[520,300],[440,270],[440,240]],
     [[520,510],[1710,510]],
     [[520,510],[520,1160]],
@@ -112,7 +112,7 @@ const routes = [
     [[440,1915],[520,1915]],
     [[1175,1495],[1175,1915]],
     [[990,1915],[1024,1915],[1024,2000]],
-    [[1175,1740],[1650,1740],[1650,1718]],
+    [[1175,1740],[1590,1740],[1590,1718]],
     [[1710,625],[1810,625]],
     [[1190,375],[1024,375]],
     [[390,475],[390,510],[520,510]],
@@ -127,13 +127,35 @@ const streetY = {
     "Willow's House":375, "Poppy's House":625, "Luna's House":1160,
     library:865, north:865, east:865, west:1160, south:1915, orchard:1915
 };
+// Stable world seed per local save, independent of character appearance or date.
+const WorldLayout = (() => {
+    const key='togetherwood.world.layout.v17';
+    let seed=0;
+    try { const saved=localStorage.getItem(key); if(saved!==null && /^\d+$/.test(saved)) seed=Number(saved)>>>0; else { seed=crypto.getRandomValues(new Uint32Array(1))[0]; localStorage.setItem(key,String(seed)); } } catch {}
+    const style=seed%3;
+    function apply(){
+        // Exchange identities only between vetted lots. Keep quest-critical shops, home and roads fixed.
+        for(const group of [["Maple's House","Oliver's House","Mochi's House","Finn's House","Honey's House","Willow's House","Poppy's House","Luna's House"],['Thread & Thistle','Adventure Guild','Petal & Fern Salon']]){
+            const slots=group.map(name=>locations.find(p=>p.name===name));
+            const identities=slots.map(p=>({name:p.name,color:p.color}));
+            const shift=seed===0?0:1+((seed>>> (group.length===8?3:11))%(group.length-1));
+            const approaches=slots.map(p=>streetY[p.name]);
+            slots.forEach((p,i)=>Object.assign(p,identities[(i+shift)%slots.length]));
+            slots.forEach((p,i)=>{ if(approaches[i]!==undefined)streetY[p.name]=approaches[i]; });
+        }
+    }
+    const groves=[ [110,275,160,110],[755,260,125,120],[1400,245,100,100],[335,650,95,120],[670,970,95,90],[1850,780,110,95],[220,1500,120,130],[720,1630,130,95],[1200,1830,90,75],[1900,1240,80,130],[900,600,110,85],[1360,1270,90,75] ];
+    function plantingPoints(spacing=48){const points=[];for(const [i,[cx,cy,rx,ry]] of groves.entries()){const offset=((seed>>> (i%24))%19)-9;for(let y=-ry;y<=ry;y+=spacing)for(let x=-rx;x<=rx;x+=spacing){if((x/rx)**2+(y/ry)**2>1)continue;points.push([cx+x+offset+(Math.round(y/spacing)%2)*spacing/2,cy+y+offset,(i+style)%7]);}}return points;}
+    return {seed,style,apply,plantingPoints};
+})();
+WorldLayout.apply();
 // The west plot sits away from Maple's roof and front garden.
 // Empty plots get no driveway until they have an actual use.
 for (const p of locations) {
     const y = streetY[p.id || p.name];
     if (y === undefined || (p.kind === 'community' && p.status === 'empty')) continue;
     if (['house','shop','farm'].includes(p.kind)) {
-        routes.push([[p.x,p.y+10],[p.x,y]]);
+        routes.push([[p.x,p.y+24],[p.x,y]]);
     } else if (p.kind === 'community') {
         routes.push([[p.x,p.y+42],[p.x,y]]);
     }

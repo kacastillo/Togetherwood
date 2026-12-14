@@ -21,7 +21,7 @@
     const walkable=(x,y)=>land(x,y)||inBridge(x,y);
     const blocked=(x,y)=>[[0,0],[-5,0],[5,0],[0,-4],[0,4]].some(([a,b])=>!walkable(x+a,y+b))||solids.some(([a,b,w,h])=>x+5>a&&x-5<a+w&&y+3>b&&y-3<b+h);
     const path=(pts)=>{line(t,pts,'#667c52',29);line(t,pts,'#a8a777',21);};
-    function fillIslandPattern(alpha=.38,name='grass-soft'){ const p=EnvironmentArt.pattern(t,name); if(!p)return; t.save(); t.globalAlpha=alpha; t.beginPath(); for(const island of islands){ island.forEach(([x,y],i)=>i?t.lineTo(x,y):t.moveTo(x,y)); t.closePath(); } t.clip(); t.fillStyle=p; t.fillRect(0,0,W,H); t.restore(); }
+    function fillIslandPattern(alpha=.38,name='v22-grass-soft'){ const p=EnvironmentArt.pattern(t,name); if(!p)return; t.save(); t.globalAlpha=alpha; t.beginPath(); for(const island of islands){ island.forEach(([x,y],i)=>i?t.lineTo(x,y):t.moveTo(x,y)); t.closePath(); } t.clip(); t.fillStyle=p; t.fillRect(0,0,W,H); t.restore(); }
     rect(t,0,0,W,H,'#28535a');
     for(let i=0;i<200;i++){oval(t,rand()*W,rand()*H,30+rand()*120,16+rand()*70,i%2?'#41756b33':'#7aa3a31a');}
     for(let i=0;i<2800;i++){const x=rand()*W,y=rand()*H;rect(t,x,y,2+rand()*10,1+rand()*2,['#315f60','#386d69','#487d73','#21484e'][i%4]);}
@@ -43,7 +43,7 @@
         if(willow)for(let i=0;i<17;i++){const x=13+i*5,y=55+rand()*24;line(c,[[x,y],[x-3,y+20],[x+1,y+43+rand()*15]],i%3?'#3c6752':'#6b905f',3);}
     });}
     const trees=[tree(),tree(true),tree()];
-    if(EnvironmentArt.style!=='legacy'){EnvironmentArt.replace(trees[0],'oak');EnvironmentArt.replace(trees[2],'pine2');}
+    if(EnvironmentArt.style!=='legacy'){EnvironmentArt.replace(trees[0],'oak');EnvironmentArt.replace(trees[1],'oak');EnvironmentArt.replace(trees[2],'pine');}
     const treePoints=[[90,420],[150,390],[88,590],[117,690],[320,690],[382,627],[190,480],[318,150],[389,110],[455,90],[745,100],[823,180],[802,285],[460,306],[720,315],[880,500],[900,610],[738,640]];
     for(const [i,[x,y]] of treePoints.entries())place(trees[i%3],x-55,y-137,[x-13,y-12,26,15]);
     if(EnvironmentArt.style!=='legacy'){

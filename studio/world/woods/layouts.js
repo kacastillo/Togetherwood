@@ -20,7 +20,8 @@ const WoodsLayouts = (() => {
         {name:'Flower labyrinth',land:[rect(100,70,560,420),trail],spots:[[170,140],[590,140]],maze:true},
         {name:'Silver woodland',land:[rect(110,85,540,390),trail],spots:[[230,200],[530,340]]},
         {name:'Mirror islands',water:true,land:[oval(75,65,610,440),trail],holes:[oval(280,180,200,125)],spots:[[180,215],[570,215]]},
-        {name:'Floating garden islands',water:true,land:[oval(75,80,290,320),oval(395,80,290,320),rect(300,245,160,65),rect(345,280,70,300)],spots:[[180,205],[570,205]]}
+        {name:'Floating garden islands',water:true,land:[oval(75,80,290,320),oval(395,80,290,320),rect(300,245,160,65),rect(345,280,70,300)],spots:[[180,205],[570,205]]},
+        {name:'Darkwater ravine',water:true,land:[oval(75,55,610,450),trail],holes:[oval(275,155,210,140)],spots:[[550,345]]}
     ];
     function contains(shape,x,y,pad=0){
         const w=shape.w-2*pad,h=shape.h-2*pad;

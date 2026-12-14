@@ -9,7 +9,7 @@
     const terrain = document.createElement('canvas');
     terrain.width = terrain.height = SIZE;
     const t = terrain.getContext('2d');
-    let seed = 2841;
+    let seed = (2841 ^ WorldLayout.seed) >>> 0;
     function random() { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }
     function box(g, x, y, w, h, color) { g.fillStyle = color; g.fillRect(Math.round(x), Math.round(y), w, h); }
     function ellipse(g, x, y, rx, ry, color) { g.fillStyle = color; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.fill(); }
@@ -17,6 +17,8 @@
     function path(g, points, color, width) { g.strokeStyle = color; g.lineWidth = width; g.lineJoin = g.lineCap = 'round'; g.beginPath(); points.forEach(([x,y],i) => i ? g.lineTo(x,y) : g.moveTo(x,y)); g.stroke(); }
     const obstacles = [], objects = [], fruitTrees = [], lights = [], buildingBounds = [];
     function solid(x,y,w,h) { obstacles.push({x,y,w,h}); }
+    function protectedRoute(x,y,r=0){return routes.some(route=>route.slice(1).some((b,i)=>segmentDistance(x,y,route[i],b)<r+22));}
+    function safeDecoration(x,y,w,h){return !landscape||(!protectedRoute(x+w/2,y+h/2,Math.hypot(w,h)/2)&&!LandscapeV14.reserved(x+w/2,y+h/2,Math.hypot(w,h)/2));}
     function sprite(w,h,draw) { const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d')); return c; }
     function place(img,x,y) { objects.push({img,x,y}); }
     const trees = ['#6c9a53','#9ebc63','#cc9761','#c888a0'].map((color,i)=>sprite(56,76,g=>{
@@ -51,7 +53,20 @@
         for(let i=0;i<12;i++)flower(g,10+(i*13)%36,12+(i*7)%30,'#fff1e6');
     }));
     trees.forEach((img,i)=>EnvironmentArt.replace(img,EnvironmentArt.config.trees?.[i]));
-    const canopyVariants = EnvironmentArt.style==='legacy'?trees:trees.flatMap((img,i)=>[img,...[0.82,1.35,1.65].map(scale=>sprite(Math.round(img.width*scale),Math.round(img.height*scale),g=>{g.imageSmoothingEnabled=false;g.drawImage(img,0,0,g.canvas.width,g.canvas.height);}))]);
+    const canopyVariants = [...trees];
+    const treeFamilies = { broad: trees[0], orchard: trees[1], amber: trees[2], pine: trees[4], willow: trees[0], blossom: trees[3] };
+    const scaledTreeCache = new Map();
+    function scaledTree(img, scale = 1) {
+        if (Math.abs(scale - 1) < 0.001) return img;
+        const key = `${trees.indexOf(img)}:${scale.toFixed(2)}`;
+        if (!scaledTreeCache.has(key)) {
+            scaledTreeCache.set(key, sprite(Math.round(img.width * scale), Math.round(img.height * scale), g => {
+                g.imageSmoothingEnabled = false;
+                g.drawImage(img, 0, 0, g.canvas.width, g.canvas.height);
+            }));
+        }
+        return scaledTreeCache.get(key);
+    }
     function flower(g,x,y,color='#fff2d5') { box(g,x+2,y+3,1,5,'#648c49'); box(g,x,y+1,5,3,color); box(g,x+1,y,3,5,color); box(g,x+2,y+2,1,1,'#e5ac4c'); }
     // Public buildings use distinct silhouettes and display items within their existing lots.
     function storefront(p) {
@@ -179,6 +194,7 @@
         solid(p.x-w/2+9,p.y-h+55,w-18,h-41);
     }
     function fence(x,y,w) {
+        if(!safeDecoration(x,y,w,12))return;
         const posts = Math.max(2,Math.round(w/16)+1);
         solid(x,y,w,12);
         if(EnvironmentArt.fence(t,x,y,w))return;
@@ -189,14 +205,13 @@
             box(t,px,y,4,12,'#6b4c3d');box(t,px+1,y,2,10,'#c5935f');
         }
     }
-    function bench(x,y) {const img=sprite(34,23,g=>{box(g,2,2,30,8,'#6e4f3c');box(g,4,3,26,5,'#c79762');box(g,1,11,32,6,'#855c40');box(g,3,11,28,4,'#d4a36c');box(g,4,17,3,5,'#6e4f3c');box(g,27,17,3,5,'#6e4f3c');});EnvironmentArt.replace(img,'bench');place(img,x,y);solid(x,y+11,34,12);}
-    function lamp(x,y){lights.push([x+8,y+10]);const img=sprite(16,39,g=>{box(g,6,10,4,28,'#645247');box(g,3,4,10,12,'#745d48');box(g,5,6,6,8,'#ffe3a0');polygon(g,[[1,5],[8,0],[15,5]],'#5e524b');box(g,3,36,10,3,'#645247');});EnvironmentArt.replace(img,'lamp');place(img,x,y);solid(x+3,y+33,10,6);}
+    function bench(x,y) {if(!safeDecoration(x,y+11,34,12))return;const img=sprite(34,23,g=>{box(g,2,2,30,8,'#6e4f3c');box(g,4,3,26,5,'#c79762');box(g,1,11,32,6,'#855c40');box(g,3,11,28,4,'#d4a36c');box(g,4,17,3,5,'#6e4f3c');box(g,27,17,3,5,'#6e4f3c');});EnvironmentArt.replace(img,'bench');place(img,x,y);solid(x,y+11,34,12);}
+    function lamp(x,y){if(!safeDecoration(x+3,y+33,10,6))return;lights.push([x+8,y+10]);const img=sprite(16,39,g=>{box(g,6,10,4,28,'#645247');box(g,3,4,10,12,'#745d48');box(g,5,6,6,8,'#ffe3a0');polygon(g,[[1,5],[8,0],[15,5]],'#5e524b');box(g,3,36,10,3,'#645247');});EnvironmentArt.replace(img,'lamp');place(img,x,y);solid(x+3,y+33,10,6);}
     function water(x,y,rx,ry){ellipse(t,x,y,rx+9,ry+9,'#76985b');ellipse(t,x,y,rx+4,ry+4,'#d4bc8b');ellipse(t,x,y,rx,ry,'#5896b4');ellipse(t,x,y,rx-5,ry-5,'#7bb8cd');for(let j=0;j<45;j++){const a=random()*6.28,r=Math.sqrt(random())*.84;box(t,x+Math.cos(a)*rx*r,y+Math.sin(a)*ry*r,6+random()*8,1,'#b4dce0');}}
-    box(t,0,0,SIZE,SIZE,'#a9c875');
-    for(let i=0;i<1700;i++){const x=random()*SIZE,y=random()*SIZE;ellipse(t,x,y,8+random()*40,5+random()*24,i%3===0?'#b5d184':'#a0bf6e');}
-    for(let i=0;i<19000;i++){const x=random()*SIZE,y=random()*SIZE;box(t,x,y,2,1,i%3?'#90af62':'#c5da91');if(i%29===0)flower(t,x,y,i%2?'#f0b6c4':'#fff1d5');}
+    box(t,0,0,SIZE,SIZE,'#91ad70');
     const grassPattern=EnvironmentArt.pattern(t,EnvironmentArt.config.ground);
-    if(grassPattern){t.save();t.globalAlpha=.78;box(t,0,0,SIZE,SIZE,grassPattern);t.restore();}
+    if(grassPattern)box(t,0,0,SIZE,SIZE,grassPattern);
+    else for(let i=0;i<2200;i++){const x=random()*SIZE,y=random()*SIZE;box(t,x,y,2,1,'#a5be83');}
     if(landscape) LandscapeV14.base(t,EnvironmentArt);
     const wetlandReserve=(x,y)=>x>235&&x<650&&y<315;
     const marshWater=(x,y)=>((x-440)/175)**2+((y-155)/110)**2<1;
@@ -204,7 +219,7 @@
     const marshBridge=(x,y)=>x>=424&&x<=456&&y>=132&&y<=277;
     // Main paths connect every destination, with grass shoulders.
     // Paint plot landscaping beneath the road network.
-    for(let i=0;i<locations.length;i++){const p=locations[i]; if(['house','shop','farm'].includes(p.kind)){ellipse(t,p.x,p.y+17,p.kind==='shop'?91:72,41,'#c1d58d');cottage(p);for(let j=0;j<12;j++){flower(t,p.x-65+j*12,p.y+25,j%2?'#f1b2c0':'#fff5dc');}}}
+    for(const p of locations.filter(p=>['house','shop','farm'].includes(p.kind)))cottage(p);
     // Empty community plots stay open; only completed projects have buildings.
     for (const p of locations.filter(p=>p.kind==='community')) {
         if(p.status==='garden') {
@@ -219,34 +234,44 @@
         }
     }
     // Roads are painted after grass patches so plots never erase the road.
-    for(const r of routes)path(t,r,'#c1ac7c',39);
-    for(const r of routes)path(t,r,EnvironmentArt.pattern(t,EnvironmentArt.config.road)||'#e8d4a5',33);
+    for(const r of routes)path(t,r,'#c0b48b',38);
+    for(const r of routes)path(t,r,EnvironmentArt.pattern(t,landscape?'dirt':EnvironmentArt.config.road)||'#d9c39b',32);
     if(landscape) LandscapeV14.features(t,EnvironmentArt);
     for(const p of locations.filter(p=>['house','shop','farm'].includes(p.kind))){
         // Keep the full width of the front approach clear.
-        fence(p.x-70,p.y+30,44);fence(p.x+26,p.y+30,44);
+        if(p.kind==='house'){fence(p.x-70,p.y+30,40);fence(p.x+30,p.y+30,40);}
     }
-    // Fernbrook: shallow creek with a wide crossing for both garden paths.
-    path(t,Waterways.creek,'#799b63',65);
-    path(t,Waterways.creek,'#d6c49a',55);
-    path(t,Waterways.creek,'#518dab',46);
-    path(t,Waterways.creek,'#83bfd0',38);
+    // Fernbrook: redesign the creek, ponds, and local crossing with clearer banks and a stone arch bridge.
+    path(t,Waterways.creek,'#63845f',66);
+    path(t,Waterways.creek,'#85877b',58);
+    path(t,Waterways.creek,'#b7d9ce',53);
+    path(t,Waterways.creek,'#167e9e',50);
+    path(t,Waterways.creek,EnvironmentArt.pattern(t,'v20-water')||'#239db0',44);
+    for(let i=0;i<90;i++){
+        const p=Waterways.creek[Math.floor(random()*Waterways.creek.length)],x=p[0]+(random()-.5)*92,y=p[1]+(random()-.5)*66;
+        if(Waterways.blocked(x,y)||Waterways.onBridge(x,y)||protectedRoute(x,y,14))continue;
+        if(i%4===0)EnvironmentArt.fitted(t,'rock',x-10,y-8,22,18);
+        else if(i%4===1)flower(t,x,y,i%2?'#f0c4cc':'#fff1d8');
+        else if(i%4===2){ellipse(t,x,y,8,4,'#6e955f');box(t,x-1,y-1,3,1,'#d9edba');}
+        else {for(let k=0;k<3;k++)box(t,x+k*2,y-k,1,4,'#5d7f52');}
+    }
     const bridge = Waterways.bridge;
-    if(EnvironmentArt.style!=='legacy'){
-        // Broader river pools on either side of the existing crossing, without blocking its approaches.
-        for(const [x,y,rx,ry] of [[125,1210,75,36],[280,1248,67,35],[540,1270,50,32]]){
-            ellipse(t,x,y,rx+7,ry+7,'#799b63');ellipse(t,x,y,rx+3,ry+3,'#d6c49a');ellipse(t,x,y,rx,ry,'#518dab');ellipse(t,x,y,rx-5,ry-5,'#83bfd0');
-            for(let i=0;i<16;i++){const a=i*2.399;box(t,x+Math.cos(a)*rx*.75,y+Math.sin(a)*ry*.65,5,1,'#b9e2e3');}
-        }
+    t.save();t.translate((bridge.left+bridge.right)/2,(bridge.top+bridge.bottom)/2);t.rotate(Math.PI/2);
+    const creekIllustrated=LandscapeV14.illustrated(t,'timber-bridge',-36,-44,72,88);t.restore();
+    if(!creekIllustrated){
+    // Stone arch bridge with parapets over Fernbrook creek.
+    ellipse(t,(bridge.left+bridge.right)/2,bridge.bottom+10,52,14,'#5b5652');
+    box(t,bridge.left-4,bridge.top+6,94,58,'#7c766f');
+    box(t,bridge.left+4,bridge.top+12,76,44,'#c7c0b6');
+    for(let y=bridge.top+14;y<bridge.bottom-6;y+=10){
+        for(let x=bridge.left+6;x<bridge.right-10;x+=14){ box(t,x,y,12,8,((x+y)%28===0)?'#d8d2c8':'#b8b0a8'); }
     }
-    box(t,bridge.left-2,bridge.top,90,64,'#795b40');
-    for(let y=bridge.top+2;y<bridge.bottom;y+=6){
-        box(t,bridge.left+3,y,80,5,'#c99d68');
-        box(t,bridge.left+5,y,76,1,'#e6c38d');
+    for(const x of [bridge.left-2,bridge.right-8]){
+        box(t,x,bridge.top+2,8,62,'#878078');
+        for(let y=bridge.top+4;y<bridge.bottom;y+=16)box(t,x+1,y,6,8,'#d7d0c6');
     }
-    for(const x of [bridge.left,bridge.right-4]){
-        box(t,x,bridge.top,4,64,'#76553e');
-        for(let y=bridge.top;y<bridge.bottom;y+=15)box(t,x-2,y,8,6,'#e0b67f');
+    box(t,bridge.left-2,bridge.top-8,88,5,'#8f8880');
+    box(t,bridge.left-2,bridge.bottom+4,88,5,'#8f8880');
     }
     // A secluded wetland fringe; paint over the old grass and reserve its crossing.
     ellipse(t,440,165,196,136,'#81975d');ellipse(t,440,155,184,119,'#617d59');
@@ -258,27 +283,127 @@
     for(const x of [420,457]){box(t,x,132,3,145,'#63533e');for(let y=136;y<277;y+=23)box(t,x-1,y,5,5,'#cfb27e');}
     for(let i=0;i<110;i++){const x=250+random()*380,y=35+random()*263;if(marshBridge(x,y)||marshIsland(x,y)||onMarshTrail(x,y))continue;if(marshWater(x,y)){ellipse(t,x,y,5,3,'#78965e');box(t,x,y,2,1,'#c2bd84');}else {box(t,x,y,2,4,'#54764d');if(i%3===0){box(t,x-1,y-3,3,4,'#f0c68e');ellipse(t,x,y-4,5,3,i%2?'#b97999':'#bb805e');}}}
     function onMarshTrail(x,y){return y>=240&&y<=320&&x>=410&&x<=550;}
-    // Plaza gazebo and stone courtyard.
-    ellipse(t,1024,1080,177,128,'#9a9e87');ellipse(t,1024,1080,170,121,EnvironmentArt.pattern(t,'stone-warm')||'#e6d4b5');
-    for(let y=950;y<1130;y+=10)for(let x=910;x<1140;x+=16)if(Math.hypot((x-1024)/1.2,y-1040)<90){box(t,x,y,13,7,(x+y)%3?'#d6c5a7':'#f2e0c2');}
-    const gazebo=sprite(116,112,g=>{ellipse(g,58,101,53,10,'#7a796755');box(g,14,62,88,38,'#897c90');box(g,17,65,82,31,'#c6b9c4');for(const x of [14,94]){box(g,x,35,8,65,'#6e606e');box(g,x+2,36,4,59,'#fff1db');}polygon(g,[[0,43],[36,10],[48,4],[68,4],[80,10],[116,43],[108,50],[8,50]],'#514c62');polygon(g,[[7,41],[48,9],[68,9],[109,41]],'#81748c');for(let x=15;x<110;x+=13)path(g,[[58,10],[x,43]],'#655b75',1);box(g,53,0,10,8,'#d8b870');box(g,36,98,44,6,'#a698a9');box(g,32,104,52,5,'#b7a9b8');for(let j=0;j<12;j++)flower(g,7+j*9,46,'#d5a2df');});
-    place(gazebo,966,935);objects[objects.length-1].snowRoof=true;solid(980,985,88,60);bench(898,1100);bench(1110,1100);bench(1150,1170);lamp(870,1120);lamp(1170,1120);lamp(925,973);lamp(1110,973);
-    for(let j=0;j<40;j++){const a=j/40*6.28;if(Math.abs(Math.cos(a)*121)<24)continue;flower(t,1024+Math.cos(a)*121,1040+Math.sin(a)*98,j%2?'#e9a3b3':'#fff2d1');}
+    // Connected civic courtyard; the same stone texture is used throughout the district.
+    const plazaOutline=[[875,984],[930,958],[1080,958],[1152,992],[1200,1050],[1200,1135],[1160,1190],[905,1190],[860,1142],[860,1030]];
+    polygon(t,plazaOutline,EnvironmentArt.pattern(t,'stone-warm')||'#d5c2a3');
+    // These two structures have independent transparent sprites and existing collision footprints.
+    if(safeDecoration(895,1002,50,36)){
+        const fountain=sprite(84,58,g=>{if(!LandscapeV14.illustrated(g,'fountain',0,0,84,58)){ellipse(g,42,39,27,18,'#857d70');ellipse(g,42,38,21,14,'#78bdc5');}});
+        place(fountain,878,980);solid(895,1002,50,36);
+    }
+    const gazebo=sprite(116,112,g=>{if(!LandscapeV14.illustrated(g,'gazebo',0,0,116,112)){EnvironmentArt.fitted(g,'shop',0,0,116,112);}});
+    place(gazebo,966,935);objects[objects.length-1].snowRoof=true;solid(980,985,88,60);
+    bench(898,1100);bench(1110,1100);bench(1150,1170);lamp(870,1120);lamp(1170,1120);lamp(925,973);lamp(1110,973);
+    // Illustrated lake setpiece; preserve the original fishing approach and dock.
+    if(!LandscapeV14.illustrated(t,'pond',1243,1575,214,145)){
     // Fishing pond and river border, camp, and farm furnishings.
-    water(1350,1640,100,65);solid(1260,1590,180,100);for(let j=0;j<8;j++){box(t,1330+j*5,1695,4,25,'#a57a50');}box(t,1328,1718,42,3,'#70533e');
+    ellipse(t,1350,1640,113,77,'#7a9562');ellipse(t,1350,1640,106,70,'#d9c79e');ellipse(t,1350,1640,98,63,'#4b84a0');ellipse(t,1350,1640,89,54,'#91d3dc');
+    for(let i=0;i<14;i++){const a=i*0.45;ellipse(t,1350+Math.cos(a)*62,1640+Math.sin(a)*34,8,4,'#67905a');}
+    solid(1260,1590,180,100);for(let j=0;j<11;j++){box(t,1316+j*6,1692,5,28,'#a57a50');box(t,1317+j*6,1692,1,28,'#e7c48f');}box(t,1313,1720,70,4,'#70533e');for(const x of [1312,1380]){box(t,x,1690,4,34,'#7d6044');}
+    // small fishing ledge stones
+    for(const [x,y] of [[1268,1604],[1286,1587],[1428,1595],[1443,1652],[1422,1703]]) EnvironmentArt.fitted(t,'rock',x,y,22,18);
+    } else {solid(1260,1590,180,100);}
     for(const [x,y,c] of [[340,360,'#eac68b'],[435,365,'#ce97a0'],[385,430,'#8ba9c5']]){const img=sprite(62,53,g=>{polygon(g,[[1,46],[30,2],[60,46]],'#695744');polygon(g,[[4,44],[30,6],[57,44]],c);polygon(g,[[22,44],[30,20],[39,44]],'#765f4c');path(g,[[30,2],[30,44]],'#fff0d3',1);});place(img,x-31,y-48);solid(x-28,y-23,56,23);}
     ellipse(t,390,425,13,9,'#927f70');polygon(t,[[381,426],[386,409],[391,417],[397,405],[400,426]],'#d78443');polygon(t,[[386,426],[391,415],[396,426]],'#ffe295');bench(410,440);
     for(let r=0;r<3;r++)for(let c=0;c<6;c++){const x=1445+c*14,y=420+r*15;box(t,x,y,12,12,'#967049');flower(t,x+3,y+2,'#b4d486');}fence(1440,475,88);
     for(let r=0;r<4;r++)for(let c=0;c<7;c++){const x=265+c*14,y=1385+r*15;box(t,x,y,12,12,'#a57f54');flower(t,x+3,y+2,r%2?'#edb4c8':'#fff3c9');}bench(280,1472); fence(260,1370,100);
     solid(265,1385,96,57);
     solid(1445,420,82,42);
+    // Deliberate landscaping at residences and harbor. Use existing illustrated assets.
+    if(landscape){
+        for(const p of locations.filter(p=>p.kind==='house')){
+            for(const side of [-1,1]){
+                const x=p.x+side*49,y=p.y+44;
+                if(!safeDecoration(x-16,y-8,32,16))continue;
+                ellipse(t,x,y,23,13,'#d0bf8f');ellipse(t,x,y-1,20,10,'#886b49');
+                for(let k=0;k<5;k++)flower(t,x-15+k*7,y-7+(k%2)*5,Nature.affinity.colors[k%3]);
+            }
+        }
+        const harborShed=sprite(100,100,g=>{EnvironmentArt.fitted(g,'shop',0,0,100,100);});
+        if(safeDecoration(1540,1947,86,40)){place(harborShed,1533,1887);solid(1540,1947,86,40);}
+        for(const [x,y] of [[1400,1970],[1510,1983]]){
+            if(safeDecoration(x,y,24,20)){const crate=sprite(24,24,g=>EnvironmentArt.fitted(g,'crate',0,0,24,24));place(crate,x,y-4);solid(x,y,24,20);}
+        }
+    }
     // Scatter vegetation away from walkways, buildings, and central plaza.
     function segmentDistance(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];const u=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-a[0]-u*dx,y-a[1]-u*dy);}
     // Furnish lots without blocking the path network.
     const onPath = (x, y, clearance = 30) => routes.some(r =>
         r.slice(1).some((b,i)=>segmentDistance(x,y,r[i],b)<clearance));
     const overlapsBuilding = (x,y,w,h,margin=5) => buildingBounds.some(b=>x<b.x+b.w+margin&&x+w>b.x-margin&&y<b.y+b.h+margin&&y+h>b.y-margin);
+    function canPlaceTree(baseX, baseY, img) {
+        return !(landscape&&LandscapeV14.reserved(baseX,baseY,Math.ceil(img.width/2)))
+            && !(baseX>1190&&baseX<1830&&baseY>1510&&baseY<1780)
+            && !(baseX>820&&baseX<1240&&baseY>900&&baseY<1230)
+            && !(baseY<245&&Math.abs(baseX-1024)<335)
+            && !wetlandReserve(baseX,baseY)
+            && Waterways.distance(baseX,baseY) > 80
+            && !fruitTrees.some(f=>Math.hypot(baseX-f.baseX,baseY-f.baseY)<58)
+            && !locations.some(p=>Math.hypot(baseX-p.x,baseY-p.y)<150)
+            && !onPath(baseX,baseY,Math.max(48,img.width/2+22))
+            && !overlapsBuilding(baseX-img.width/2,baseY-img.height+7,img.width,img.height,12)
+            && !obstacles.some(o=>Math.abs(baseX-(o.x+o.w/2))<46&&Math.abs(baseY-(o.y+o.h/2))<44)
+            && safeDecoration(baseX-14,baseY-18,28,20);
+    }
+    function placeCuratedTree(baseX, baseY, kind = 'broad', scale = 1) {
+        const family = treeFamilies[kind] || treeFamilies.broad;
+        const img = scaledTree(family, kind==='pine' ? 1.25 : kind==='blossom' ? 1.15 : 1.22);
+        if (!canopyVariants.includes(img)) canopyVariants.push(img);
+        if (!canPlaceTree(baseX, baseY, img)) return false;
+        place(img, baseX - img.width / 2, baseY - img.height + 7);
+        solid(baseX - 12, baseY - 17, 24, 18);
+        return true;
+    }
+    function linePoints(x1, x2, y, step, wiggle = 0) {
+        const pts = [];
+        let i = 0;
+        for (let x = x1; x <= x2; x += step) {
+            pts.push([x, y + ((i % 3) - 1) * wiggle]);
+            i++;
+        }
+        return pts;
+    }
+    function columnPoints(x, y1, y2, step, wiggle = 0) {
+        const pts = [];
+        let i = 0;
+        for (let y = y1; y <= y2; y += step) {
+            pts.push([x + ((i % 3) - 1) * wiggle, y]);
+            i++;
+        }
+        return pts;
+    }
+    function paintCuratedForest() {
+        const plan = [];
+        const add = (points, kind, scale = 1) => points.forEach((pt, i) => plan.push([pt[0], pt[1], kind, Array.isArray(scale) ? scale[i % scale.length] : scale]));
+        // Northern frame and deep-woods entrance.
+        add(linePoints(88, 716, 116, 62, 8), 'pine', [0.98, 1.03]);
+        add(linePoints(1320, 1910, 128, 62, 7), 'pine', [1.0, 1.06]);
+        add(linePoints(720, 1328, 306, 66, 10), 'pine', [1.06, 1.12, 1.0]);
+        add(linePoints(780, 1270, 370, 72, 8), 'broad', [0.98, 1.02]);
+        // West residential grove around Finn and Maple.
+        add(columnPoints(118, 560, 1240, 86, 10), 'broad', [1.0, 1.05]);
+        add(columnPoints(188, 620, 1180, 86, 8), 'blossom', [0.96, 1.0]);
+        add(columnPoints(286, 980, 1290, 96, 6), 'broad', [0.98, 1.04]);
+        add([[308, 880], [350, 980], [350, 1140], [404, 1180]], 'broad', 1.02);
+        // Orchard and home-side shelter belt.
+        add(linePoints(300, 760, 1668, 70, 8), 'broad', [1.0, 1.04]);
+        add(linePoints(780, 1200, 1854, 72, 8), 'broad', [1.0, 1.06]);
+        add([[930, 1740], [1090, 1735], [1185, 1795]], 'blossom', [1.0, 0.98]);
+        // East neighborhood frame.
+        add(columnPoints(1892, 410, 1220, 86, 10), 'broad', [1.0, 1.05]);
+        add(columnPoints(1806, 450, 1150, 92, 8), 'pine', [0.96, 1.02]);
+        add([[1514, 312], [1570, 298], [1652, 352], [1520, 1192], [1606, 1224]], 'broad', [0.98, 1.04]);
+        // Pond and waterfall edges.
+        add([[1210, 1575], [1456, 1578]], 'willow', [0.98, 1.0]);
+        add([[1602, 1560], [1796, 1588], [1828, 1726]], 'pine', [1.02, 1.08]);
+        // Plaza framing: only corners, so the civic square remains open.
+        add([[824, 922], [1214, 926], [846, 1222], [1202, 1228]], 'blossom', [0.96, 1.0]);
+        // Harbor and southern shore.
+        add([[1320, 1870], [1448, 1864], [1568, 1892], [1686, 1908]], 'broad', [0.98, 1.02]);
+        for (const [x, y, kind, scale] of plan) placeCuratedTree(x, y, kind, scale);
+    }
     function sign(x, y) {
+        if(!safeDecoration(x-3,y-5,6,6))return;
         const img = sprite(24, 27, g => {
             box(g, 10, 9, 4, 17, '#805a42');
             box(g, 1, 2, 22, 13, '#684d3c');
@@ -287,13 +412,13 @@
         });
         place(img, x - 12, y - 26); solid(x-3,y-5,6,6);
     }
-    for (const p of locations) {
-        if(p.kind==='community'||p.kind==='swamp')continue;
-        const x = p.x + 48, y = p.y + 55;
-        if (!onPath(x, y, 38)) { sign(x, y); lamp(x+20, y-22); }
-        for (let k = 0; k < 16; k++) {
-            const fx = p.x - 95 + random()*190, fy = p.y + 20 + random()*70;
-            if (!onPath(fx, fy, 27)) flower(t, fx, fy, Nature.affinity.colors[k%3]);
+    // Residential and commercial lots use paired planters, rather than random confetti.
+    for (const p of locations.filter(p=>['house','shop','farm'].includes(p.kind))) {
+        for(const side of [-1,1]){
+            const x=p.x+side*59,y=p.y+39;
+            if(!safeDecoration(x-10,y-8,20,12)||overlapsBuilding(x-15,y-23,30,30,4))continue;
+            const plant=sprite(24,30,g=>EnvironmentArt.fitted(g,p.kind==='shop'?'flowerpot':'bush',0,0,24,30));
+            place(plant,x-12,y-23);solid(x-8,y-4,16,8);
         }
     }
     // Orchard trees use the existing tree sprite plus distinct fruit shapes.
@@ -313,30 +438,37 @@
         box(g,x-2,y-2,2,2,'#fff5df'); box(g,x,y-5,2,2,'#567b45');
         if(type===0){box(g,x-4,y,2,3,color);box(g,x+3,y,2,3,color);}
     }
-    for(let j=0;j<1500;j++){const x=30+random()*(SIZE-60),y=65+random()*(SIZE-100);if((landscape&&LandscapeV14.reserved(x,y,18))||(x>835&&x<1205&&y>945&&y<1215)||wetlandReserve(x,y)||(y<245&&Math.abs(x-1024)<335)||Waterways.distance(x,y)<80||(x>1320&&x<1790&&y>1580&&y<1770)||(x>245&&x<385&&y>1350&&y<1505)||fruitTrees.some(f=>Math.hypot(x-f.baseX,y-f.baseY)<55)||locations.some(p=>Math.hypot(x-p.x,y-p.y)<145)||onPath(x,y,48)||overlapsBuilding(x-28,y-69,56,76,12)||obstacles.some(o=>Math.abs(x-o.x)<48&&Math.abs(y-o.y)<48))continue;const img=canopyVariants[Math.floor(random()*canopyVariants.length)];if(overlapsBuilding(x-img.width/2,y-img.height+7,img.width,img.height,12))continue;place(img,x-img.width/2,y-img.height+7);solid(x-12,y-17,24,18);}
-    // Waterfall overlook: a separate rocky pool, east of the fishing pond.
+    paintCuratedForest();
+    // Illustrated cascading rock basin. Existing paths and collision remain intact.
     const falls = {x:1700,y:1680};
-    ellipse(t,1700,1661,87,61,'#698d56');
-    water(1700,1680,75,41);
+    const paintedFalls=LandscapeV14.illustrated(t,'falls',1620,1612,150,103);
+    if(!paintedFalls){
+    ellipse(t,1700,1661,96,68,'#6b8d58');
+    ellipse(t,1700,1680,84,47,'#4b84a0');ellipse(t,1700,1680,74,39,'#98d9df');
     // Rocky cliff face with shaded ledges, moss, and a falling stream.
-    for(let i=0;i<7;i++){
-        const x=1629+i*21,y=1607+(i%2)*6;
-        polygon(t,[[x,y+12],[x+6,y],[x+22,y],[x+27,y+12],[x+25,y+57],[x+2,y+57]],'#676e69');
-        polygon(t,[[x+3,y+13],[x+9,y+5],[x+21,y+5],[x+23,y+14],[x+21,y+35],[x+4,y+35]],'#a2a79a');
-        box(t,x+4,y+37,19,3,'#858a80');box(t,x+6,y+7,14,4,'#87a65e');
+    for(let i=0;i<8;i++){
+        const x=1618+i*20,y=1604+(i%2)*7;
+        polygon(t,[[x,y+12],[x+6,y],[x+23,y],[x+28,y+12],[x+26,y+63],[x+2,y+63]],'#5f655f');
+        polygon(t,[[x+3,y+13],[x+10,y+5],[x+22,y+5],[x+24,y+14],[x+22,y+38],[x+4,y+38]],'#a4a99c');
+        box(t,x+4,y+41,20,3,'#858a80');box(t,x+6,y+7,14,4,'#87a65e');
     }
-    path(t,[[1700,1606],[1700,1664]],'#477f9c',34);
-    path(t,[[1700,1606],[1700,1664]],'#9ed4df',24);
+    path(t,[[1700,1602],[1700,1667]],'#3f7896',38);
+    path(t,[[1700,1602],[1700,1667]],'#a8e0e4',27);
+    // splash foam and stepping rocks around the basin
+    for(const [x,y] of [[1642,1690],[1658,1705],[1738,1708],[1760,1689],[1769,1657]]) EnvironmentArt.fitted(t,'rock',x,y,24,20);
+    for(let i=0;i<10;i++) ellipse(t,1700+Math.cos(i*0.6)*26,1669+Math.sin(i*0.6)*8,4,2,'#e8f8f1');
     solid(1620,1600,160,115);
     bench(1598,1700);lamp(1584,1675);
+    } else {solid(1620,1600,160,115);bench(1598,1700);lamp(1584,1675);}
     function drawWaterfall(now){
-        for(let i=0;i<7;i++){
-            const x=1689+i*4,y=1610+(now/65+i*11)%52;
-            box(ctx,x,y,2,10,i%2?'#d8f5ef':'#73b6ce');
+        if(paintedFalls){for(let i=0;i<6;i++){const x=1681+i*3,y=1604+(now/90+i*9)%42;box(ctx,x,y,1,4,'#d7f5ed99');}return;}
+        for(let i=0;i<8;i++){
+            const x=1687+i*4,y=1608+(now/65+i*11)%58;
+            box(ctx,x,y,2,11,i%2?'#e0f7ef':'#79bdd0');
         }
-        for(let i=0;i<9;i++){
-            const a=i*2.4, r=5+(now/160+i*3)%19;
-            ellipse(ctx,1700+Math.cos(a)*r,1668+Math.sin(a)*r*.35,3,1,'#e2f5ed');
+        for(let i=0;i<12;i++){
+            const a=i*2.15, r=6+(now/160+i*3)%22;
+            ellipse(ctx,1700+Math.cos(a)*r,1672+Math.sin(a)*r*.35,3,1,'#e7f8ef');
         }
     }
     // Low scenery has a small footprint; canopies are depth sorted like trees.
@@ -362,8 +494,8 @@
             && !objects.some(o=>Math.abs(x-(o.x+o.img.width/2))<r+o.img.width/2+5&&Math.abs(y-(o.y+o.img.height))<r+12)
             && !obstacles.some(o=>x+r>o.x&&x-r<o.x+o.w&&y+r>o.y&&y-r<o.y+o.h);
     }
-    for(let i=0;i<1150;i++){
-        const x=30+random()*(SIZE-60),y=50+random()*(SIZE-80),r=22;
+    for(const [i,[x,y]] of WorldLayout.plantingPoints(78).entries()){
+        const r=22;
         if(!clearScenery(x,y,r))continue;
         const img=i%13===0?log:shrubs[i%2];
         place(img,x-img.width/2,y-img.height);solid(x-10,y-9,20,10);
@@ -379,8 +511,7 @@
             box(g,x,y,2,5,'#f1dfbd');ellipse(g,x+1,y,4,3,c);box(g,x,y-1,2,1,'#f9e8ce');
         }
     });
-    for(let i=0;i<180;i++){
-        const x=35+random()*(SIZE-70),y=45+random()*(SIZE-90);
+    for(const [x,y] of WorldLayout.plantingPoints(110)){
         if(clearScenery(x,y,12))place(mushrooms,x-10,y-13);
     }
     // A picnic blanket on the west creek bank, away from the crossing.
@@ -404,7 +535,7 @@
             for(let k=0;k<7;k++)box(g,x-r/2+(k*13)%r,y-10+(k*7)%17,4,3,'#648c5844');
         }
     });
-    if(landscape)EnvironmentArt.replace(deepTree,'dark-oak');
+    if(landscape)EnvironmentArt.replace(deepTree,'oak');
     // Reserve a central passage; existing houses and farms stay outside this band.
     t.save();t.beginPath();t.rect(0,0,SIZE,SIZE);t.rect(1004,190,40,120);t.clip('evenodd');
     for(let y=0;y<225;y+=18){const w=300+(225-y)*1.6;ellipse(t,1024,y,w/2,45,'#41694d');}
@@ -449,7 +580,7 @@
             if(x>bridge.left-10&&x<bridge.right+10)continue;
             box(ctx,x,y+Math.sin(i*4)*12,7,1,'#c4e5e3');
         }
-        for(let i=0;i<3;i++){
+        for(let i=0;i<(paintedFalls?0:3);i++){
             const x=1350+Math.cos(now/4300+i*2.1)*57,y=1640+Math.sin(now/4300+i*2.1)*34;
             ellipse(ctx,x,y+3,9,2,'#c4e5e3');ellipse(ctx,x,y,6,4,'#f9e9bd');
             ellipse(ctx,x+4,y-4,3,3,'#fff4d3');box(ctx,x+7,y-4,3,2,'#da9b55');box(ctx,x+5,y-5,1,1,'#554b40');
@@ -466,8 +597,8 @@
     }
     const player={x:1024,y:1155,dir:0};
     try{const saved=JSON.parse(localStorage.getItem((Nature.demo?'togetherwood.demo.position.v1':'togetherwood.world.position.v1')));if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)&&saved.x>20&&saved.y>20&&saved.x<SIZE-20&&saved.y<SIZE-20)Object.assign(player,saved);}catch{}
-    function blocked(x,y){return (landscape&&LandscapeV14.blocked(x,y))||(marshWater(x,y)&&!marshIsland(x,y)&&!marshBridge(x,y))||Waterways.blocked(x,y)||(EnvironmentArt.style!=='legacy'&&[[125,1210,75,36],[280,1248,67,35],[540,1270,50,32]].some(([a,b,rx,ry])=>((x-a)/rx)**2+((y-b)/ry)**2<1))||x<18||y<18||x>SIZE-18||y>SIZE-18||obstacles.some(o=>x+6>o.x&&x-6<o.x+o.w&&y+3>o.y&&y-3<o.y+o.h);}
-    if(blocked(player.x,player.y))Object.assign(player,{x:1024,y:1155});
+    function blocked(x,y){return (landscape&&LandscapeV14.blocked(x,y))||(marshWater(x,y)&&!marshIsland(x,y)&&!marshBridge(x,y))||Waterways.blocked(x,y)||x<18||y<18||x>SIZE-18||y>SIZE-18||obstacles.some(o=>x+6>o.x&&x-6<o.x+o.w&&y+3>o.y&&y-3<o.y+o.h);}
+    if(blocked(player.x,player.y)){const origin={...player};let found=false;for(let r=4;r<=160&&!found;r+=4)for(let i=0;i<32;i++){const a=i*Math.PI/16,x=origin.x+Math.cos(a)*r,y=origin.y+Math.sin(a)*r;if(!blocked(x,y)){Object.assign(player,{x,y});found=true;break;}}if(!found)Object.assign(player,{x:1024,y:1155});}
     const mailboxSprite=sprite(25,32,g=>{box(g,10,15,5,16,"#79573e");box(g,2,5,21,15,"#75523d");box(g,3,3,19,14,"#c78d85");box(g,5,5,15,10,"#e3b2a1");box(g,8,8,9,2,"#79573e");box(g,20,0,2,10,"#b55751");box(g,15,0,7,4,"#b55751");});
     place(mailboxSprite,1028,1815);solid(1037,1837,8,10);
     const avatarImage=PixelActors.sheet(state);
@@ -529,7 +660,8 @@
             for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
                 const a=x+dx,b=y+dy;if(a<0||b<0||a>=n||b>=n)continue;
                 const next=id(a,b),[px,py]=point(next);
-                if(prev[next]!==-1||blocked(px,py))continue;
+                const [ox,oy]=point(k);
+                if(prev[next]!==-1||[.25,.5,.75,1].some(u=>blocked(ox+(px-ox)*u,oy+(py-oy)*u)))continue;
                 prev[next]=k;queue.push(next);
             }
         }
@@ -762,6 +894,6 @@
         ctx.restore();atmosphere(now,cx,cy);if(now-mapTime>180){mapTime=now;updateClimate();drawMap($('mini'),false);const near=[...locations].sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y));$('area').textContent=near[0].name; $('interact').innerHTML=near[0].name==='Your Home'&&Math.hypot(player.x-near[0].x,player.y-near[0].y)<85?'Enter home <small>E</small>':'Explore <small>E</small>'; if(atWoods())$('interact').innerHTML='Enter Deep Woods <small>E</small>'; const fruit=nearbyFruit();if(fruit&&!atWoods())$('interact').innerHTML=(fruit.drop?'Collect fruit':ripe(fruit.tree)?'Shake tree':'Inspect tree')+' <small>E</small>'; if(nearGarden())$('interact').textContent=Gardening.action(nearGarden().id)+' · E'; if(nearHouse()&&Story.data.finished)$('interact').textContent='Enter '+nearHouse().name+' · E'; if(nearShop())$('interact').innerHTML='Enter '+nearShop().name+' <small>E</small>'; if(nearMailbox())$('interact').innerHTML='Check mail <small>E</small>'; $('nearby').textContent='Nearby: '+near.slice(1,4).map(p=>p.name).join(' · '); if(!Story.data.finished&&Math.hypot(player.x-guide.x,player.y-guide.y)<55)$('interact').innerHTML='Talk to Finn <small>E</small>'; if(nearNeighbor())$('interact').textContent='Talk to '+nearNeighbor().name+' · E';if(atSwamp())$('interact').textContent=(Hannah.unlocked()?'Enter Shroomswamp':'Shroomswamp · Locked')+' · E';if(nearCelebration())$('interact').textContent='Community celebration · E'; $('interact').hidden=$('interact').textContent.trim()==='Explore E'; const objective=$('storyObjective'); objective.hidden=Story.data.finished; objective.textContent=Story.data.met?(guideReady?'Talk to Finn · ':'Follow Finn · ')+Story.stops[Story.data.step][0]:'Meet Finn at the village entrance';}
         requestAnimationFrame(frame);
     }
-    if(['localhost','127.0.0.1'].includes(location.hostname))window.worldV14={player,blocked,routeTo,locations,terrain,objects,landscape:LandscapeV14};
+    if(['localhost','127.0.0.1'].includes(location.hostname))window.worldV14={player,blocked,routeTo,locations,terrain,objects,obstacles,routes,landscape:LandscapeV14};
     requestAnimationFrame(frame);
 })();
