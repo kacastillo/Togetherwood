@@ -2,6 +2,8 @@
 (async () => {
     await EnvironmentArt.load();
     EnvironmentArt.controls();
+    const landscape=EnvironmentArt.style!=='legacy';
+    if(landscape){routes.push([[1455,1915],[1455,1980]]);await LandscapeV14.load();LandscapeV14.setup(routes);}
     // Pixel-art village prototype. Canvas coordinates are native pixels, scaled crisply.
     const canvas = $('world'), ctx = canvas.getContext('2d');
     const terrain = document.createElement('canvas');
@@ -195,6 +197,7 @@
     for(let i=0;i<19000;i++){const x=random()*SIZE,y=random()*SIZE;box(t,x,y,2,1,i%3?'#90af62':'#c5da91');if(i%29===0)flower(t,x,y,i%2?'#f0b6c4':'#fff1d5');}
     const grassPattern=EnvironmentArt.pattern(t,EnvironmentArt.config.ground);
     if(grassPattern){t.save();t.globalAlpha=.78;box(t,0,0,SIZE,SIZE,grassPattern);t.restore();}
+    if(landscape) LandscapeV14.base(t,EnvironmentArt);
     const wetlandReserve=(x,y)=>x>235&&x<650&&y<315;
     const marshWater=(x,y)=>((x-440)/175)**2+((y-155)/110)**2<1;
     const marshIsland=(x,y)=>((x-440)/64)**2+((y-108)/46)**2<1;
@@ -215,23 +218,10 @@
             ellipse(t,p.x,p.y,60,30,'#b9cf8b');
         }
     }
-    // Mountain foothills on unused map edges: layered rock sprites and a protected base.
-    if(EnvironmentArt.style!=='legacy'){
-        for(const [left,top,width,height] of [[1500,25,500,195],[20,1530,105,300],[1900,1510,128,420]]){
-            for(let row=0;row<3;row++){
-                const y=top+row*height/4;
-                for(let x=left+row*13;x<left+width-30;x+=48){
-                    const h=64+Math.round(24*Math.sin(x*.037+row));
-                    EnvironmentArt.fitted(t,'rock',x,y,78,h);
-                    if(row===2)EnvironmentArt.fitted(t,'bush',x+12,y+h-15,44,29);
-                }
-            }
-            solid(left,top,width,height);
-        }
-    }
     // Roads are painted after grass patches so plots never erase the road.
     for(const r of routes)path(t,r,'#c1ac7c',39);
     for(const r of routes)path(t,r,EnvironmentArt.pattern(t,EnvironmentArt.config.road)||'#e8d4a5',33);
+    if(landscape) LandscapeV14.features(t,EnvironmentArt);
     for(const p of locations.filter(p=>['house','shop','farm'].includes(p.kind))){
         // Keep the full width of the front approach clear.
         fence(p.x-70,p.y+30,44);fence(p.x+26,p.y+30,44);
@@ -310,7 +300,7 @@
     const orchard = [[885,1680],[1065,1670],[1100,1810],[875,1830],[570,1500],[560,1570]];
     for (let i = 0; i < orchard.length; i++) {
         const [x,y] = orchard[i];
-        if (onPath(x,y,48) || overlapsBuilding(x-28,y-69,56,76,12)) continue;
+        if ((landscape&&LandscapeV14.reserved(x,y,15)) || onPath(x,y,48) || overlapsBuilding(x-28,y-69,56,76,12)) continue;
         const type = i % 3, id = 'orchard-'+i;
         const obj = { img: trees[1], x:x-28, y:y-69, fruit:true, id, type, baseX:x, baseY:y, shake:0 };
         objects.push(obj); fruitTrees.push(obj); solid(x-12,y-17,24,18);
@@ -323,7 +313,7 @@
         box(g,x-2,y-2,2,2,'#fff5df'); box(g,x,y-5,2,2,'#567b45');
         if(type===0){box(g,x-4,y,2,3,color);box(g,x+3,y,2,3,color);}
     }
-    for(let j=0;j<1500;j++){const x=30+random()*(SIZE-60),y=65+random()*(SIZE-100);if((x>835&&x<1205&&y>945&&y<1215)||wetlandReserve(x,y)||(y<245&&Math.abs(x-1024)<335)||Waterways.distance(x,y)<80||(x>1320&&x<1790&&y>1580&&y<1770)||(x>245&&x<385&&y>1350&&y<1505)||fruitTrees.some(f=>Math.hypot(x-f.baseX,y-f.baseY)<55)||locations.some(p=>Math.hypot(x-p.x,y-p.y)<145)||onPath(x,y,48)||overlapsBuilding(x-28,y-69,56,76,12)||obstacles.some(o=>Math.abs(x-o.x)<48&&Math.abs(y-o.y)<48))continue;const img=canopyVariants[Math.floor(random()*canopyVariants.length)];if(overlapsBuilding(x-img.width/2,y-img.height+7,img.width,img.height,12))continue;place(img,x-img.width/2,y-img.height+7);solid(x-12,y-17,24,18);}
+    for(let j=0;j<1500;j++){const x=30+random()*(SIZE-60),y=65+random()*(SIZE-100);if((landscape&&LandscapeV14.reserved(x,y,18))||(x>835&&x<1205&&y>945&&y<1215)||wetlandReserve(x,y)||(y<245&&Math.abs(x-1024)<335)||Waterways.distance(x,y)<80||(x>1320&&x<1790&&y>1580&&y<1770)||(x>245&&x<385&&y>1350&&y<1505)||fruitTrees.some(f=>Math.hypot(x-f.baseX,y-f.baseY)<55)||locations.some(p=>Math.hypot(x-p.x,y-p.y)<145)||onPath(x,y,48)||overlapsBuilding(x-28,y-69,56,76,12)||obstacles.some(o=>Math.abs(x-o.x)<48&&Math.abs(y-o.y)<48))continue;const img=canopyVariants[Math.floor(random()*canopyVariants.length)];if(overlapsBuilding(x-img.width/2,y-img.height+7,img.width,img.height,12))continue;place(img,x-img.width/2,y-img.height+7);solid(x-12,y-17,24,18);}
     // Waterfall overlook: a separate rocky pool, east of the fishing pond.
     const falls = {x:1700,y:1680};
     ellipse(t,1700,1661,87,61,'#698d56');
@@ -366,7 +356,7 @@
         ellipse(g,35,12,2,3,'#a77e55');box(g,12,4,10,3,'#87a65e');
     });
     function clearScenery(x,y,r){
-        return !wetlandReserve(x,y) && !(y<260&&Math.abs(x-1024)<350) && Waterways.distance(x,y)>r+40 && !onPath(x,y,r+24) && !(x>1320&&x<1785&&y>1580&&y<1765)
+        return !(landscape&&LandscapeV14.reserved(x,y,r)) && !wetlandReserve(x,y) && !(y<260&&Math.abs(x-1024)<350) && Waterways.distance(x,y)>r+40 && !onPath(x,y,r+24) && !(x>1320&&x<1785&&y>1580&&y<1765)
             && !locations.some(p=>Math.hypot(x-p.x,y-p.y)<80+r)
             && !overlapsBuilding(x-r,y-r*2,r*2,r*2,10)
             && !objects.some(o=>Math.abs(x-(o.x+o.img.width/2))<r+o.img.width/2+5&&Math.abs(y-(o.y+o.img.height))<r+12)
@@ -414,6 +404,7 @@
             for(let k=0;k<7;k++)box(g,x-r/2+(k*13)%r,y-10+(k*7)%17,4,3,'#648c5844');
         }
     });
+    if(landscape)EnvironmentArt.replace(deepTree,'dark-oak');
     // Reserve a central passage; existing houses and farms stay outside this band.
     t.save();t.beginPath();t.rect(0,0,SIZE,SIZE);t.rect(1004,190,40,120);t.clip('evenodd');
     for(let y=0;y<225;y+=18){const w=300+(225-y)*1.6;ellipse(t,1024,y,w/2,45,'#41694d');}
@@ -475,7 +466,7 @@
     }
     const player={x:1024,y:1155,dir:0};
     try{const saved=JSON.parse(localStorage.getItem((Nature.demo?'togetherwood.demo.position.v1':'togetherwood.world.position.v1')));if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)&&saved.x>20&&saved.y>20&&saved.x<SIZE-20&&saved.y<SIZE-20)Object.assign(player,saved);}catch{}
-    function blocked(x,y){return (marshWater(x,y)&&!marshIsland(x,y)&&!marshBridge(x,y))||Waterways.blocked(x,y)||(EnvironmentArt.style!=='legacy'&&[[125,1210,75,36],[280,1248,67,35],[540,1270,50,32]].some(([a,b,rx,ry])=>((x-a)/rx)**2+((y-b)/ry)**2<1))||x<18||y<18||x>SIZE-18||y>SIZE-18||obstacles.some(o=>x+6>o.x&&x-6<o.x+o.w&&y+3>o.y&&y-3<o.y+o.h);}
+    function blocked(x,y){return (landscape&&LandscapeV14.blocked(x,y))||(marshWater(x,y)&&!marshIsland(x,y)&&!marshBridge(x,y))||Waterways.blocked(x,y)||(EnvironmentArt.style!=='legacy'&&[[125,1210,75,36],[280,1248,67,35],[540,1270,50,32]].some(([a,b,rx,ry])=>((x-a)/rx)**2+((y-b)/ry)**2<1))||x<18||y<18||x>SIZE-18||y>SIZE-18||obstacles.some(o=>x+6>o.x&&x-6<o.x+o.w&&y+3>o.y&&y-3<o.y+o.h);}
     if(blocked(player.x,player.y))Object.assign(player,{x:1024,y:1155});
     const mailboxSprite=sprite(25,32,g=>{box(g,10,15,5,16,"#79573e");box(g,2,5,21,15,"#75523d");box(g,3,3,19,14,"#c78d85");box(g,5,5,15,10,"#e3b2a1");box(g,8,8,9,2,"#79573e");box(g,20,0,2,10,"#b55751");box(g,15,0,7,4,"#b55751");});
     place(mailboxSprite,1028,1815);solid(1037,1837,8,10);
@@ -754,6 +745,7 @@
         cameraX+=(player.x-cameraX)*Math.min(1,dt*9);cameraY+=(player.y-cameraY)*Math.min(1,dt*9);const cx=Math.round(Math.max(0,Math.min(SIZE-canvas.width,cameraX-canvas.width/2))),cy=Math.round(Math.max(0,Math.min(SIZE-canvas.height,cameraY-canvas.height/2)));
         ctx.clearRect(0,0,canvas.width,canvas.height);const snow=Climate.current().weather==='Snow'; if(snow&&!snowyTerrain)snowyTerrain=SnowArt.ground(terrain);ctx.drawImage(snow?snowyTerrain:terrain,cx,cy,canvas.width,canvas.height,0,0,canvas.width,canvas.height);ctx.save();ctx.translate(-cx,-cy);
         drawWaterfall(now);
+        if(landscape) LandscapeV14.waterFX(ctx,now);
         drawWaterLife(now);
         if(Community.data.completed.maple)for(let i=0;i<12;i++)flower(ctx,390+i*5,1475+Math.sin(i)*5,'#edc77e');
         if(Community.pendingCelebrations().length){for(let i=0;i<7;i++){const x=994+i*10,y=1122+Math.sin(i+now/350)*3;box(ctx,x,y,5,5,['#e5b0c2','#e9cc7f','#a9c6a0'][i%3]);}}
@@ -770,5 +762,6 @@
         ctx.restore();atmosphere(now,cx,cy);if(now-mapTime>180){mapTime=now;updateClimate();drawMap($('mini'),false);const near=[...locations].sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y));$('area').textContent=near[0].name; $('interact').innerHTML=near[0].name==='Your Home'&&Math.hypot(player.x-near[0].x,player.y-near[0].y)<85?'Enter home <small>E</small>':'Explore <small>E</small>'; if(atWoods())$('interact').innerHTML='Enter Deep Woods <small>E</small>'; const fruit=nearbyFruit();if(fruit&&!atWoods())$('interact').innerHTML=(fruit.drop?'Collect fruit':ripe(fruit.tree)?'Shake tree':'Inspect tree')+' <small>E</small>'; if(nearGarden())$('interact').textContent=Gardening.action(nearGarden().id)+' · E'; if(nearHouse()&&Story.data.finished)$('interact').textContent='Enter '+nearHouse().name+' · E'; if(nearShop())$('interact').innerHTML='Enter '+nearShop().name+' <small>E</small>'; if(nearMailbox())$('interact').innerHTML='Check mail <small>E</small>'; $('nearby').textContent='Nearby: '+near.slice(1,4).map(p=>p.name).join(' · '); if(!Story.data.finished&&Math.hypot(player.x-guide.x,player.y-guide.y)<55)$('interact').innerHTML='Talk to Finn <small>E</small>'; if(nearNeighbor())$('interact').textContent='Talk to '+nearNeighbor().name+' · E';if(atSwamp())$('interact').textContent=(Hannah.unlocked()?'Enter Shroomswamp':'Shroomswamp · Locked')+' · E';if(nearCelebration())$('interact').textContent='Community celebration · E'; $('interact').hidden=$('interact').textContent.trim()==='Explore E'; const objective=$('storyObjective'); objective.hidden=Story.data.finished; objective.textContent=Story.data.met?(guideReady?'Talk to Finn · ':'Follow Finn · ')+Story.stops[Story.data.step][0]:'Meet Finn at the village entrance';}
         requestAnimationFrame(frame);
     }
+    if(['localhost','127.0.0.1'].includes(location.hostname))window.worldV14={player,blocked,routeTo,locations,terrain,objects,landscape:LandscapeV14};
     requestAnimationFrame(frame);
 })();
