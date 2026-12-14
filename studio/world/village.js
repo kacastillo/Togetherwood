@@ -26,7 +26,7 @@ const locations = [
     { name: "Poppy's House", x: 1810, y: 550, kind: 'house', color: '#c28477' },
     { name: "Luna's House", x: 1810, y: 1050, kind: 'house', color: '#a4a0c9' }
 ];
-locations.push({ name: 'Willow Falls', x: 1700, y: 1680, kind: 'waterfall', color: '#78b7cd' });
+locations.push({ name: 'Willow Falls', x: 1646, y: 660, kind: 'waterfall', color: '#78b7cd' });
 locations.push({ name: 'Fernbrook Bridge', x: 420, y: 1250, kind: 'bridge', color: '#bc9765' });
 const villagers = [
     ['Maple', 'Rabbit', 0, 1, 650, 1160], ['Oliver', 'Human', 2, 5, 815, 815],

@@ -171,7 +171,7 @@
     }
     function cottage(p) {
         if (p.kind === 'shop') return storefront(p);
-        const shop=p.kind==='shop', w=shop?142:(EnvironmentArt.style==='legacy'?106:150), h=shop?116:(EnvironmentArt.style==='legacy'?100:142);
+        const shop=p.kind==='shop', w=shop?142:(EnvironmentArt.style==='legacy'?106:p.x===440?176:p.x>=1800?190:238), h=shop?116:(EnvironmentArt.style==='legacy'?100:158);
         const image=sprite(w,h,g=>{
             ellipse(g,w/2,h-7,w/2-3,7,'#547a4866');
             box(g,10,41,w-20,h-49,'#624c46'); box(g,13,43,w-26,h-53,'#ebd3a3');
@@ -191,7 +191,8 @@
         place(image,p.x-w/2,p.y-h+15);
         objects[objects.length-1].snowRoof=true;
         buildingBounds.push({x:p.x-w/2,y:p.y-h+15,w,h});
-        solid(p.x-w/2+9,p.y-h+55,w-18,h-41);
+        // Ground footprint, not the overhanging roof. Preserve doorstep clearance.
+        solid(p.x-w/2+18,p.y-48,w-36,62);
     }
     function fence(x,y,w) {
         if(!safeDecoration(x,y,w,12))return;
@@ -253,7 +254,7 @@
     path(t,Waterways.creek,'#85877b',58);
     path(t,Waterways.creek,'#b7d9ce',53);
     path(t,Waterways.creek,'#167e9e',50);
-    path(t,Waterways.creek,EnvironmentArt.pattern(t,'v24-water')||'#239db0',44);
+    path(t,Waterways.creek,EnvironmentArt.pattern(t,'v26-water')||'#239db0',44);
     for(const [x,y] of [[55,1170],[145,1185],[240,1207],[300,1284],[510,1219],[557,1303]]){
         if(!protectedRoute(x,y,16))EnvironmentArt.fitted(t,'rock',x-9,y-9,18,18);
     }
@@ -281,8 +282,7 @@
     for(let i=0;i<700;i++){const x=260+random()*360,y=40+random()*230;if(marshWater(x,y)&&!marshIsland(x,y)&&!marshBridge(x,y))box(t,x,y,3+random()*7,1,i%2?'#68988a':'#3b6b61');}
     ellipse(t,440,108,64,46,'#798d58');ellipse(t,440,108,59,41,'#8c9d64');
     path(t,[[520,300],[440,270]],'#758a59',31);path(t,[[520,300],[440,270]],'#aaa77a',20);
-    box(t,420,132,40,145,'#5f4b39');for(let y=134;y<277;y+=6){box(t,423,y,34,5,'#ad8960');box(t,424,y,32,1,'#d0ad78');}
-    for(const x of [420,457]){box(t,x,132,3,145,'#63533e');for(let y=136;y<277;y+=23)box(t,x-1,y,5,5,'#cfb27e');}
+    t.save();t.translate(440,204.5);t.rotate(Math.PI/2);LandscapeV14.illustrated(t,'deck',-72.5,-20,145,40);t.restore();
     for(let i=0;i<110;i++){const x=250+random()*380,y=35+random()*263;if(marshBridge(x,y)||marshIsland(x,y)||onMarshTrail(x,y))continue;if(marshWater(x,y)){ellipse(t,x,y,5,3,'#78965e');box(t,x,y,2,1,'#c2bd84');}else {box(t,x,y,2,4,'#54764d');if(i%3===0){box(t,x-1,y-3,3,4,'#f0c68e');ellipse(t,x,y-4,5,3,i%2?'#b97999':'#bb805e');}}}
     function onMarshTrail(x,y){return y>=240&&y<=320&&x>=410&&x<=550;}
     // Connected civic courtyard; the same stone texture is used throughout the district.
@@ -343,7 +343,7 @@
             && !wetlandReserve(baseX,baseY)
             && Waterways.distance(baseX,baseY) > 80
             && !fruitTrees.some(f=>Math.hypot(baseX-f.baseX,baseY-f.baseY)<58)
-            && !locations.some(p=>Math.hypot(baseX-p.x,baseY-p.y)<150)
+            && !locations.some(p=>Math.hypot(baseX-p.x,baseY-p.y)<100)
             && !onPath(baseX,baseY,Math.max(48,img.width/2+22))
             && !overlapsBuilding(baseX-img.width/2,baseY-img.height+7,img.width,img.height,12)
             && !obstacles.some(o=>Math.abs(baseX-(o.x+o.w/2))<46&&Math.abs(baseY-(o.y+o.h/2))<44)
@@ -351,7 +351,7 @@
     }
     function placeCuratedTree(baseX, baseY, kind = 'broad', scale = 1) {
         const family = treeFamilies[kind] || treeFamilies.broad;
-        const img = scaledTree(family, kind==='pine' ? 1.25 : kind==='blossom' ? 1.10 : 1.18);
+        const img = scaledTree(family, (kind==='pine' ? 1.28 : kind==='blossom' ? 1.12 : 1.24)*Math.max(.92,Math.min(1.08,scale)));
         if (!canopyVariants.includes(img)) canopyVariants.push(img);
         if (!canPlaceTree(baseX, baseY, img)) return false;
         place(img, baseX - img.width / 2, baseY - img.height + 7);
@@ -404,7 +404,26 @@
         add([[824, 922], [1214, 926], [846, 1222], [1202, 1228]], 'blossom', [0.96, 1.0]);
         // Harbor and southern shore.
         add([[1320, 1870], [1448, 1864], [1568, 1892], [1686, 1908]], 'broad', [0.98, 1.02]);
-        for (const [x, y, kind, scale] of plan) placeCuratedTree(x, y, kind, scale);
+        // Staggered groves in open districts, not a uniform scatter across roads.
+        for(const [cx,cy,kind] of [[300,600,'broad'],[740,690,'amber'],[1350,850,'broad'],[680,1280,'blossom'],[950,1360,'broad'],[1250,1390,'amber'],[240,1730,'pine'],[720,1800,'broad'],[1880,1420,'pine'],[780,220,'pine']]) {
+            add([[cx-64,cy-44],[cx+8,cy-52],[cx+68,cy-28],[cx-34,cy+35],[cx+40,cy+45]],kind,[.96,1.04,1]);
+        }
+        // Woodland pockets occupy the interiors of blocks, leaving plazas and doorways open.
+        for(const [cx,cy,rx,ry,kind] of [[170,365,95,120,'pine'],[710,175,120,80,'pine'],[1120,465,100,76,'broad'],[300,750,100,64,'amber'],[695,650,125,85,'broad'],[930,650,75,70,'pine'],[1380,650,95,65,'broad'],[1930,325,75,110,'pine'],[1850,1320,110,80,'pine'],[660,1270,115,92,'broad'],[250,1390,110,110,'amber'],[760,1570,115,80,'pine'],[270,1860,120,90,'broad'],[690,1930,125,65,'pine'],[1400,1840,105,75,'broad'],[1910,1830,75,100,'pine']]){
+            for(let dy=-ry;dy<=ry;dy+=64)for(let dx=-rx;dx<=rx;dx+=66){
+                const ox=dx+(Math.round(dy/64)%2)*20;
+                if((ox/rx)**2+(dy/ry)**2<=1)add([[cx+ox,cy+dy]],kind,[1]);
+            }
+        }
+        for (const [x, y, kind, scale] of plan) if(placeCuratedTree(x, y, kind, scale)) {
+            // Ground planting at the roots integrates the canopy with the meadow.
+            for(const side of [-1,1]){
+                const px=x+side*25,py=y+5;
+                if(!safeDecoration(px-9,py-7,18,14)||Waterways.distance(px,py)<40)continue;
+                EnvironmentArt.fitted(t,'bush',px-10,py-13,20,15);
+                for(let j=0;j<3;j++)flower(t,px-8+j*7,py+3,['#efe3ac','#e9b4c4','#d8e2b4'][j]);
+            }
+        }
     }
     function sign(x, y) {
         if(!safeDecoration(x-3,y-5,6,6))return;
@@ -443,38 +462,9 @@
         if(type===0){box(g,x-4,y,2,3,color);box(g,x+3,y,2,3,color);}
     }
     paintCuratedForest();
-    // Illustrated cascading rock basin. Existing paths and collision remain intact.
-    const falls = {x:1700,y:1680};
-    const paintedFalls=LandscapeV14.illustrated(t,'falls',1620,1612,150,103);
-    if(!paintedFalls){
-    ellipse(t,1700,1661,96,68,'#6b8d58');
-    ellipse(t,1700,1680,84,47,'#4b84a0');ellipse(t,1700,1680,74,39,'#98d9df');
-    // Rocky cliff face with shaded ledges, moss, and a falling stream.
-    for(let i=0;i<8;i++){
-        const x=1618+i*20,y=1604+(i%2)*7;
-        polygon(t,[[x,y+12],[x+6,y],[x+23,y],[x+28,y+12],[x+26,y+63],[x+2,y+63]],'#5f655f');
-        polygon(t,[[x+3,y+13],[x+10,y+5],[x+22,y+5],[x+24,y+14],[x+22,y+38],[x+4,y+38]],'#a4a99c');
-        box(t,x+4,y+41,20,3,'#858a80');box(t,x+6,y+7,14,4,'#87a65e');
-    }
-    path(t,[[1700,1602],[1700,1667]],'#3f7896',38);
-    path(t,[[1700,1602],[1700,1667]],'#a8e0e4',27);
-    // splash foam and stepping rocks around the basin
-    for(const [x,y] of [[1642,1690],[1658,1705],[1738,1708],[1760,1689],[1769,1657]]) EnvironmentArt.fitted(t,'rock',x,y,24,20);
-    for(let i=0;i<10;i++) ellipse(t,1700+Math.cos(i*0.6)*26,1669+Math.sin(i*0.6)*8,4,2,'#e8f8f1');
-    solid(1620,1600,160,115);
-    bench(1598,1700);lamp(1584,1675);
-    } else {solid(1620,1600,160,115);bench(1598,1700);lamp(1584,1675);}
-    function drawWaterfall(now){
-        if(paintedFalls)return;
-        for(let i=0;i<8;i++){
-            const x=1687+i*4,y=1608+(now/65+i*11)%58;
-            box(ctx,x,y,2,11,i%2?'#e0f7ef':'#79bdd0');
-        }
-        for(let i=0;i<12;i++){
-            const a=i*2.15, r=6+(now/160+i*3)%22;
-            ellipse(ctx,1700+Math.cos(a)*r,1672+Math.sin(a)*r*.35,3,1,'#e7f8ef');
-        }
-    }
+    // Willow Falls now belongs to the river itself; no standalone scene crop.
+    const paintedFalls=true;
+    function drawWaterfall(now){} // LandscapeV14.waterFX animates the actual cliff crossings.
     // Low scenery has a small footprint; canopies are depth sorted like trees.
     const shrubs = [false,true].map(bloom=>sprite(34,25,g=>{
         ellipse(g,17,22,16,3,'#557b4a66');
@@ -503,6 +493,16 @@
         if(!clearScenery(x,y,r))continue;
         const img=i%13===0?log:shrubs[i%2];
         place(img,x-img.width/2,y-img.height);solid(x-10,y-9,20,10);
+    }
+    // Small woodland-floor compositions fill interstitial spaces without blocking movement.
+    for(let y=64;y<SIZE-60;y+=44)for(let x=56;x<SIZE-60;x+=48){
+        const h=(Math.imul(x+WorldLayout.seed,73856093)^Math.imul(y,19349663))>>>0;
+        const px=x+(h%19)-9,py=y+((h>>>8)%17)-8;
+        if(!clearScenery(px,py,12)||!safeDecoration(px-10,py-8,20,16))continue;
+        if(h%5===0)EnvironmentArt.fitted(t,'rock',px-8,py-6,16,12);
+        else if(h%5===1)EnvironmentArt.fitted(t,'stump',px-10,py-12,20,16);
+        else if(h%5===2)EnvironmentArt.fitted(t,'bush',px-12,py-12,24,18);
+        else for(let k=0;k<3;k++)flower(t,px-7+k*5,py+(k%2)*4,['#e9d69a','#f0c0cb','#d5e6b2'][k]);
     }
     // Place extra benches beside paths, without obstructing travel.
     for(const p of locations){
@@ -882,6 +882,18 @@
         ctx.clearRect(0,0,canvas.width,canvas.height);const snow=Climate.current().weather==='Snow'; if(snow&&!snowyTerrain)snowyTerrain=SnowArt.ground(terrain);ctx.drawImage(snow?snowyTerrain:terrain,cx,cy,canvas.width,canvas.height,0,0,canvas.width,canvas.height);ctx.save();ctx.translate(-cx,-cy);
         drawWaterfall(now);
         if(landscape) LandscapeV14.waterFX(ctx,now);
+        for(let i=1;i<Waterways.creek.length;i++){
+            const a=Waterways.creek[i-1],b=Waterways.creek[i];
+            for(let j=0;j<3;j++){const u=(now/7000+j/3+i*.13)%1,x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u+((j%3)-1)*8;
+                if(x>bridge.left-10&&x<bridge.right+10)continue;
+                box(ctx,x,y,5+2*(j%2),1,'#c2eee699');
+            }
+        }
+        // Reflections in the open central water, away from the illustrated dock and banks.
+        if(landscape)for(let i=0;i<8;i++){
+            const phase=(now/2400+i*.137)%1,x=1290+(i*17)%110+phase*5,y=1610+(i*13)%55;
+            const alpha=Math.sin(phase*Math.PI)*.48;ctx.save();ctx.globalAlpha=alpha;box(ctx,x,y,4+Math.floor(phase*8),1,'#d4f5ef');ctx.restore();
+        }
         drawWaterLife(now);
         if(Community.data.completed.maple)for(let i=0;i<12;i++)flower(ctx,390+i*5,1475+Math.sin(i)*5,'#edc77e');
         if(Community.pendingCelebrations().length){for(let i=0;i<7;i++){const x=994+i*10,y=1122+Math.sin(i+now/350)*3;box(ctx,x,y,5,5,['#e5b0c2','#e9cc7f','#a9c6a0'][i%3]);}}
