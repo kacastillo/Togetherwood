@@ -3,7 +3,7 @@
     const landscape=true;
     const loadImage=src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('Missing map asset: '+src));img.src=src;});
     const artSelect=document.getElementById('worldArt');if(artSelect){artSelect.replaceChildren(new Option('Custom Woodland','custom'));artSelect.disabled=true;}
-    const [ground,...loaded]=await Promise.all([loadImage('custom-map/ground.png'),...Array.from(new Set(CustomWorld.layout.objects.map(o=>o.asset))).map(async k=>[k,await loadImage('custom-map/assets/'+k+'.png')])]);
+    const [ground,...loaded]=await Promise.all([loadImage('custom-map/ground.png?v=39'),...Array.from(new Set(CustomWorld.layout.objects.map(o=>o.asset))).map(async k=>[k,await loadImage('custom-map/assets/'+k+'.png')])]);
     const images=Object.fromEntries(loaded);
 
     // Pixel-art village prototype. Canvas coordinates are native pixels, scaled crisply.
