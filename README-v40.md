@@ -1,0 +1,6 @@
+# Togetherwood v40 — Approved illustrated world
+Apply over v39 on world-building. Stop the dev server, back up local changes, unzip into project root, run npm run studio, open /world/ and hard refresh. The map title reads Togetherwood v40.
+
+The approved illustration is included byte-for-byte as custom-map/approved-map.png. Its 4:3 proportions are preserved inside the legacy 2048-square coordinate system. No previous scenery sprites are rendered. Collision corridors are manually traced separately; 32 remapped location points are connected under the conservative offline mask test. Existing world script retains character, dialogue, shop/interior routes, tutorial and weather interfaces; new position storage avoids old coordinates. Two market stalls serve as the salon and witch cottage interaction points; the other building identities are assigned from the illustration. Existing orchard shaking and visual crop changes are not implemented with the baked artwork. Some older scenic destinations have been reassigned or omitted. No separate foreground occlusion layer is included. Visual walkability is approximate and browser playthrough is not verified. The test file replaces the previous layout-specific tests. No changes to interiors or Dark Woods files.
+
+Test: node --test tests/custom-main-world.test.cjs
