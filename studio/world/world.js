@@ -3,7 +3,7 @@
     const landscape=true;
     const loadImage=src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('Missing map asset: '+src));img.src=src;});
     const artSelect=document.getElementById('worldArt');if(artSelect){artSelect.replaceChildren(new Option('Custom Woodland','custom'));artSelect.disabled=true;}
-    const [ground,...loaded]=await Promise.all([loadImage('custom-map/approved-map.png?v=40'),...Array.from(new Set(CustomWorld.layout.objects.map(o=>o.asset))).map(async k=>[k,await loadImage('custom-map/assets/'+k+'.png')])]);
+    const [ground,...loaded]=await Promise.all([loadImage('custom-map/approved-map.png?v=43'),...Array.from(new Set(CustomWorld.layout.objects.map(o=>o.asset))).map(async k=>[k,await loadImage('custom-map/assets/'+k+'.png')])]);
     const images=Object.fromEntries(loaded);
 
     // Pixel-art village prototype. Canvas coordinates are native pixels, scaled crisply.
@@ -77,9 +77,11 @@
     const activeActor=a=>!a.stationary||!Hannah.unlocked();
     // Footprint separation, allowing actors already overlapping to move apart.
     function actorBlocked(actor,x,y){
+        // Narrow crossings must not be sealed by a stationary or passing villager.
+        if(CustomWorld.crossings.some(c=>{const [l,t,r,b]=c.deck;return x>=l&&x<r&&y>=t&&y<b;}))return false;
         return [player,...actors].some(other=>other!==actor && activeActor(other) && !(other.stationary&&!Story.data.finished) &&
-            Math.hypot((x-other.x)/17,(y-other.y)/10)<1 &&
-            Math.hypot((x-other.x)/17,(y-other.y)/10)<Math.hypot((actor.x-other.x)/17,(actor.y-other.y)/10));
+            Math.hypot((x-other.x)/10,(y-other.y)/6)<1 &&
+            Math.hypot((x-other.x)/10,(y-other.y)/6)<Math.hypot((actor.x-other.x)/10,(actor.y-other.y)/6));
     }
     function actorStep(actor,x,y){
         if(!blocked(x,y)&&!actorBlocked(actor,x,y)){actor.x=x;actor.y=y;return true;}
@@ -311,7 +313,7 @@
     updateClimate();
     let last=performance.now(), mapTime=0, cameraX=player.x, cameraY=player.y;
     let snowyTerrain;
-    function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden&&!document.querySelector('dialog[open]'))Climate.advance(dt);const dx=Number(keys.has('right'))-Number(keys.has('left')),dy=Number(keys.has('down'))-Number(keys.has('up'));const moving=!!(dx||dy);const px=player.x,py=player.y;if(moving&&!document.querySelector('dialog[open]')){const speed=95*dt/(Math.hypot(dx,dy)||1);if(!blocked(player.x+dx*speed,player.y)&&!actorBlocked(player,player.x+dx*speed,player.y))player.x+=dx*speed;if(!blocked(player.x,player.y+dy*speed)&&!actorBlocked(player,player.x,player.y+dy*speed))player.y+=dy*speed;}
+    function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden&&!document.querySelector('dialog[open]'))Climate.advance(dt);const dx=Number(keys.has('right'))-Number(keys.has('left')),dy=Number(keys.has('down'))-Number(keys.has('up'));const moving=!!(dx||dy);const px=player.x,py=player.y;if(moving&&!document.querySelector('dialog[open]')){const speed=95*dt/(Math.hypot(dx,dy)||1);const steps=Math.max(1,Math.ceil(speed/1));for(let i=0;i<steps;i++){const sx=dx*speed/steps,sy=dy*speed/steps;if(!blocked(player.x+sx,player.y)&&!actorBlocked(player,player.x+sx,player.y))player.x+=sx;if(!blocked(player.x,player.y+sy)&&!actorBlocked(player,player.x,player.y+sy))player.y+=sy;}}
         PixelActors.track(player,px,py);
         guideTick(dt);
         if (Story.data.finished && !document.querySelector('dialog[open]')) {
