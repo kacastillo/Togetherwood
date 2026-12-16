@@ -1,0 +1,35 @@
+// Expanded market district, in reference-image coordinates (1408 × 1056).
+const ExpandedPlaza = (() => {
+    const W=1408,H=1056;
+    const walk=[[[620,0],[786,0],[786,244],[842,278],[960,265],[1010,305],[1060,455],[1198,463],[1280,505],[1350,550],[1350,590],[1190,590],[1120,661],[1100,740],[1040,789],[395,789],[310,750],[292,665],[205,591],[170,530],[188,465],[280,420],[450,425],[470,300],[560,278],[620,244]],[[632,790],[776,790],[776,988],[755,1056],[648,1056],[632,988]],[[620,180],[790,180],[790,300],[620,300]]];
+    const solid=[[[620,375],[673,357],[746,374],[784,433],[785,504],[815,545],[786,579],[624,579],[594,548],[614,502]],[[270,500],[334,475],[420,484],[454,530],[452,590],[408,624],[322,624],[276,581]],[[979,478],[1040,466],[1101,495],[1120,561],[1095,613],[986,613],[965,559]],[[478,665],[602,665],[620,759],[478,759]],[[805,665],[943,665],[965,760],[805,760]],[[490,315],[650,315],[650,356],[490,356]],[[766,315],[916,315],[916,356],[766,356]],[[570,176],[630,176],[630,250],[570,250]],[[778,176],[838,176],[838,250],[778,250]],[[547,441],[600,441],[605,485],[547,485]],[[798,441],[861,441],[861,485],[798,485]],[[650,560],[756,560],[756,602],[650,602]],[[548,600],[631,600],[631,644],[548,644]],[[780,600],[861,600],[861,644],[780,644]]];
+    const sites=[{name:'Return to village',x:705,y:1011,back:true},{name:'Restaurant',x:197,y:471,shop:true},{name:'Nursery',x:375,y:430,shop:true},{name:'Adventure Guild',x:1061,y:465,plaza:true},{name:'Grocery',x:1240,y:548,shop:true},{name:'General Store',x:317,y:727,shop:true},{name:'Petal & Fern Salon',x:1089,y:739,plaza:true},{name:'Thread & Thistle',x:635,y:708,plaza:true},{name:'Market provisions',x:790,y:708,shop:'Grocery'},{name:'North arch',x:704,y:273,back:true}];
+    const parts=[{foot:250,poly:[[571,250],[571,110],[624,85],[658,57],[751,57],[786,85],[836,110],[836,250],[778,250],[778,151],[746,128],[665,128],[630,151],[630,250]]},{foot:552,poly:[[604,465],[618,399],[652,374],[699,359],[748,373],[788,410],[795,465],[775,503],[725,519],[650,510]]}];
+    function inside(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i],[u,v]=p[j];if((b>y)!==(v>y)&&x<(u-a)*(y-b)/(v-b)+a)c=!c;}return c;}
+    function blocked(x,y){return [[0,0],[-6,0],[6,0],[0,-4],[0,4]].some(([dx,dy])=>!walk.some(p=>inside(x+dx,y+dy,p))||solid.some(p=>inside(x+dx,y+dy,p)));}
+    function near(p){return Math.hypot(p.x-1037,p.y-1093)<45;}
+    let dialog,raf=0;
+    function open({avatar,save,clear}){
+        if(dialog?.open)return;
+        clear();save();
+        dialog=document.createElement('dialog');dialog.style.cssText='width:min(96vw,1200px);max-width:96vw;max-height:96vh;padding:10px;background:#fff5df;color:#594638;border:2px solid #b79a70;border-radius:14px';
+        dialog.innerHTML='<header style="display:flex;justify-content:space-between;align-items:center;gap:12px"><strong>Grand Market Plaza</strong><button data-close>Return to village</button></header><canvas aria-label="Expanded market plaza" style="width:100%;height:min(69vh,720px);display:block;background:#29452f;image-rendering:pixelated" ></canvas><p data-hint aria-live="polite">Loading plaza…</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-key="ArrowLeft">←</button><button data-key="ArrowUp">↑</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button><button data-action>Interact · E</button><button data-overview>Overview</button></div>';
+        document.body.append(dialog);const canvas=dialog.querySelector('canvas'),g=canvas.getContext('2d'),hint=dialog.querySelector('[data-hint]');
+        const art=new Image();art.src='custom-map/expanded-plaza.png';const p={x:705,y:775,dir:0};const keys=new Set();let last=0,overview=false,ready=false;
+        const mapping={w:'ArrowUp',a:'ArrowLeft',s:'ArrowDown',d:'ArrowRight'};
+        function target(){return sites.filter(s=>Math.hypot(s.x-p.x,s.y-p.y)<56).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];}
+        function action(){const s=target();if(!s){hint.textContent='Move closer to a shop or entrance.';return;}if(s.back){dialog.close();return;}save();Nature.save();location.href=(s.plaza?'plaza/?shop=':'shops/?shop=')+encodeURIComponent(typeof s.shop==='string'?s.shop:s.name);}
+        function down(e){const k=mapping[e.key.toLowerCase()]||e.key;if(k.startsWith('Arrow')){e.preventDefault();keys.add(k);}if(e.key.toLowerCase()==='e'&&!e.repeat){e.preventDefault();action();}}
+        function up(e){keys.delete(mapping[e.key.toLowerCase()]||e.key);}
+        function blur(){keys.clear();}
+        dialog.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',blur);
+        for(const b of dialog.querySelectorAll('[data-key]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys.delete(b.dataset.key);}
+        dialog.querySelector('[data-close]').onclick=()=>dialog.close();dialog.querySelector('[data-action]').onclick=action;dialog.querySelector('[data-overview]').onclick=()=>overview=!overview;
+        dialog.addEventListener('close',()=>{cancelAnimationFrame(raf);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);clear();dialog.remove();dialog=null;},{once:true});
+        function frame(now){if(!dialog?.open)return;const dt=Math.min(.05,(now-last)/1000);last=now;const dx=+keys.has('ArrowRight')-+keys.has('ArrowLeft'),dy=+keys.has('ArrowDown')-+keys.has('ArrowUp'),speed=155*dt/(Math.hypot(dx,dy)||1),old={...p};WorldMotion.sweep(p,dx*speed,dy*speed,blocked);PixelActors.track(p,old.x,old.y);
+            canvas.width=Math.max(1,canvas.clientWidth);canvas.height=Math.max(1,canvas.clientHeight);g.imageSmoothingEnabled=false;const scale=overview?Math.min(canvas.width/W,canvas.height/H):Math.max(1,Math.min(canvas.width/740,canvas.height/500));const vw=canvas.width/scale,vh=canvas.height/scale;const cx=overview?(W-vw)/2:Math.max(0,Math.min(W-vw,p.x-vw/2)),cy=overview?(H-vh)/2:Math.max(0,Math.min(H-vh,p.y-vh/2));g.setTransform(scale,0,0,scale,-cx*scale,-cy*scale);g.drawImage(art,0,0,W,H);g.fillStyle='#34452f66';g.beginPath();g.ellipse(p.x,p.y,14,5,0,0,Math.PI*2);g.fill();PixelActors.draw(g,avatar,{...p,walking:!!(dx||dy)},now,44,60);for(const part of parts)if(p.y<part.foot){g.save();g.beginPath();part.poly.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.clip();g.drawImage(art,0,0,W,H);g.restore();}const s=target();hint.textContent=s?'E · '+s.name:'WASD / arrows · Explore the open market';raf=requestAnimationFrame(frame);}
+        art.onload=()=>{if(dialog?.open&&!ready){ready=true;raf=requestAnimationFrame(frame);}};art.onerror=()=>hint.textContent='Plaza artwork could not load. Return to village.';dialog.showModal();if(art.complete&&art.naturalWidth)art.onload();
+    }
+    return {blocked,near,open,sites,walk,solid};
+})();
+if(typeof module!=='undefined')module.exports=ExpandedPlaza;

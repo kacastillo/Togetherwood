@@ -11,6 +11,7 @@ const LivingWorld = (() => {
     const climatePreview = Climate.isPreview.bind(Climate);
     Climate.isPreview = () => seasonOverride !== 'live' || climatePreview();
     const cache = new Map();
+    let cachedSource = null;
     function season(climate) { return seasonOverride === 'live' ? climate.season : seasonOverride; }
     function setSeason(value) { seasonOverride = value; }
     function preview() { return seasonOverride !== 'live' || Climate.isPreview(); }
@@ -21,7 +22,7 @@ const LivingWorld = (() => {
     function action(s) {
         if (!s) return '';
         if (s.kind==='seat') return seated ? 'Stand up' : 'Rest on bench';
-        if (s.kind==='wish') return 'Make a wish';
+        if (s.kind==='wish') return 'Receive plaza blessing';
         if (s.tool==='Fishing Rod') return 'Fish';
         if (s.tool==='Bug Net') return 'Catch insect';
         if (s.tool==='Honey Collector') return 'Collect honey';
@@ -55,6 +56,7 @@ const LivingWorld = (() => {
     function makeSeason(source, name, snow) {
         // Summer keeps the original artwork. Recolor only pixels with vegetation hues;
         // roof snow is restricted to traced roof silhouettes, rather than the whole screen.
+        if(source!==cachedSource){cache.clear();cachedSource=source;}
         const key=name+'|'+snow;
         if (name==='Summer'&&!snow) return source;
         if (cache.has(key)) return cache.get(key);
@@ -93,9 +95,13 @@ const LivingWorld = (() => {
         const x=Math.floor(Math.min(...xs)),y=Math.floor(Math.min(...ys)),w=Math.ceil(Math.max(...xs)-x)+1,h=Math.ceil(Math.max(...ys)-y)+1;
         ctx.save();polygon(ctx,part.polygon);ctx.clip();ctx.drawImage(source,x,y,w,h,x,y,w,h);ctx.restore();
     }
-    function depthParts(cx,cy,w,h) {
-        return data.parts.filter(p=>p.polygon.some(([x,y])=>x>=cx-180&&x<=cx+w+180&&y>=cy-180&&y<=cy+h+180))
-            .map(p=>({foreground:p,depth:p.foot[1]}));
+    function depthParts(cx,cy,w,h,actors=null) {
+        return data.parts.filter(p=>{
+            const xs=p.polygon.map(q=>q[0]),ys=p.polygon.map(q=>q[1]);
+            const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys);
+            if(r<cx||l>cx+w||b<cy||t>cy+h)return false;
+            return !actors||actors.some(a=>a.y<=p.foot[1]&&a.x+22>=l&&a.x-22<=r&&a.y+5>=t&&a.y-60<=b);
+        }).map(p=>({foreground:p,depth:p.foot[1]}));
     }
     function life(ctx,now,climate,wet) {
         // All emission points are authored against actual chimneys and water.
