@@ -130,10 +130,10 @@ function bounds(rects){return [Math.min(...rects.map(r=>r[0])),Math.min(...rects
         for(let y=0;y<h;y++)for(let x=0;x<w;x++){
             const i=(y*w+x)*4;if(!d[i+3])continue;
             const [r,g,b]=mask.slice(i,i+3);let target,ref;
-            if(r>200&&g<30){target=palette.hair;ref=160;if(a.ombre){const t=Math.max(0,(y/32-clamp(a.ombreStart,0,90,45)/100)/(1-clamp(a.ombreStart,0,90,45)/100));const k=Math.min(1,t),u=rgb(target),v=rgb(color(a.ombreColor,'#a78dba'));target='#'+u.map((n,j)=>Math.round(n*(1-k)+v[j]*k).toString(16).padStart(2,'0')).join('');}}
-            else if(g>200&&b<30){target=palette.skin;ref=195;}
-            else if(b>200&&g<30){target=palette.cloth;ref=91;}
-            else if(g>200&&b>200){target=row===1?palette.right:row===2?palette.left:x<24?palette.left:palette.right;ref=100;}
+            if(r>200&&g<30){target=palette.hair;ref=186;if(a.ombre){const t=Math.max(0,(y/21-clamp(a.ombreStart,0,90,45)/100)/(1-clamp(a.ombreStart,0,90,45)/100));const k=Math.min(1,t),u=rgb(target),v=rgb(color(a.ombreColor,'#a78dba'));target='#'+u.map((n,j)=>Math.round(n*(1-k)+v[j]*k).toString(16).padStart(2,'0')).join('');}}
+            else if(g>200&&b<30){target=palette.skin;ref=229;}
+            else if(b>200&&g<30){target=palette.cloth;ref=106;}
+            else if(g>200&&b>200){target=row===1?palette.right:row===2?palette.left:x<w/2?palette.left:palette.right;ref=130;}
             else continue;
             const t=rgb(target), lum=.299*d[i]+.587*d[i+1]+.114*d[i+2], k=Math.max(.20,lum/ref);
             for(let j=0;j<3;j++)d[i+j]=Math.min(255,Math.round(t[j]*k));
@@ -147,28 +147,28 @@ function bounds(rects){return [Math.min(...rects.map(r=>r[0])),Math.min(...rects
     }
     async function directionalSheet(canvas,a){
         a=a||{};
-        const [art,mask]=await Promise.all(['walk.png','palette-mask.png'].map(n=>loadRaster('assets/characters/player/'+n)));
+        const [art,mask]=await Promise.all(['walk.png','palette-mask.png'].map(n=>loadRaster('assets/characters/pixel/'+n)));
         const assets={}; const names=[];
         const hybrid=a.species==='Hybrid';
         if(hybrid){if(['elf','fox','rabbit','dog'].includes(a.ears))names.push('ears-'+a.ears);if(['antlers','ram'].includes(a.horn))names.push('horn-'+a.horn);if(['feather','butterfly','bat'].includes(a.wing))names.push('wing-'+a.wing);if(a.tail==='fox')names.push('tail-fox');}
         if(['cascade','ponytails','crown','bloom','braided','mullet'].includes(a.hair))names.push('hair-'+a.hair);
         if(['flower','star'].includes(a.hairDesign))names.push('clip-'+a.hairDesign);
         await Promise.all(names.map(async n=>{try{assets[n]=await loadRaster('../atelier/assets/'+n+'.png');}catch{/* Optional accessory art missing: omit it. */}}));
-        const fw=96,fh=104,baseline=91;canvas.width=fw*3;canvas.height=fh*4;canvas.illustratedMetrics={baseline,nominalHeight:64};
+        const fw=96,fh=104,baseline=91;canvas.width=fw*3;canvas.height=fh*4;canvas.illustratedMetrics={baseline,nominalHeight:75};
         const out=canvas.getContext('2d');out.imageSmoothingEnabled=false;
-        const cell=document.createElement('canvas');cell.width=48;cell.height=64;const g=cell.getContext('2d',{willReadFrequently:true});
-        const m=document.createElement('canvas');m.width=48;m.height=64;const mg=m.getContext('2d',{willReadFrequently:true});
+        const CW=24,CH=34,NECK=17,SC=2;const cell=document.createElement('canvas');cell.width=CW;cell.height=CH;const g=cell.getContext('2d',{willReadFrequently:true});
+        const m=document.createElement('canvas');m.width=CW;m.height=CH;const mg=m.getContext('2d',{willReadFrequently:true});
         const width=clamp(a.width,85,115,100)/100,height=clamp(a.height,85,115,100)/100,head=clamp(a.headSize,90,110,100)/100;
         const temp=document.createElement('canvas');temp.width=fw;temp.height=fh;const t=temp.getContext('2d',{willReadFrequently:true});
         const hairTone=color(a.hairColor,['bloom','braided'].includes(a.hair)?'#73503c':'#d7ac78');
         const skinTone=color(a.skin,'#f4c8ad');
         for(let row=0;row<4;row++)for(let col=0;col<3;col++){
-            g.clearRect(0,0,48,64);mg.clearRect(0,0,48,64);
-            g.drawImage(art,col*48,row*64,48,64,0,0,48,64);mg.drawImage(mask,col*48,row*64,48,64,0,0,48,64);
-            recoloredPixels(g,48,64,mg.getImageData(0,0,48,64).data,a,row);
+            g.clearRect(0,0,CW,CH);mg.clearRect(0,0,CW,CH);
+            g.drawImage(art,col*CW,row*CH,CW,CH,0,0,CW,CH);mg.drawImage(mask,col*CW,row*CH,CW,CH,0,0,CW,CH);
+            recoloredPixels(g,CW,CH,mg.getImageData(0,0,CW,CH).data,a,row);
             t.clearRect(0,0,fw,fh);t.imageSmoothingEnabled=false;
             const side=row===1||row===2, facing=row===1?-1:1, bob=col===0?0:-1;
-            const bodyH=Math.round(30*height), headH=Math.round(30*height*head), bodyW=Math.round(48*width),headW=Math.round(48*width*head),neck=baseline-bodyH+bob,top=neck-headH;
+            const bodyH=Math.round((CH-NECK)*SC*height), headH=Math.round(NECK*SC*height*head), bodyW=Math.round(CW*SC*width),headW=Math.round(CW*SC*head*width),neck=baseline-bodyH+bob,top=neck-headH,VT=Math.round(5*head*height); // VT: empty rows above the sprite's hair
             function layer(id,x,y,w,h,tone,flip=false,fitKind=null){
                 const im=assets[id];if(!im)return;
                 const f=fitKind?a.hybridFit?.[fitKind+':'+a[fitKind]]:null;
@@ -178,42 +178,57 @@ function bounds(rects){return [Math.min(...rects.map(r=>r[0])),Math.min(...rects
             // Rear attachments are occluded by the moving body, not painted over the face.
             if(hybrid){layer('tail-'+a.tail,side?48-facing*11-10:49,neck+4,20,23,null,row===2);layer('wing-'+a.wing,side?48-facing*10-10:48-25*width,neck-3,side?20:50*width,25*height,null,row===2,'wing');}
             const long=assets['hair-'+a.hair];
-            if(long){ // Reuse the lower painted locks as directional silhouette accents.
+            if(long&&!side){ // Long hair falls beside the body from the front and back; the side views keep the sprite's own silhouette.
                 const h=['bloom','braided'].includes(a.hair)?15: a.hair==='mullet'?13:27;
                 const w=side?16:32;const im=rasterTint(long,hairTone);
                 t.drawImage(im,0,Math.floor(im.height*.48),im.width,Math.ceil(im.height*.52),Math.round(side?48-facing*12-w/2:48-w/2),neck-8,w,Math.round(h*height));
             }
-            if(hybrid){layer('horn-'+a.horn,48-(side?13:20)*head,top-12*head,(side?26:40)*head,19*head,null,row===2,'horn');if(a.ears!=='elf'&&a.ears!=='dog')layer('ears-'+a.ears,48-(side?12:20)*head,top-(a.ears==='rabbit'?20:10)*head,(side?24:40)*head,(a.ears==='rabbit'?27:17)*head,null,row===2,'ears');}
-            if(hybrid&&(a.ears==='elf'||a.ears==='dog'))layer('ears-'+a.ears,48-(side?2:23)*head+(side?-facing*8:0),top+16*head,(side?12:46)*head,10*head,a.ears==='elf'?skinTone:null,row===2,'ears');
+            if(hybrid){layer('horn-'+a.horn,48-(side?13:20)*head,top+VT-12*head,(side?26:40)*head,19*head,null,row===2,'horn');if(a.ears!=='elf'&&a.ears!=='dog')layer('ears-'+a.ears,48-(side?12:20)*head,top+VT-(a.ears==='rabbit'?20:10)*head,(side?24:40)*head,(a.ears==='rabbit'?27:17)*head,null,row===2,'ears');}
+            if(hybrid&&(a.ears==='elf'||a.ears==='dog'))layer('ears-'+a.ears,48-(side?2:23)*head+(side?-facing*8:0),top+VT+14*head,(side?12:46)*head,10*head,a.ears==='elf'?skinTone:null,row===2,'ears');
             t.imageSmoothingEnabled=false;
-            t.drawImage(cell,0,30,48,30,Math.round(48-bodyW/2),neck,bodyW,bodyH);
-            t.drawImage(cell,0,0,48,30,Math.round(48-headW/2),top,headW,headH);
-            if(a.hairDesign!=='none')layer('clip-'+a.hairDesign,side?48-facing*9:56,top+7,9,10,null,row===2);
-            crispPixels(temp);
+            t.drawImage(cell,0,NECK,CW,CH-NECK,Math.round(48-bodyW/2),neck,bodyW,bodyH);
+            t.drawImage(cell,0,0,CW,NECK,Math.round(48-headW/2),top,headW,headH);
+            if(a.hairDesign!=='none')layer('clip-'+a.hairDesign,side?48-facing*9:56,top+VT+4,9,10,null,row===2);
+            if(names.length)crispPixels(temp);
             out.drawImage(temp,col*fw,row*fh);
         }
         return canvas;
     }
+    // Maps the village/legacy character vocabulary onto the Atelier appearance the pixel sheet understands.
+    const hairMap={'Fluffy':'tousled','Side part':'swept','Bob':'short','Long waves':'cascade','Bun':'crown','Twin tails':'ponytails','Braids':'braided','Straight':'swept','Curly':'bloom','Wild wolf':'tousled','Comet fringe':'swept','Asymmetric sweep':'undercut','Rose buns':'crown','Feathered mullet':'mullet','None':'short'};
+    const animalParts={Rabbit:{ears:'rabbit'},Fox:{ears:'fox',tail:'fox'},Cat:{ears:'fox'},Dog:{ears:'fox'},Bear:{},Deer:{ears:'elf',horn:'antlers'},Sheep:{ears:'dog',horn:'ram'}};
+    function toAppearance(p) {
+        if (p.illustratedAppearance) return p.illustratedAppearance;
+        const s=normalize(p), parts=animalParts[s.species];
+        const animal=!!parts, skin=animal?(C.fur[s.fur]||C.fur[0]):(C.skin[s.skin]||C.skin[0]);
+        return {
+            species:animal?'Hybrid':'Human', ears:parts?.ears||'none', horn:parts?.horn||'none', tail:parts?.tail||'none', wing:'none',
+            hair:hairMap[s.hair]||'short', hairColor:hairValue(s), skin, outfit:'fern', outfitColor:clothValue(s),
+            leftEye:leftEyeValue(s), rightEye:rightEyeValue(s), linkedEyes:s.matchEyes!==false,
+            hairDesign:s.accessory==='Flower clip'?'flower':s.accessory==='Star clip'?'star':'none',
+            width:100, height:100, headSize:100, hybridFit:{}, hairFit:{}
+        };
+    }
     function sheet(profile) {
         const canvas=document.createElement('canvas');canvas.width=W*3;canvas.height=H*4;
-        const ctx=canvas.getContext('2d');
-        // Illustrated profiles use original directional raster frames. Keep V22 as a
-        // fallback if the new sheet cannot be loaded, rather than losing the saved portrait.
+        // The saved player keeps a portrait in the HUD.
         if (profile === state && profile.illustratedPortrait) {
             const avatar=document.getElementById('avatar');
             if(avatar){const portrait=document.createElement('img');portrait.src=profile.illustratedPortrait;portrait.alt=profile.name||'Villager';portrait.style.cssText='width:100%;height:100%;object-fit:contain';avatar.replaceChildren(portrait);}
-            canvas.ready=directionalSheet(canvas,profile.illustratedAppearance).catch(()=>new Promise((resolve,reject)=>{
-                const img=new Image();img.onload=()=>{const {c,baseline}=illustratedFrame(img,profile.illustratedAppearance);canvas.width=c.width*3;canvas.height=c.height*4;canvas.illustratedMetrics={baseline,nominalHeight:64};for(let row=0;row<4;row++)for(let col=0;col<3;col++)ctx.drawImage(c,col*c.width,row*c.height);resolve(canvas);};img.onerror=reject;img.src=profile.illustratedPortrait;
-            }));
-            return canvas;
         }
-        canvas.ready=Promise.all(Array.from({length:12},(_,i)=>{
-            const f=frame(profile,Math.floor(i/3),i%3);
-            return f.ready.then(()=>ctx.drawImage(f,(i%3)*W,Math.floor(i/3)*H));
-        })).then(()=>canvas);
+        // Players and villagers all share the same four-direction, three-frame walk. If the art cannot
+        // be loaded, fall back to the earlier illustrated frames instead of losing the character.
+        canvas.ready=directionalSheet(canvas,toAppearance(profile)).catch(error=>{
+            console.warn('Pixel walk sheet unavailable; using illustrated frames.',error);
+            canvas.illustratedMetrics=undefined;canvas.width=W*3;canvas.height=H*4;
+            if (profile === state && profile.illustratedPortrait) return new Promise((resolve,reject)=>{
+                const img=new Image();img.onload=()=>{const {c,baseline}=illustratedFrame(img,profile.illustratedAppearance);canvas.width=c.width*3;canvas.height=c.height*4;canvas.illustratedMetrics={baseline,nominalHeight:64};for(let row=0;row<4;row++)for(let col=0;col<3;col++)canvas.getContext('2d').drawImage(c,col*c.width,row*c.height);resolve(canvas);};img.onerror=reject;img.src=profile.illustratedPortrait;
+            });
+            return Promise.all(Array.from({length:12},(_,i)=>{const f=frame(profile,Math.floor(i/3),i%3);return f.ready.then(()=>canvas.getContext('2d').drawImage(f,(i%3)*W,Math.floor(i/3)*H));})).then(()=>canvas);
+        });
         return canvas;
     }
     function track(a,x,y){const dx=a.x-x,dy=a.y-y;a.walking=Math.abs(dx)+Math.abs(dy)>.001;if(a.walking)a.facing=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);}
-    function draw(g,s,a,now,width=34,height=46){if(!s||('complete' in s&&(!s.complete||!s.naturalWidth)))return;const f=a.walking?[1,0,2,0][Math.floor(now/140)%4]:0;g.imageSmoothingEnabled=false;const fw=(s.naturalWidth||s.width)/3, fh=(s.naturalHeight||s.height)/4; const metrics=s.illustratedMetrics; if(metrics){const scale=height/metrics.nominalHeight;const dw=fw*scale,dh=fh*scale;g.drawImage(s,f*fw,(a.facing||0)*fh,fw,fh,Math.round(a.x-dw/2),Math.round(a.y+2-height+(60-metrics.baseline)*scale),dw,dh);return;} const dw=height*fw/fh; g.drawImage(s,f*fw,(a.facing||0)*fh,fw,fh,Math.round(a.x-dw/2),Math.round(a.y-height+2),dw,height);}
+    function draw(g,s,a,now,width=34,height=46){if(!s||('complete' in s&&(!s.complete||!s.naturalWidth)))return;const f=a.walking?[1,0,2,0][Math.floor(now/140)%4]:0;g.imageSmoothingEnabled=false;const fw=(s.naturalWidth||s.width)/3, fh=(s.naturalHeight||s.height)/4; const metrics=s.illustratedMetrics; if(metrics){const scale=height/metrics.nominalHeight;const dw=fw*scale,dh=fh*scale;g.drawImage(s,f*fw,(a.facing||0)*fh,fw,fh,Math.round(a.x-dw/2),Math.round(a.y+2-height*.0625-metrics.baseline*scale),dw,dh);return;} const dw=height*fw/fh; g.drawImage(s,f*fw,(a.facing||0)*fh,fw,fh,Math.round(a.x-dw/2),Math.round(a.y-height+2),dw,height);}
     return {sheet,track,draw,normalize};
 })();
