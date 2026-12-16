@@ -1,40 +1,61 @@
-// Room coordinates are normalized to the illustration's dimensions.
+// Shared cozy-home interior. Kept deliberately separate from NPC art/rendering files.
 (() => {
     const room = document.getElementById('room');
-    if(EnvironmentArt.style!=='legacy'){const art=room.querySelector('.art');const original=art.src;art.onerror=()=>{art.onerror=null;art.src=original;};art.src='bedroom-pixel.png';art.alt='Timber bedroom with pixel-art furniture';}
     const actor = document.getElementById('actor');
-    if(EnvironmentArt.style!=='legacy') actor.classList.add('scaled-actor');
     const status = document.getElementById('status');
     const action = document.getElementById('action');
-    const player = { x: 50, y: 88 };
+    const resident = new URLSearchParams(location.search).get('resident');
+    const homeTitle = document.getElementById('homeTitle');
+    const homeKicker = document.getElementById('homeKicker');
+    if (resident) {
+        const safeName = resident.replace(/[<>]/g, '').slice(0, 40);
+        homeTitle.textContent = `${safeName}'s Cottage`;
+        homeKicker.textContent = 'TOGETHERWOOD · NEIGHBOR HOME';
+        document.title = `Togetherwood · ${safeName}'s Cottage`;
+    }
+
+    const player = { x: 50, y: 89 };
+    // Rectangles are normalized to the square illustration. They cover solid furniture only,
+    // not rugs, floor decoration or the clear approach tiles in front of interactive objects.
     const furniture = [
-        { name: 'Bed', rect: [2, 35, 26, 58], point: [29, 59], message: 'Rest without changing the real-world clock.' },
-        { name: 'Nightstand', rect: [28, 29, 38, 41], point: [35, 45], message: 'A little lamp and flowers.' },
-        { name: 'Teddy bear', rect: [38, 32, 46, 41], point: [43, 45], message: 'A soft little friend.' },
-        { name: 'Plant', rect: [62, 30, 73, 41], point: [67, 45], message: 'A happy houseplant.' },
-        { name: 'Wardrobe', rect: [72, 22, 91, 41], point: [82, 45], message: 'Wardrobe customization is coming later.' },
-        { name: 'Vanity', rect: [83, 45, 100, 70], point: [80, 70], message: 'A place to get ready.' },
-        { name: 'Bookshelf', rect: [0, 62, 13, 90], point: [17, 75], message: 'A shelf full of little treasures.' },
-        { name: 'Flower pot', rect: [6, 83, 20, 98], point: [23, 88], message: 'Fresh pink flowers.' },
-        { name: 'Bunny basket', rect: [88, 74, 100, 89], point: [85, 85], message: 'A sleepy bunny plush.' }
+        { name: 'Bed', rect: [6, 31, 26, 56], point: [17, 59], message: 'You take a quiet rest. The village clock stays synced to real-world time.' },
+        { name: 'Dresser', rect: [75, 29, 94, 44], point: [73, 37], message: 'Your clothes and keepsakes are neatly stored here.' },
+        { name: 'Vanity', rect: [76, 46, 94, 66], point: [85, 69], message: 'You check your reflection and tidy up before heading out.' },
+        { name: 'Kitchen', rect: [52, 6, 78, 28], point: [65, 30], message: 'A cozy kitchen, ready for the next village recipe.' },
+        { name: 'Fireplace', rect: [29, 7, 47, 28], point: [38, 30], message: 'The fire crackles softly. It makes the whole cottage feel warm.' },
+        { name: 'Dining table', rect: [41, 35, 64, 52], point: [52, 55], message: 'A place to share a meal with friends.' },
+        { name: 'Bookshelf', rect: [4, 10, 20, 27], point: [21.5, 29], message: 'Stories and little treasures collected over time.' },
+        { name: 'Reading nook', rect: [18, 76, 30, 90], point: [31.5, 88], message: 'A quiet corner for a good book.' },
+        { name: 'Living room', rect: [34, 66, 45, 78], point: [39, 80], message: 'A comfortable spot to unwind.' },
+        { name: 'Coffee table', rect: [46, 68, 56, 77], point: [51, 79], message: 'A warm drink and a favorite book.' },
+        { name: 'Armchair', rect: [58, 66, 70, 78], point: [64, 80], message: 'A soft seat beside the living room rug.' },
+        { name: 'Lower bookshelf', rect: [5, 67, 17, 84], point: [18.5, 65], message: 'More books, journals and keepsakes.' },
+        { name: 'Potted plant', rect: [85, 76, 96, 88], point: [82.5, 88], message: 'A little greenery makes the room feel alive.' },
+        { name: 'Outside', point: [50, 96], message: 'Step back into the village.' }
     ];
-    const sheet=PixelActors.sheet(state), sprite=document.createElement('canvas');sprite.width=48;sprite.height=64;actor.replaceChildren(sprite);
+
+    const sheet = PixelActors.sheet(state);
+    const sprite = document.createElement('canvas');
+    sprite.width = 48; sprite.height = 64; actor.replaceChildren(sprite);
     const held = new Set();
     const keys = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', a: 'left', s: 'down', d: 'right' };
+    const margin = 1.15;
     function blocked(x, y) {
-        return x < 3 || x > 97 || y < 38 || y > 98 || furniture.some(({rect:[l,t,r,b]}) => x > l-1.5 && x < r+1.5 && y > t && y < b+1);
+        if (x < 3 || x > 97 || y < 4 || y > 97.5) return true;
+        if (y > 94 && x > 42 && x < 58) return false;
+        return furniture.some(({ rect }) => rect && x > rect[0] - margin && x < rect[2] + margin && y > rect[1] - margin && y < rect[3] + margin);
     }
     function nearby() {
-        if (player.y > 91 && Math.abs(player.x-50) < 12) return { name: 'Outside' };
-        return furniture.find(f => Math.hypot(player.x-f.point[0], player.y-f.point[1]) < 7);
+        if (player.y > 94 && Math.abs(player.x - 50) < 10) return furniture.find(f => f.name === 'Outside');
+        return furniture.filter(f => f.point).find(f => Math.hypot(player.x - f.point[0], player.y - f.point[1]) < 6.5);
     }
     let messageUntil = 0;
     function interact() {
         const item = nearby();
         if (item?.name === 'Outside') { location.href = '../'; return; }
-        if (item?.name === 'Bed') { Nature.syncDate(); status.textContent = 'Rested! Your village follows real-world time.'; messageUntil = performance.now()+3000; return; }
-        status.textContent = item?.message || 'Walk closer to a piece of furniture.';
-        messageUntil = performance.now()+3000;
+        if (!item) { status.textContent = 'Move closer to the bed, dresser, vanity or another furnishing.'; messageUntil = performance.now() + 2600; return; }
+        status.textContent = item.message;
+        messageUntil = performance.now() + 3600;
     }
     window.addEventListener('keydown', e => {
         const dir = keys[e.key] || keys[e.key.toLowerCase()];
@@ -50,20 +71,23 @@
     action.onclick = interact;
     let last = performance.now();
     function frame(now) {
-        const dt = Math.min(.05, (now-last)/1000); last=now;
-        const dx = Number(held.has('right'))-Number(held.has('left'));
-        const dy = Number(held.has('down'))-Number(held.has('up'));
-        const px=player.x,py=player.y;
-        const speed = 22*dt/(Math.hypot(dx,dy)||1);
-        if (!blocked(player.x+dx*speed,player.y)) player.x += dx*speed;
-        if (!blocked(player.x,player.y+dy*speed)) player.y += dy*speed;
-        PixelActors.track(player,px,py);
-        const g=sprite.getContext('2d');g.clearRect(0,0,48,64);PixelActors.draw(g,sheet,{...player,x:24,y:62},now,48,64);
+        const dt = Math.min(.05, (now - last) / 1000); last = now;
+        const dx = Number(held.has('right')) - Number(held.has('left'));
+        const dy = Number(held.has('down')) - Number(held.has('up'));
+        const px = player.x, py = player.y;
+        const speed = 22 * dt / (Math.hypot(dx, dy) || 1);
+        const nx = player.x + dx * speed, ny = player.y + dy * speed;
+        // Axis-separated movement lets the player slide along furniture edges instead of snagging.
+        if (!blocked(nx, player.y)) player.x = nx;
+        if (!blocked(player.x, ny)) player.y = ny;
+        PixelActors.track(player, px, py);
+        const g = sprite.getContext('2d'); g.clearRect(0, 0, 48, 64);
+        PixelActors.draw(g, sheet, { ...player, x: 24, y: 62 }, now, 48, 64);
         actor.style.left = `${player.x}%`;
         actor.style.top = `${player.y}%`;
         const item = nearby();
         action.textContent = item?.name === 'Outside' ? 'Exit · E' : item ? `${item.name} · E` : 'Interact · E';
-        if (now > messageUntil) status.textContent = item ? `Nearby: ${item.name}` : 'Explore your room';
+        if (now > messageUntil) status.textContent = item ? `Nearby: ${item.name}` : 'Explore your home';
         requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);

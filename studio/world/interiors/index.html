@@ -3,32 +3,33 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Togetherwood · My bedroom</title>
-    <link rel="stylesheet" href="room.css?v=world-art-3">
+    <title>Togetherwood · My Home</title>
+    <link rel="stylesheet" href="room.css?v=home-v48-2">
 </head>
 <body>
     <main>
         <header>
-            <div><small>TOGETHERWOOD · YOUR HOME</small><h1>My bedroom</h1></div>
+            <div><small id="homeKicker">TOGETHERWOOD · YOUR HOME</small><h1 id="homeTitle">My Home</h1></div>
             <a href="../">← Outside</a>
         </header>
-        <div class="room" id="room" tabindex="0" aria-label="Walk around your bedroom using arrow keys">
-            <img class="art" src="bedroom.webp" alt="Pink bedroom with a bed, wardrobe, vanity and flower rug">
+        <div class="room" id="room" tabindex="0" aria-label="Walk around your home using arrow keys">
+            <img class="art" src="home-v48.png" alt="Warm wooden cottage interior with a green-quilt bed, dresser, vanity, fireplace, kitchen and living area">
             <div id="actor"></div>
             <div class="door">↓ Outside</div>
         </div>
         <footer>
             <div class="pad" aria-label="Movement">
-                <button data-dir="up">↑</button><button data-dir="left">←</button>
-                <button data-dir="down">↓</button><button data-dir="right">→</button>
+                <button data-dir="up" aria-label="Up">↑</button><button data-dir="left" aria-label="Left">←</button>
+                <button data-dir="down" aria-label="Down">↓</button><button data-dir="right" aria-label="Right">→</button>
             </div>
-            <div class="hint"><strong id="status">Explore your room</strong><small>WASD / arrows · E to interact</small></div>
+            <div class="hint"><strong id="status">Explore your home</strong><small>WASD / arrows · E to interact</small></div>
             <button id="action">Interact · E</button>
         </footer>
     </main>
     <script src="../wardrobe.js?v=0136"></script><script src="../character-profile.js?v=0136"></script>
     <script src="../character-renderer.js?v=0136"></script><script src="../pixel-actors.js?v=0135"></script>
     <script src="../developer.js"></script><script src="../nature.js?v=0133"></script>
-    <script src="../environment-art.js?v=2"></script><script src="room.js?v=world-art-3"></script>
-<script src="../woods/daily.js?v=0133"></script><script src="../developer-menu.js?v=0133"></script></body>
+    <script src="../environment-art.js?v=2"></script><script src="room.js?v=home-v48-2"></script>
+    <script src="../woods/daily.js?v=0133"></script><script src="../developer-menu.js?v=0133"></script>
+</body>
 </html>
