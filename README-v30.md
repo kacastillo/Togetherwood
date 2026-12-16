@@ -1,0 +1,2 @@
+# Woodland Valley v30
+Standalone HTML: open directly in a browser. Source ZIP: unzip into Togetherwood and run npm run studio, then visit /world/woodland-valley/. New routes use the revised illustration, with separate boat access to the home island. The artwork is a single background; individual building placement and full occlusion are not editable. Existing prototype gameplay retained. Tests: node --test tests/woodland-valley.test.cjs.

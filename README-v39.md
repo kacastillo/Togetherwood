@@ -1,0 +1,6 @@
+# Togetherwood v39 — Connected Woodland
+Install at project root over v38 on world-building. Run npm run studio and visit /world/. The minimap title is Togetherwood v39. Back up any uncommitted work first.
+
+Reconstructed road network on existing 2048px geography. Retained 84 structural/focal/boundary objects; replaced 473 scenery entries with 165 newly composed entries (148 trees in designated groves/orchard, plus other scenery). Four clipped western houses repositioned and resized to fit (actual count can be checked against v38 layout); entrances and collision footprints updated. Shared clearance-aware routes attach all 42 landmarks, mailbox, six garden plots and 20 crossing approaches; 69 points checked for reachability during generation. Existing illustrated terrain, water, cliffs, plaza, fences, crossings, and gameplay modules preserved. Path rendering uses existing trail textures; old isolated dirt patches repainted. Some decorative paths terminate at destinations. Canopies can intentionally overlap within groves. Harvested fruit-tree IDs may reset where orchard trees were replaced. No new gameplay mechanics or elevation system. Seven Node tests pass; not a guarantee of visual clearance everywhere or a full live game playthrough.
+
+Tests: node --test tests/custom-main-world.test.cjs

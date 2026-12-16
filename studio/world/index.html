@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Togetherwood · Village v0.12.7</title>
-    <link rel="stylesheet" href="world.css?v=0134">
+    <title>Togetherwood · Custom Woodland v34</title>
+    <link rel="stylesheet" href="world.css?v=world-art-1">
 </head>
 <body>
     <main class="game">
@@ -15,10 +15,10 @@
             <a class="panel home" href="../home/">⌂ Home</a>
         </header>
         <aside class="panel navigation">
-            <button id="expand" class="mapTitle">❧ Togetherwood <span>⤢</span></button>
+            <button id="expand" class="mapTitle">❧ Togetherwood v45 <span>⤢</span></button>
             <canvas id="mini" width="240" height="180" aria-label="Live minimap"></canvas>
             <strong id="area">Town Plaza</strong>
-            <small id="nearby"></small><small id="affinity" class="affinity"></small>
+            <label class="world-art-label" for="worldArt">World design</label><select id="worldArt" aria-label="World design"></select><a class="world-art-link" href="art-lab/" target="_blank" rel="noopener">Open Art Lab ↗</a><small id="nearby"></small><small id="affinity" class="affinity"></small>
         </aside>
         <div class="controls">
             <div class="pad" aria-label="Movement controls">
@@ -30,7 +30,7 @@
             <div class="panel tools"><button id="bag">♧ Bag</button><button id="mapButton">◇ Map</button></div>
             <button id="interact" class="panel action">Explore <small>E</small></button>
         </div>
-        <dialog id="climateDialog"><h2>Living environment</h2><p>Preview lighting and weather without changing the real-world clock.</p><label>Time <select id="previewTime"><option value="live">Live clock</option><option value="360">Morning</option><option value="720">Day</option><option value="1080">Evening</option><option value="1320">Night</option></select></label><label>Weather <select id="previewWeather"><option value="live">Daily weather</option><option>Clear</option><option>Rain</option><option>Storm</option><option>Wind</option><option>Snow</option><option>Heat</option></select></label><p><button id="resetClimate">Return to live</button> <button id="closeClimate">Close</button></p></dialog>
+        <div id="outdoorHint" hidden style="position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#fff5df;color:#594638;padding:8px 14px;border-radius:10px;z-index:5;pointer-events:none"></div><dialog id="climateDialog"><h2>Living environment</h2><p>Preview lighting and weather without changing the real-world clock.</p><label>Time <select id="previewTime"><option value="live">Live clock</option><option value="360">Morning</option><option value="720">Day</option><option value="1080">Evening</option><option value="1320">Night</option></select></label><label>Weather <select id="previewWeather"><option value="live">Daily weather</option><option>Clear</option><option>Rain</option><option>Storm</option><option>Wind</option><option>Snow</option><option>Heat</option></select></label><label>Season <select id="previewSeason"><option value="live">Live season</option><option>Spring</option><option>Summer</option><option>Autumn</option><option>Winter</option></select></label><p><button id="resetClimate">Return to live</button> <button id="closeClimate">Close</button></p></dialog>
         <div id="storyObjective" class="panel"></div><dialog id="storyDialogue" class="finn-dialog"><div class="finn-portrait" aria-hidden="true"><img src="assets/characters/finn/portrait.png" alt=""></div><section class="finn-message"><h2>Finn</h2><p></p><button>Continue ▾</button></section></dialog><div id="toast" role="status" hidden></div>
         <dialog id="mapDialog"><header><h2>❧ Togetherwood</h2><button id="closeMap">Close ×</button></header><canvas id="full" width="720" height="720" aria-label="Full world map"></canvas><p>◆ You &nbsp; · &nbsp; Named destinations and neighbor houses</p></dialog>
         <dialog id="bagDialog"><h2>Your bag</h2><p>Collected items</p><ul id="fruitBag"></ul><form method="dialog"><button>Close</button></form></dialog>
@@ -51,15 +51,15 @@
 <script src="economy.js?v=0118"></script>
 <script src="story.js?v=0119"></script>
 <script src="community.js?v=0118"></script>
-<script src="village.js?v=0134"></script>
+<script src="village.js?v=17"></script>
     <script src="waterways.js"></script>
     <script src="climate.js"></script>
     <script src="activities.js"></script><script src="gardening.js"></script><script src="plant-care.js"></script>
     <script src="errands.js?v=0112"></script>
     <script src="neighbors.js?v=0134"></script>
-    <script src="snow.js?v=0115"></script><script src="melodies.js?v=0117"></script><script src="cavern-quest.js?v=0127"></script><script src="hannah.js?v=0134"></script><script src="world.js?v=0134"></script>
+    <script src="snow.js?v=0115"></script><script src="melodies.js?v=0117"></script><script src="cavern-quest.js?v=0127"></script><script src="hannah.js?v=0134"></script><script src="environment-art.js?v=26"></script><script src="landscape-v14.js?v=26"></script><script src="custom-map-data.js?v=45"></script><script src="custom-map-setup.js?v=36"></script><script src="living-world-data.js?v=45"></script><script src="living-world.js?v=45"></script><script src="world.js?v=45"></script>
     <script src="woods/daily.js?v=0110"></script>
-    <script src="developer-menu.js?v=0133"></script>
+    <script src="developer-menu.js?v=plaza-1"></script>
 <script src="journal-ui.js?v=0118"></script>
 <script src="economy-ui.js?v=0112"></script>
 <script src="hud.js?v=0133"></script>

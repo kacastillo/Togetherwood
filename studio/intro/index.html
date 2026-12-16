@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Togetherwood • Opening storybook</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#050505;color:#f4e8ce;font-family:Georgia,serif;min-height:100svh;display:grid;place-items:center}main{width:min(800px,100%);padding:24px 24px 18px;text-align:center;animation:appear 1.5s ease both}h1{font-size:11px;text-transform:uppercase;letter-spacing:.32em;color:#c2ad86;font-weight:400;margin:0 0 15px}canvas{width:min(720px,94vw,max(360px,calc((100svh - 350px)*1.714)));height:auto;display:block;margin:auto;filter:drop-shadow(0 0 24px #d0a66522)}#narration{font-size:clamp(19px,3vw,25px);line-height:1.6;max-width:640px;margin:16px auto 0;min-height:5.1em;text-wrap:pretty}#chapter{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#aa987a;margin:12px 0}nav{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}button{border:1px solid #65553e;color:#efdebe;background:#15120e;padding:10px 18px;border-radius:5px;font:inherit;font-size:14px;cursor:pointer}button:hover{background:#30261c}button:disabled{opacity:.35;cursor:default}button:focus-visible{outline:2px solid #ead1a0;outline-offset:3px}#dots{display:flex;justify-content:center;gap:7px;margin:12px}.dot{width:6px;height:6px;background:#494238;border-radius:50%}.dot.on{background:#e4c58b}#hint{color:#82796a;font:12px system-ui;margin-top:14px}#ending{display:none;min-height:65svh;align-content:center}#ending h2{font-weight:normal;font-size:clamp(32px,7vw,54px)}#ending p{font-size:20px;line-height:1.6;color:#d3c3a8}#ending.show{display:grid;animation:appear 1.6s both}@keyframes appear{from{opacity:0}to{opacity:1}}@media(max-height:650px){main{padding:12px}canvas{width:min(420px,80vw)}#narration{font-size:17px;min-height:4em}nav{margin-top:8px}#hint{display:none}}@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style></head>
+<body><main id="main"><section id="story"><h1>A tale of Togetherwood</h1><canvas id="book" width="1008" height="588" aria-label="Animated pixel art storybook"></canvas><div id="chapter"></div><div id="narration" aria-live="polite"></div><div id="dots" aria-hidden="true"></div><nav><button id="back">Previous</button><button id="next">Continue →</button><button id="skip">Skip story</button></nav><div id="hint">Space or → to continue · ← to return</div></section><section id="ending"><h1>Togetherwood</h1><h2>Knock, knock, knock.</h2><p>“Hey, sleepyhead! Are you awake yet?”<br>“It's Togetherwood Day!”</p><nav><button id="replay">Read again</button><button id="wake">Wake up →</button></nav></section></main>
+<script src="../world/nature.js?v=0133"></script>
+<script src="../world/story.js?v=0119"></script>
+<script src="check.js"></script>
+<script src="../world/character-profile.js?v=0136"></script>
+<script src="../world/character-renderer.js?v=0136"></script>
+<script src="art.js"></script>
+<script>
+const pages=[
+{title:'Once upon a time',text:'Long before the first cottage was built, deep within the woodland stood a tree unlike any other. Its name was Yggdrasil.',art:'tree'},
+{title:'The roots of the world',text:'Its roots wandered beneath forests, across rivers, and into places where even the stars seemed close enough to touch.',art:'roots'},
+{title:'A place called home',text:'And where its roots met, a little village grew. Friends became family, strangers found a home, and no one had to walk alone.',art:'village'},
+{title:'Togetherwood Day',text:'Each year, the villagers gathered to share their stories, plant flowers, and light lanterns for all the things they held dear.',art:'lanterns'},
+{title:'The old promise',text:'They believed that as long as they cared for one another, the ancient tree would shelter their home for generations to come.',art:'friends'},
+{title:'A tale left unfinished',text:'The years passed. Some stories changed, and others slipped quietly from memory. Yet deep beneath the trees, something was still waiting to be remembered.',art:'missing'},
+{title:'A new morning',text:'And so, on a morning much like any other, a new chapter of Togetherwood was about to begin.',art:'dawn'}
+];
+const c=document.getElementById('book');
+const el=id=>document.getElementById(id);let index=0,turn=null,typed=0,typing=0,ended=false,token=0;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(ts=performance.now()){const progress=turn?Math.min(1,Math.max(0,(ts-turn.start)/turn.duration)):0;BookArt.draw(c,pages[index].art,reduced?0:ts,turn&&{to:pages[turn.target].art,direction:turn.target>index?1:-1,progress});if(turn&&progress>=1){index=turn.target;turn=null;el('next').disabled=false;show();}}
+function frame(ts){if(!ended){draw(ts);requestAnimationFrame(frame);}}
+function show(){token++;let mine=token;typed=0;el('chapter').textContent=pages[index].title;el('narration').textContent='';el('dots').innerHTML=pages.map((_,i)=>`<span class="dot ${i===index?'on':''}"></span>`).join('');el('back').disabled=index===0;el('next').textContent=index===pages.length-1?'Begin Togetherwood →':'Continue →';draw();const type=()=>{if(mine!==token||ended)return;const txt=pages[index].text;typed=reduced?txt.length:Math.min(typed+1,txt.length);el('narration').textContent=txt.slice(0,typed);if(typed<txt.length)typing=setTimeout(type,24)};type()}
+function end(){ended=true;token++;clearTimeout(typing);turn=null;el('story').style.display='none';el('ending').classList.add('show');el('wake').focus();}
+function next(){if(ended||turn)return;if(typed<pages[index].text.length){token++;clearTimeout(typing);typed=pages[index].text.length;el('narration').textContent=pages[index].text;return;}if(index===pages.length-1){end();return;}go(index+1)}
+function go(target){if(ended||turn||target<0||target>=pages.length)return;token++;clearTimeout(typing);el('back').disabled=true;el('next').disabled=true;turn={target,start:performance.now(),duration:reduced?1:750}}
+el('next').onclick=next;el('back').onclick=()=>go(index-1);el('skip').onclick=end;el('wake').onclick=()=>{Intro.markSeen();location.href='../world/interiors/';};el('replay').onclick=()=>{ended=false;index=0;el('story').style.display='block';el('ending').classList.remove('show');el('next').disabled=false;show();requestAnimationFrame(frame)};document.addEventListener('keydown',e=>{if(['Space','ArrowRight','ArrowLeft'].includes(e.code)&&e.target.tagName!=='BUTTON'){e.preventDefault();if(e.code==='ArrowLeft')go(index-1);else next()}});show();requestAnimationFrame(frame);
+</script></body></html>

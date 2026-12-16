@@ -25,7 +25,7 @@
         <p><button id="devClimate" ${village ? '' : 'hidden'}>Time & weather preview</button></p>
         <form method="dialog"><button>Close</button></form>`;
     document.body.append(dialog);
-    const regions = [['Village','./'],['Iris · Moonbell Sanctuary','woods/iris/'],['Hannah · Shroomswamp','swamp/'],['Hannah · Hearth & Hollow','shops/?shop=Hearth%20%26%20Hollow'],['Crystal Cavern','cavern/'],['Deep Woods','woods/'],['Player home','interiors/'], ...['Nursery','Grocery','General Store','Restaurant','Library','Hotel','Arcade'].map(name=>[name,'shops/?shop='+encodeURIComponent(name)])];
+    const regions = [['Village','./'],['Thread & Thistle','plaza/?shop=Thread%20%26%20Thistle'],['Adventure Guild','plaza/?shop=Adventure%20Guild'],['Petal & Fern Salon','plaza/?shop=Petal%20%26%20Fern%20Salon'],['Iris · Moonbell Sanctuary','woods/iris/'],['Hannah · Shroomswamp','swamp/'],['Hannah · Hearth & Hollow','shops/?shop=Hearth%20%26%20Hollow'],['Crystal Cavern','cavern/'],['Deep Woods','woods/'],['Player home','interiors/'], ...['Nursery','Grocery','General Store','Restaurant','Library','Hotel'].map(name=>[name,'shops/?shop='+encodeURIComponent(name)])];
     for (const [label,path] of regions) {
         const b=document.createElement('button'); b.textContent=label; b.onclick=()=>go(path,true); dialog.querySelector('#devRegions').append(b);
     }

@@ -1,0 +1,11 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const root=path.join(__dirname,'../studio/world');
+const c={window:{},Community:{plots:[{id:'library',x:815,y:735},{id:'north',x:430,y:735},{id:'east',x:1820,y:790},{id:'west',x:230,y:940},{id:'south',x:650,y:1750},{id:'orchard',x:1500,y:1840}],state:()=> 'empty'}};vm.createContext(c);
+vm.runInContext(fs.readFileSync(path.join(root,'village.js'),'utf8')+'\nthis.routes=routes;this.locations=locations;',c);
+vm.runInContext(fs.readFileSync(path.join(root,'landscape-v14.js'),'utf8')+'\nthis.land=LandscapeV14;',c);
+c.routes.push([[1455,1915],[1455,1980]]);const l=c.land;l.setup(c.routes);
+test('three distinct terrain levels and actual cliff collision',()=>{assert.equal(l.elevation(750,350),2);assert.equal(l.elevation(750,1050),1);assert.equal(l.elevation(750,1800),0);for(const chain of [l.north,l.south])assert.equal(l.blocked(750,l.edge(chain,750)+19),true);});
+test('stairs pass through walls and bridge decks pass through river',()=>{assert.ok(l.stairs.length>=5);assert.ok(l.bridges.length>=4);for(const s of l.stairs)assert.equal(l.blocked(s.x,s.y+19),false,JSON.stringify(s));for(const b of l.bridges)assert.equal(l.blocked(b.x,b.y),false,JSON.stringify(b));assert.equal(l.blocked(1645,690),true);});
+test('shoreline blocks walking into sea and pier remains accessible',()=>{assert.equal(l.blocked(400,2020),true);assert.equal(l.blocked(1455,2020),false);});
+test('terrain-only reachability from plaza to existing destinations',()=>{const step=8,N=256,seen=new Uint8Array(N*N),q=[144*N+128];seen[q[0]]=1;for(let i=0;i<q.length;i++){const k=q[i],x=k%N,y=Math.floor(k/N);for(const [a,b] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]]){if(a<3||a>N-3||b<3||b>N-3)continue;const z=b*N+a;if(seen[z]||l.blocked(a*step,b*step))continue;seen[z]=1;q.push(z);}}for(const p of c.locations){let ok=false;for(let y=-48;y<=80;y+=8)for(let x=-48;x<=48;x+=8){const a=Math.round((p.x+x)/step),b=Math.round((p.y+y)/step);if(seen[b*N+a])ok=true;}assert.ok(ok,p.name);} });
+console.log('Terrain crossings:',l.stairs.length,'stairs,',l.bridges.length,'bridges');

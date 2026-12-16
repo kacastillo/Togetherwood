@@ -1,7 +1,9 @@
 // Room coordinates are normalized to the illustration's dimensions.
 (() => {
     const room = document.getElementById('room');
+    if(EnvironmentArt.style!=='legacy'){const art=room.querySelector('.art');const original=art.src;art.onerror=()=>{art.onerror=null;art.src=original;};art.src='bedroom-pixel.png';art.alt='Timber bedroom with pixel-art furniture';}
     const actor = document.getElementById('actor');
+    if(EnvironmentArt.style!=='legacy') actor.classList.add('scaled-actor');
     const status = document.getElementById('status');
     const action = document.getElementById('action');
     const player = { x: 50, y: 88 };

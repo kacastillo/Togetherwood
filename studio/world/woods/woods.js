@@ -1,4 +1,5 @@
-(() => {
+(async () => {
+    await EnvironmentArt.load();
     const canvas = document.getElementById('world');
     const ctx = canvas.getContext('2d');
     const get = id => document.getElementById(id);
@@ -27,7 +28,7 @@
     function configure(){
         const k=destination.kind;
         trial=null;
-        if(k==='mystery'||k==='gem')objects=[{id:'chest',x:380,y:240,name:'Hidden discovery',action:'Open chest',item:k==='gem'?'Jade Gem':'Woodland Token',count:k==='gem'?1:5},exit];
+        if(k==='mystery'||k==='gem'||k==='darkwood')objects=[{id:'chest',x:380,y:240,name:'Hidden discovery',action:'Open chest',item:k==='gem'?'Jade Gem':'Woodland Token',count:k==='gem'?1:5},exit];
         else if(k==='honey')objects=[...[[230,190],[530,190],[380,340]].map(([x,y],i)=>({id:'hive'+i,x,y,name:'Honeycomb hive',action:'Gather honey',item:'Honey',count:2})),exit];
         else if(k==='timber'||k==='petal')objects=[{id:'trial',x:380,y:465,name:'Trial stone',action:'Start trial'},exit];
         else if(k==='memory')objects=[{id:'chest',name:'Lost memory',action:'Recover memory',item:'Memory Fragment'}, {id:'owl',name:'Woodland owl',action:'Speak with owl'},exit];
@@ -56,7 +57,8 @@
     function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);}
     function oval(c,x,y,rx,ry,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill();}
     function line(c,points,color,width){c.strokeStyle=color;c.lineWidth=width;c.lineJoin=c.lineCap='round';c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();}
-    function tree(c,x,y,color){oval(c,x,y,25,7,'#42654b55');rect(c,x-5,y-35,10,35,'#795d46');rect(c,x-2,y-30,3,26,'#b89060');for(const [dx,dy,r] of [[-15,-36,20],[15,-37,20],[0,-53,25],[0,-31,24]]){oval(c,x+dx,y+dy,r,r*.8,'#48664e');oval(c,x+dx,y+dy-4,r-2,r*.7,color);oval(c,x+dx-4,y+dy-10,r*.45,r*.23,'#ffffff30');} }
+    function fillLandPattern(alpha=.4,name=EnvironmentArt.config.ground||'v24-meadow'){ const p=EnvironmentArt.pattern(g,name); if(!p)return; g.save(); g.globalAlpha=alpha; g.beginPath(); for(const s of layout.land){ if(s.oval){ g.moveTo(s.x+s.w,s.y+s.h/2); g.ellipse(s.x+s.w/2,s.y+s.h/2,s.w/2,s.h/2,0,0,Math.PI*2);} else { g.rect(s.x,s.y,s.w,s.h);} } g.clip(); g.fillStyle=p; g.fillRect(0,0,W,H); g.restore(); }
+    function tree(c,x,y,color){if(EnvironmentArt.style!=='legacy'&&destination.kind!=='colorless'&&destination.kind!=='cloud'){const palette=destination.index===0?['oak','blossom','whiteblossom','smalloak']:destination.index===1?['autumn','oak','pine','smalloak']:['oak','pine','pine2','smalloak'];let n=palette[Math.abs(Math.floor(x*7+y*3))%4];if(destination.kind==='mystery'||destination.kind==='memory'||destination.kind==='darkwood'||destination.index===3)n=n==='pine'||n==='pine2'?'dark-pine':'dark-oak';if(EnvironmentArt.fitted(c,n,x-35,y-94,70,94))return;}oval(c,x,y,25,7,'#42654b55');rect(c,x-5,y-35,10,35,'#795d46');rect(c,x-2,y-30,3,26,'#b89060');for(const [dx,dy,r] of [[-15,-36,20],[15,-37,20],[0,-53,25],[0,-31,24]]){oval(c,x+dx,y+dy,r,r*.8,'#48664e');oval(c,x+dx,y+dy-4,r-2,r*.7,color);oval(c,x+dx-4,y+dy-10,r*.45,r*.23,'#ffffff30');} }
     // A seeded depth-first maze. Every cell is connected to the entrance.
     function makeMaze(){
         const cols=7, rows=5, stepX=80, stepY=80, left=100, top=70;
@@ -148,7 +150,13 @@
         else if(layout.water)for(let i=0;i<250;i++){const x=rand()*W,y=rand()*H;rect(g,x,y,5+rand()*15,1,'#95cbd2');}
         for(const s of layout.land)shape(s,layout.water?'#d7c49a':'#76955b');
         for(const s of layout.land)shape({...s,x:s.x+3,y:s.y+3,w:s.w-6,h:s.h-6},destination.ground);
-        for(const s of layout.holes||[])shape(s,'#568da8');
+        fillLandPattern(layout.water?.34:.46,destination.kind==='memory'?'grass':'v24-meadow');
+        for(const s of layout.holes||[]){shape({...s,x:s.x-5,y:s.y-5,w:s.w+10,h:s.h+10},'#a99d76');shape(s,destination.kind==='darkwood'?'#3b697a':'#568da8');}
+        for(const s of layout.land.slice(0,3)){
+            const cx=s.x+s.w/2, cy=s.y+s.h/2, rx=Math.max(30,s.w/2-18), ry=Math.max(16,s.h/2-18);
+            oval(g,cx,cy,rx,ry,layout.water?'#ffffff0a':'#4c644f15');
+            oval(g,cx,cy,rx-18,Math.max(10,ry-12),layout.water?'#00000008':'#edf0c012');
+        }
         // Small moss patches stay inside the land, never in water or across bridges.
         for(let i=0;i<240;i++){
             const x=30+rand()*(W-60),y=50+rand()*(H-100),r=6+rand()*12;
@@ -156,12 +164,12 @@
                 oval(g,x,y,r,r*.55,i%2?'#476c4a14':'#fff2bc25');
         }
         for(const points of mazePaths)line(g,points,'#ccb88b',25);
-        for(const points of mazePaths)line(g,points,'#e2d0a4',20);
+        for(const points of mazePaths)line(g,points,EnvironmentArt.pattern(g,'v24-trail')||'#e2d0a4',20);
         if(destination.index===2||destination.kind==='cloud'){rect(g,300,245,160,65,'#b58b60');for(let x=302;x<460;x+=10)rect(g,x,248,8,59,'#d3aa77');}
-        line(g,[[380,570],[380,480]],'#c4aa7b',36);line(g,[[380,570],[380,480]],'#e4d2aa',29);
+        line(g,[[380,570],[380,480]],'#c4aa7b',36);line(g,[[380,570],[380,480]],EnvironmentArt.pattern(g,'v24-trail')||'#e4d2aa',29);
         for(let i=0;i<2400;i++){const x=rand()*W,y=rand()*H;if(WoodsLayouts.walkable(layout,x,y))rect(g,x,y,2+rand()*4,1,i%3?'#577f5830':'#fff7c955');}
         if(destination.kind==='gem')for(const [x,y] of [[170,120],[610,340],[330,420]]){oval(g,x,y,20,9,'#7c887d');for(let j=0;j<3;j++){g.fillStyle=['#6b9ca5','#a7d9cd','#c5e8d9'][j];g.beginPath();g.moveTo(x-12+j*10,y);g.lineTo(x-8+j*10,y-28+j*5);g.lineTo(x+1+j*10,y-13);g.lineTo(x+4+j*10,y);g.fill();}obstacles.push({x,y,r:16});}
-        for(let i=0;i<220;i++){const x=24+rand()*(W-48),y=55+rand()*(H-75);if(WoodsLayouts.walkable(layout,x,y)||objects.some(o=>Math.hypot(x-o.x,y-o.y)<65)||obstacles.some(o=>Math.hypot(x-o.x,y-o.y)<35))continue;if(layout.water)continue;tree(g,x,y,i%4?destination.leaf:'#284f3d');obstacles.push({x,y,r:18});}
+        for(let i=0;i<Math.ceil(W/58)*Math.ceil(H/66);i++){const cols=Math.ceil(W/58),row=Math.floor(i/cols),x=29+(i%cols)*58+(row%2)*14,y=55+row*66;if(x>W-24||y>H-20)continue;if(WoodsLayouts.walkable(layout,x,y)||objects.some(o=>Math.hypot(x-o.x,y-o.y)<65)||obstacles.some(o=>Math.hypot(x-o.x,y-o.y)<35))continue;if(layout.water)continue;tree(g,x,y,i%4?destination.leaf:'#284f3d');obstacles.push({x,y,r:18});}
         if(layout.water)for(let i=0;i<115;i++){
             const x=55+rand()*(W-110),y=70+rand()*(H-130);
             if(!WoodsLayouts.walkable(layout,x,y)||WoodsLayouts.walkable(layout,x-23,y)&&WoodsLayouts.walkable(layout,x+23,y)&&WoodsLayouts.walkable(layout,x,y+23))continue;
@@ -171,6 +179,11 @@
         }
         for(let i=0;i<200;i++){const x=35+rand()*(W-70),y=35+rand()*(H-70);if(!WoodsLayouts.walkable(layout,x,y)||Math.abs(x-380)<28||((destination.index===2||destination.kind==='cloud')&&x>=300&&x<=460&&y>=245&&y<=310)||hedges.some(h=>x>h.x-5&&x<h.x+h.w+5&&y>h.y-5&&y<h.y+h.h+5))continue;rect(g,x,y,2,5,'#668d59');oval(g,x,y-2,3,3,destination.kind==='colorless'&&!restored?'#b9bab8':i%2?'#fff3cc':'#eca6be');}
         // Woodland details: mossy rocks, mushrooms, flowering bushes and canopy clusters.
+        if(EnvironmentArt.style!=='legacy'){
+            const scenic=[[126,104,62,40,'rock'],[596,98,74,48,'rock'],[88,450,54,34,'bush'],[642,428,56,34,'bush']];
+            for(const [x,y,w,h,name] of scenic){ if((destination.index===2||destination.kind==='cloud')&&x>280&&x<500&&y>220&&y<340) continue; EnvironmentArt.fitted(g,name,x,y,w,h,name==='bush'); }
+
+        }
         if(!['petal','timber'].includes(destination.kind)){
             for(let i=0;i<180;i++){
                 const x=30+rand()*(W-60),y=65+rand()*(H-105);

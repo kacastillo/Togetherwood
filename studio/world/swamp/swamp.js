@@ -1,5 +1,6 @@
 // Original top-down wetland scene. All artwork is drawn locally, not copied from references.
-(() => {
+(async () => {
+    await EnvironmentArt.load();
     if (!Story.data.finished || !Hannah.unlocked()) { location.replace('../'); return; }
     const W=960,H=768,canvas=$('swamp'),g=canvas.getContext('2d');
     const terrain=document.createElement('canvas');terrain.width=W;terrain.height=H;
@@ -19,10 +20,13 @@
     bridges[0]=[330,270,370,432];bridges[1]=[636,330,680,492];bridges[2]=[636,466,750,505];
     const walkable=(x,y)=>land(x,y)||inBridge(x,y);
     const blocked=(x,y)=>[[0,0],[-5,0],[5,0],[0,-4],[0,4]].some(([a,b])=>!walkable(x+a,y+b))||solids.some(([a,b,w,h])=>x+5>a&&x-5<a+w&&y+3>b&&y-3<b+h);
-    const path=(pts)=>{line(t,pts,'#667c52',29);line(t,pts,'#a8a777',21);};
+    const path=(pts)=>{line(t,pts,'#667c52',29);line(t,pts,EnvironmentArt.pattern(t,'v24-trail')||'#a8a777',21);};
+    function fillIslandPattern(alpha=.38,name='v24-meadow'){ const p=EnvironmentArt.pattern(t,name); if(!p)return; t.save(); t.globalAlpha=alpha; t.beginPath(); for(const island of islands){ island.forEach(([x,y],i)=>i?t.lineTo(x,y):t.moveTo(x,y)); t.closePath(); } t.clip(); t.fillStyle=p; t.fillRect(0,0,W,H); t.restore(); }
     rect(t,0,0,W,H,'#28535a');
+    for(let i=0;i<200;i++){oval(t,rand()*W,rand()*H,30+rand()*120,16+rand()*70,i%2?'#41756b33':'#7aa3a31a');}
     for(let i=0;i<2800;i++){const x=rand()*W,y=rand()*H;rect(t,x,y,2+rand()*10,1+rand()*2,['#315f60','#386d69','#487d73','#21484e'][i%4]);}
     for(const p of islands){line(t,[...p,p[0]],'#203d3c',19);line(t,[...p,p[0]],'#537d65',11);poly(t,p,'#788d56');line(t,[...p,p[0]],'#a4a26c',3);}
+    fillIslandPattern(.36);
     for(let i=0;i<15500;i++){const x=rand()*W,y=rand()*H;if(!land(x,y))continue;const c=['#70844e','#83965b','#8da065','#5d784d','#9aa36a'][i%5];rect(t,x,y,1+rand()*4,1+rand()*3,c);}
     path([[245,708],[245,600],[292,548],[340,490],[350,406],[350,292],[425,245],[490,262],[568,280],[620,250]]);
     path([[620,250],[650,337],[658,480],[738,485],[795,540],[824,606]]);
@@ -39,10 +43,15 @@
         if(willow)for(let i=0;i<17;i++){const x=13+i*5,y=55+rand()*24;line(c,[[x,y],[x-3,y+20],[x+1,y+43+rand()*15]],i%3?'#3c6752':'#6b905f',3);}
     });}
     const trees=[tree(),tree(true),tree()];
+    if(EnvironmentArt.style!=='legacy'){EnvironmentArt.replace(trees[0],'oak');EnvironmentArt.replace(trees[1],'oak');EnvironmentArt.replace(trees[2],'pine');}
     const treePoints=[[90,420],[150,390],[88,590],[117,690],[320,690],[382,627],[190,480],[318,150],[389,110],[455,90],[745,100],[823,180],[802,285],[460,306],[720,315],[880,500],[900,610],[738,640]];
     for(const [i,[x,y]] of treePoints.entries())place(trees[i%3],x-55,y-137,[x-13,y-12,26,15]);
+    if(EnvironmentArt.style!=='legacy'){
+        for(const [x,y,w,h,name] of [[254,356,44,28,'rock'],[356,368,44,28,'rock'],[706,468,50,30,'rock'],[472,242,44,26,'bush'],[786,528,44,26,'bush']]) EnvironmentArt.fitted(t,name,x,y,w,h,name==='bush');
+    }
     // Reed tufts, mushrooms and lily pads, outside the paths and bridges.
     for(let i=0;i<270;i++){const x=rand()*W,y=rand()*H;if(bridges.some(([a,b,c,d])=>x>a-10&&x<c+10&&y>b-10&&y<d+10))continue;if(!land(x,y)){if(rand()<.3){oval(t,x,y,7,4,'#50785a');poly(t,[[x,y],[x+8,y-3],[x+8,y+3]],'#28535a');rect(t,x-3,y-2,3,1,'#84a673');}}else if(rand()<.65){for(let j=0;j<4;j++){line(t,[[x+j*2,y+4],[x+j*2-3,y-3-rand()*4]],'#4f7049',1);}if(i%4===0){rect(t,x,y-4,2,4,'#d3b68c');oval(t,x+1,y-5,4,2,'#d28e9e');}}}
+    for(let i=0;i<120;i++){const x=rand()*W,y=rand()*H; if(land(x,y)||inBridge(x,y)) continue; if(i%2===0){oval(t,x,y,9,5,'#5f875d'); box(t,x-1,y-1,3,1,'#cfe8b7');} else {oval(t,x,y,6,3,'#7bb3b4');}}
     // Crooked-roof cottage on the north island: original asymmetrical silhouette.
     const cottage=sprite(224,208,c=>{
         oval(c,112,193,104,11,'#30493b88');rect(c,18,169,190,19,'#614e3b');for(let x=22;x<204;x+=13){rect(c,x,171,11,13,'#a1845b');rect(c,x,171,11,1,'#c7a97b');}

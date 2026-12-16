@@ -1,0 +1,2 @@
+# v25 — Living village
+Built on v24. Neighbor cottage canvases grow from 150 to 238 world pixels wide (176/190 for constrained lots); original PNG aspect ratios preserved. Ground collision footprints adjusted. Ten additional candidate grove locations, root landscaping and bounded species scale variation. New flowing river/creek highlights, cascade streaks and pond glints; river texture recolored. Existing layouts, building locations and mechanics retained. Tests cover navigation, not final visual quality. Browser playtest not performed.

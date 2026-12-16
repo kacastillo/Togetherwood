@@ -29,6 +29,7 @@ try {
         state = {...state, name: String(a.name || '').slice(0,40), illustratedPortrait: selected.portrait, illustratedSlot: selected.slot, illustratedAppearance: a};
     }
 } catch { /* Keep legacy profile if storage is unavailable. */ }
+try { if(sessionStorage.getItem('togetherwood.demo')==='1' && ['localhost','127.0.0.1','[::1]'].includes(location.hostname)){const look=JSON.parse(localStorage.getItem('togetherwood.demo.nature.v1')||'{}').plaza?.looks?.demo;if(look)Object.assign(state,look);} } catch {}
 let history = [], future = [], tab = 'Hair', zoomed = false;
 const species = ['Human', 'Cat', 'Dog', 'Rabbit', 'Fox', 'Bear', 'Deer', 'Sheep', 'Goat'];
 const hair = ['None', 'Fluffy', 'Side part', 'Bob', 'Long waves', 'Bun', 'Twin tails', 'Braids', 'Straight', 'Curly', 'Wild wolf', 'Comet fringe', 'Asymmetric sweep', 'Rose buns', 'Feathered mullet'];

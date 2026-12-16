@@ -278,3 +278,8 @@ dialog h2 { font: bold 22px Georgia, serif; margin: 5px 0 12px; }
 .finn-dialog:not(.hannah-dialog) .conversation-actions {flex-shrink:0;}
 
 .finn-dialog:not(.hannah-dialog) .finn-portrait {bottom:calc(max(2vh, env(safe-area-inset-bottom)) + var(--finn-card) - 28dvh);height:78dvh;}
+
+.world-art-label{display:block;font-size:11px;margin:6px 3px 2px;}
+#worldArt{width:100%;padding:5px 3px;background:#fff5e5;color:#594638;border:1px solid #bda581;border-radius:5px;font:inherit;font-size:12px;}
+
+.world-art-link{display:block;font-size:11px;margin:4px 3px;color:inherit;}

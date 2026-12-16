@@ -326,4 +326,5 @@ $('export').onclick=()=>{
   }catch{$('status').textContent='Could not activate the character. Please check browser storage.';return;}
   location.href='../world/';
 };
-Promise.all([...assets,...['round','slit','star','heart','diamond','moon'].map(n=>'pupil-'+n)].map(load)).then(()=>{refreshSlots();drawControls();render();$('status').textContent='Illustrated layers ready.';}).catch(err=>{$('status').textContent=err.message;});
+const plazaRenderReady = Promise.all([...assets,...['round','slit','star','heart','diamond','moon'].map(n=>'pupil-'+n)].map(load)).then(()=>{refreshSlots();drawControls();render();$('status').textContent='Illustrated layers ready.';}).catch(err=>{$('status').textContent=err.message;throw err;});
+window.renderPlazaPortrait = async function(profile){await plazaRenderReady;const previous=state;try{state=normalize(profile);render();return {appearance:JSON.parse(JSON.stringify(state)),portrait:portraitData()};}finally{state=previous;render();}};

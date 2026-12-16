@@ -1,0 +1,2 @@
+# v37 — Boundary fencing
+Install over v36 at the project root. Replaces all existing fence and rail-join objects with longer raster boundary runs, generated from developed shoreline geometry and manually selected market/hotel boundaries. Existing building coordinates remain unchanged. Adds small garden accessories and updates collision mask. Natural northern waterfalls, crossings, existing objects and access points leave gaps. No browser verification. Preview is an offline composite, not a gameplay screenshot.

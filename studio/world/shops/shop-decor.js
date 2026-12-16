@@ -1,16 +1,17 @@
 // Individual floor plans: fixture footprints are also used for collision.
 const ShopDecor = (() => {
     const plans = {
-        'Hearth & Hollow':{wall:'#e5c6dc',floor:'#e4d3e3',trim:'#92718e',pattern:'star',counter:[275,175,250,72],activity:[400,420],fixtures:[['books',65,55,180,130],['pantry',545,55,180,130],['plant rack',65,300,145,105],['study',540,300,160,100],['rug',295,290,210,205]]},
-        Nursery:{wall:'#b5d6bd',floor:'#e9e8ce',trim:'#729b80',pattern:'tile',counter:[270,45,260,70],activity:[400,545],fixtures:[['plant rack',65,80,100,44],['plant rack',635,80,100,44],['seed shelf',60,490,140,70],['workbench',600,490,140,70]]},
-        Grocery:{wall:'#c9e1df',floor:'#f8ebd1',trim:'#78a6a5',pattern:'tile',counter:[535,510,190,64],activity:[110,550],fixtures:[['fridge',75,55,290,70],['bakery',475,55,245,70],['produce',85,185,190,100],['produce',85,340,190,100],['pantry',345,170,115,240],['drinks',545,190,175,105],['pantry',545,350,175,90]]},
-        Restaurant:{wall:'#edc1b0',floor:'#efd0ad',trim:'#bd8273',pattern:'plank',counter:[65,350,245,85],activity:[185,235],fixtures:[['boba',65,55,285,100],['oven',460,55,245,110],['pastry',65,165,245,48],['table',480,230,112,95],['table',625,350,92,90],['table',440,460,112,95],['booth',65,510,220,65]]},
-        Library:{wall:'#b8c6b1',floor:'#d9bf99',trim:'#738b79',pattern:'plank',counter:[65,480,210,65],activity:[610,490],fixtures:[['books',60,50,680,75],['books',70,180,130,240],['books',270,175,100,210],['books',440,175,100,210],['armchair',630,170,80,80],['armchair',630,300,80,80],['study',335,455,165,76]]},
-        Hotel:{wall:'#e7c9bd',floor:'#e8caa9',trim:'#a97c78',pattern:'plank',counter:[490,200,225,85],activity:[635,485],fixtures:[['doors',130,50,540,85],['sofa',75,220,200,75],['table',115,350,120,80],['armchair',70,460,85,75],['luggage',565,350,145,75],['plant rack',65,60,55,65],['plant rack',680,60,55,65]]},
-        'General Store':{wall:'#d9c5a2',floor:'#e2c6a0',trim:'#9b795c',pattern:'plank',counter:[65,500,215,75],activity:[650,535],fixtures:[['tools',65,55,180,155],['crates',310,55,155,100],['lamp',530,55,185,100],['pantry',75,265,165,115],['rug',320,235,150,120],['sofa',540,225,185,85],['armchair',570,365,90,90],['crates',300,425,115,80]]},
+        'Hearth & Hollow':{wall:'#e5c6dc',floor:'#e4d3e3',trim:'#92718e',pattern:'star',counter:[544,500,158,68],activity:[398,392],fixtures:[['books',86,58,152,128],['study',280,76,238,86],['pantry',572,58,142,126],['plant rack',98,292,118,104],['cauldron',334,286,134,122],['table',258,492,138,82],['armchair',430,492,88,82],['rug',240,210,310,250]]},
+        Nursery:{wall:'#b5d6bd',floor:'#e9e8ce',trim:'#729b80',pattern:'tile',counter:[522,492,184,72],activity:[194,538],fixtures:[['seed shelf',80,78,156,82],['plant rack',286,78,126,72],['plant rack',566,78,126,72],['produce',84,238,164,148],['table',286,248,146,88],['workbench',528,364,190,92],['plant rack',86,470,122,86],['rug',252,384,214,156]]},
+        Grocery:{wall:'#c9e1df',floor:'#f8ebd1',trim:'#78a6a5',pattern:'tile',counter:[88,504,180,68],activity:[650,536],fixtures:[['fridge',78,58,206,76],['bakery',516,58,204,76],['produce',92,200,132,228],['produce',278,214,116,202],['produce',424,214,116,202],['pantry',602,178,120,236],['drinks',604,440,116,90],['table',286,472,174,82]]},
+        Restaurant:{wall:'#edc1b0',floor:'#efd0ad',trim:'#bd8273',pattern:'plank',counter:[86,236,194,76],activity:[616,230],fixtures:[['boba',78,70,248,96],['pastry',92,182,224,50],['oven',490,72,208,118],['table',106,392,116,90],['table',262,392,116,90],['table',448,370,116,90],['booth',520,514,170,70],['armchair',84,516,88,82]]},
+        Library:{wall:'#b8c6b1',floor:'#d9bf99',trim:'#738b79',pattern:'plank',counter:[316,544,168,62],activity:[640,506],fixtures:[['books',88,56,624,76],['books',72,170,128,232],['books',600,170,128,232],['study',254,214,290,90],['study',254,354,290,90],['armchair',90,488,88,82],['armchair',626,488,88,82]]},
+        Hotel:{wall:'#e7c9bd',floor:'#e8caa9',trim:'#a97c78',pattern:'plank',counter:[90,504,178,68],activity:[632,530],fixtures:[['bed',98,94,138,96],['bed',504,94,138,96],['nightstand',268,114,64,60],['wardrobe',354,78,100,112],['sofa',284,234,170,86],['table',128,376,150,88],['table',508,376,150,88],['stool',176,468,42,40],['stool',558,468,42,40],['luggage',544,520,138,62],['plant rack',84,224,70,90],['plant rack',640,224,70,90],['picture',338,208,130,42]]},
+        'General Store':{wall:'#d9c5a2',floor:'#e2c6a0',trim:'#9b795c',pattern:'plank',counter:[86,500,184,72],activity:[640,536],fixtures:[['tools',78,70,182,152],['crates',306,80,156,98],['lamp',532,76,182,100],['pantry',84,272,168,116],['table',300,254,170,100],['sofa',536,246,176,86],['armchair',566,384,90,88],['crates',314,432,124,82]]},
         Arcade:{wall:'#b8a6d8',floor:'#dbd0ee',trim:'#8972b6',pattern:'star',counter:[275,50,250,75],activity:[400,380],fixtures:[['cabinet',65,75,110,125],['cabinet',65,240,110,125],['cabinet',65,405,110,125],['claw',620,75,115,155],['cabinet',620,280,115,125],['cabinet',620,445,115,115],['prizes',275,170,250,65]]}
     };
     function draw(shop,{rect,round,oval,text,pot,g}) {
+        const art=shop!=='Hearth & Hollow'&&typeof EnvironmentArt!=='undefined'&&EnvironmentArt.style!=='legacy';
         const p=plans[shop], ink='#a37c60', wood='#d8ac80', light='#ffe4b9';
         rect(0,0,800,680,'#e5d5bd');round(26,18,748,642,20,ink);rect(38,36,724,610,p.floor);
         // Warm, softly shaded flooring and a continuous illustrated wall.
@@ -28,6 +29,7 @@ const ShopDecor = (() => {
             g.save();g.beginPath();g.rect(38,115,724,531);g.clip();
             for(let y=115;y<646;y+=32)for(let x=38;x<762;x+=32){rect(x,y,32,32,colors[(Math.floor((x-38)/32)+Math.floor((y-115)/32))%2]);rect(x,y,32,1,'#ffffff55');rect(x,y,1,32,'#ffffff44');}g.restore();
         }
+        if(art){const tile=EnvironmentArt.pattern(g,shop==='Grocery'||shop==='Nursery'?'floor-stone':'floor-wood');if(tile){rect(38,115,724,531,tile);rect(38,115,724,531,'#e8c9a125');}}
         if(shop==='Library'||shop==='Hotel'){const c=shop==='Library'?'#687d6d':'#9b6267';round(295,126,210,475,18,c);round(303,134,194,459,12,'#e9d7b0');round(310,141,180,445,10,c);for(let y=160;y<570;y+=42){oval(400,y,17,9,'#d8b77e');oval(400,y,9,5,c);}}
         if(shop==='Arcade'){for(let y=140;y<640;y+=48)for(let x=65;x<750;x+=48){g.save();g.translate(x,y);g.rotate(Math.PI/4);rect(-3,-3,6,6,'#f5e0a1');g.restore();}}
         rect(38,36,724,78,p.wall);
@@ -42,14 +44,19 @@ const ShopDecor = (() => {
             for(let j=0;j<5;j++)oval(x+10+j*15,92,16,10,j%2?'#b7c991':'#a4be91');
             g.save();g.beginPath();g.rect(x+5,45,80,52);g.clip();g.strokeStyle='#ffffff91';g.lineWidth=8;g.beginPath();g.moveTo(x+14,94);g.lineTo(x+60,44);g.stroke();g.restore();
             rect(x+43,47,3,50,p.trim);rect(x+4,70,82,3,p.trim);round(x-5,96,100,7,3,'#f7e1b8');}
+        if(art){const wall=EnvironmentArt.pattern(g,'wall-timber');if(wall){rect(38,36,724,78,wall);rect(38,36,724,78,'#ffe0b42b');rect(38,107,724,7,p.trim);}for(const x of [75,625])EnvironmentArt.fitted(g,'window',x,37,90,68);}
         // Small wall-mounted decorative frames, with no textual labels.
         for(const x of [219,568]){round(x,46,38,36,5,ink);round(x+3,49,32,30,3,'#fff1d7');oval(x+19,63,7,7,'#e6a5a4');oval(x+19,63,3,3,'#edcb76');rect(x+18,69,2,7,'#8da36c');}
         if(shop==='Nursery'){
             for(const x of [48,752]){for(let j=0;j<8;j++){const y=125+j*13;oval(x+(j%2?6:-2),y,6,4,j%2?'#92b17e':'#a5c08b');}rect(x,119,1,95,'#809b6b');}
         }
         if(shop==='Hotel'||shop==='Library'||shop==='Restaurant'){round(310,280,180,135,38,p.trim);round(320,290,160,115,32,'#f6e6c9');}
+        if(art&&(shop==='Hotel'||shop==='Library'||shop==='Restaurant')){EnvironmentArt.fitted(g,shop==='Library'?'rug-green':'rug-red',320,290,160,115);}
         const palette=['#db8973','#eac369','#99b97b','#98b9c9','#c6a2c9'];
+        const sprites={fridge:'fridge',bakery:'bakery',produce:'produce',pantry:'pantry',drinks:'pantry',books:'bookshelf','seed shelf':'pantry',sofa:'sofa',booth:'sofa',armchair:'armchair',luggage:'luggage',table:'dining',study:'dining',oven:'oven',boba:'cafe',pastry:'bakery','plant rack':'houseplant',crates:'crate',lamp:'lamp'};
+        const replaced=new Set();
         function fixture([kind,x,y,w,h],idx){
+            if(art&&sprites[kind]&&EnvironmentArt.fitted(g,sprites[kind],x,y,w,h,['fridge','bakery','produce','pantry','drinks','books','seed shelf','plant rack','crates','lamp','pastry'].includes(kind))){replaced.add(idx);return;}
             oval(x+w/2,y+h-2,w/2,8,'#624c3833');
             const frame=()=>{
                 round(x+3,y+5,w,h,8,'#77573d20');round(x,y,w,h,8,ink);
@@ -105,7 +112,8 @@ const ShopDecor = (() => {
         }
         p.fixtures.forEach(fixture);
         // Add merchandise texture and small crafted details within existing solid fixtures.
-        for(const [kind,x,y,w,h] of p.fixtures){
+        for(const [idx,[kind,x,y,w,h]] of p.fixtures.entries()){
+            if(replaced.has(idx))continue;
             if(kind==='tools'){for(let j=0;j<5;j++){const a=x+22+j*30;round(a-7,y+14,18,11,3,'#79563d');round(a-4,y+16,12,7,2,'#d9b17e');if(j%2===0){round(a-12,y+h-40,26,23,5,'#778e91');round(a-9,y+h-39,20,17,4,'#b7cbca');}else{for(let k=0;k<4;k++)rect(a-10+k*6,y+h-39,3,23,'#758b8d');}}}
             if(kind==='crates'||kind==='luggage'){for(let j=0;j<3;j++){const a=x+10+j*(w-20)/3,b=(w-28)/3;rect(a+3,y+27,b-6,2,'#936c4d');rect(a+3,y+h-24,b-6,2,'#936c4d');round(a+b/2-5,y+30,10,8,2,'#f1d29c');}}
             if(kind==='sofa'||kind==='armchair'||kind==='booth'){for(let j=0;j<Math.floor(w/42);j++){round(x+17+j*40,y+29,24,18,6,j%2?'#edc59a':'#b8cdb0');oval(x+29+j*40,y+38,2,2,'#a58a70');}}
@@ -113,8 +121,9 @@ const ShopDecor = (() => {
             if(kind==='table'||kind==='study'){oval(x+w/2,y+h*.55,10,8,'#c68d73');oval(x+w/2,y+h*.55-7,9,7,'#709b6b');for(let j=0;j<3;j++)oval(x+w/2-6+j*6,y+h*.55-12,4,4,'#f4d8a8');}
         }
 
-        const [x,y,w,h]=p.counter;round(x,y,w,h,9,ink);round(x+5,y+5,w-10,h-10,6,light);rect(x+8,y+h-18,w-16,10,wood);round(x+w-48,y+8,32,22,4,'#788b83');rect(x+w-44,y+11,24,13,'#d6e7d4');round(x+10,y+10,35,23,4,'#c9aa82');round(x+13,y+12,29,18,2,'#fff3d9');for(let j=0;j<3;j++)rect(x+17,y+16+j*4,18,1,'#ad8c6a');
+        const [x,y,w,h]=p.counter;if(!(art&&EnvironmentArt.fitted(g,'reception',x,y,w,h,true))){round(x,y,w,h,9,ink);round(x+5,y+5,w-10,h-10,6,light);rect(x+8,y+h-18,w-16,10,wood);round(x+w-48,y+8,32,22,4,'#788b83');rect(x+w-44,y+11,24,13,'#d6e7d4');round(x+10,y+10,35,23,4,'#c9aa82');round(x+13,y+12,29,18,2,'#fff3d9');for(let j=0;j<3;j++)rect(x+17,y+16+j*4,18,1,'#ad8c6a');
         for(let j=0;j<3;j++){round(x+12+j*(w-24)/3,y+h-17,(w-32)/3,9,3,'#e9c79b');oval(x+12+j*(w-24)/3+(w-32)/6,y+h-13,2,2,'#b58c59');}
+        }
         // Illustrated clerk behind the counter; decorative, interaction uses the counter.
         if(shop!=='Hearth & Hollow'){oval(x+w/2,y-9,15,14,'#b48a66');oval(x+w/2-10,y-22,6,9,'#b48a66');oval(x+w/2+10,y-22,6,9,'#b48a66');oval(x+w/2,y-8,9,8,'#f4dfc4');oval(x+w/2-5,y-11,2,2,ink);oval(x+w/2+5,y-11,2,2,ink);}
         const [ax,ay]=p.activity;round(ax-49,ay-16,98,32,8,p.trim);round(ax-45,ay-12,90,24,5,'#fff1d4');// A small painted activity emblem, not an always-visible text label.

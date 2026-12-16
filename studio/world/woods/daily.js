@@ -16,7 +16,8 @@ const DailyWoods = (() => {
         {name:'Whispering Garden',ground:'#b3cb9c',leaf:'#d4a6c2',description:'Discover petals in a quiet magical garden.',kind:'whisper'},
         {name:'Colorless Forest',ground:'#b5b8b2',leaf:'#929895',description:'Find a trace of color in a silent forest.',kind:'colorless'},
         {name:'Reflection Lake',ground:'#a8c7cc',leaf:'#93b6be',description:'Discover a pearl beside mirrored waters.',kind:'reflection'},
-        {name:'Cloud Garden',ground:'#e2ddec',leaf:'#c1b3dd',description:'Follow the bridges between floating gardens.',kind:'cloud'}
+        {name:'Cloud Garden',ground:'#e2ddec',leaf:'#c1b3dd',description:'Follow the bridges between floating gardens.',kind:'cloud'},
+        {name:'Darkwood',ground:'#688878',leaf:'#3e6658',description:'Ancient pines surround a dark lake and a hidden woodland discovery.',kind:'darkwood'}
     ];
     function current(now = new Date()) {
         const day = Nature.civilDay(now);
@@ -29,7 +30,7 @@ const DailyWoods = (() => {
     function claims(day, index = current().index) {
         const all = Developer.active ? previewClaims : (Nature.data.woodsClaims ||= {});
         const record = all[day] ||= {};
-        const legacyIndex = ((day + Nature.data.affinity) % destinations.length + destinations.length) % destinations.length;
+        const legacyIndex = ((day + Nature.data.affinity) % 16 + 16) % 16;
         if (!Developer.active && !record['trail:'+legacyIndex]) {
             record['trail:'+legacyIndex] = Object.fromEntries(Object.entries(record).filter(([k,v])=>!k.startsWith('trail:') && v===true));
         }
