@@ -1,0 +1,2868 @@
+{
+  "format": "togetherwood-map-layout",
+  "version": 1,
+  "tileSize": 24,
+  "width": 24,
+  "height": 24,
+  "tiles": [
+    [
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass"
+    ],
+    [
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass"
+    ],
+    [
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "grass",
+      "grass",
+      "grass",
+      "grass",
+      "flowerbed",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "flowerbed",
+      "grass",
+      "grass",
+      "grass"
+    ],
+    [
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "grass",
+      "grass",
+      "grass",
+      "grass",
+      "dirt",
+      "flowerbed",
+      "flowerbed",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "flowerbed",
+      "flowerbed",
+      "grass",
+      "grass",
+      "grass",
+      "grass"
+    ],
+    [
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "cliff",
+      "cliff",
+      "cliff",
+      "cliff",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "cliff",
+      "cliff",
+      "cliff",
+      "cliff"
+    ],
+    [
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "cliff",
+      "cliff",
+      "cliff",
+      "cliff",
+      "cliff",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "cliff",
+      "cliff",
+      "cliff",
+      "cliff",
+      "cliff"
+    ],
+    [
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "grass",
+      "grass",
+      "grass",
+      "grass",
+      "grass",
+      "grass",
+      "flowerbed",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "flowerbed",
+      "grass",
+      "grass",
+      "grass",
+      "grass",
+      "grass",
+      "grass"
+    ],
+    [
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "grass",
+      "grass",
+      "grass",
+      "grass",
+      "grass",
+      "grass",
+      "grass",
+      "flowerbed",
+      "dirt",
+      "dirt",
+      "dirt",
+      "flowerbed",
+      "grass",
+      "grass",
+      "grass",
+      "grass",
+      "grass",
+      "grass",
+      "grass"
+    ],
+    [
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water",
+      "water",
+      "water",
+      "water",
+      "water",
+      "water",
+      "grass",
+      "meadow",
+      "dirt",
+      "dirt",
+      "dirt",
+      "meadow",
+      "grass",
+      "water",
+      "water",
+      "water",
+      "water",
+      "water",
+      "water"
+    ],
+    [
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water",
+      "darkgrass",
+      "water",
+      "water",
+      "water",
+      "water",
+      "meadow",
+      "flowerbed",
+      "dirt",
+      "dirt",
+      "dirt",
+      "flowerbed",
+      "meadow",
+      "water",
+      "water",
+      "darkgrass",
+      "water",
+      "water",
+      "water"
+    ],
+    [
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water",
+      "grass",
+      "meadow",
+      "dirt",
+      "dirt",
+      "dirt",
+      "meadow",
+      "grass",
+      "water",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water"
+    ],
+    [
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water",
+      "grass",
+      "meadow",
+      "dirt",
+      "dirt",
+      "dirt",
+      "meadow",
+      "grass",
+      "water",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water"
+    ],
+    [
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water",
+      "meadow",
+      "flowerbed",
+      "dirt",
+      "dirt",
+      "dirt",
+      "flowerbed",
+      "meadow",
+      "water",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water"
+    ],
+    [
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water",
+      "water",
+      "water",
+      "water",
+      "darkgrass",
+      "water",
+      "grass",
+      "meadow",
+      "dirt",
+      "dirt",
+      "dirt",
+      "meadow",
+      "grass",
+      "water",
+      "water",
+      "water",
+      "water",
+      "darkgrass",
+      "water"
+    ],
+    [
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water",
+      "water",
+      "water",
+      "water",
+      "water",
+      "water",
+      "grass",
+      "meadow",
+      "dirt",
+      "dirt",
+      "dirt",
+      "meadow",
+      "grass",
+      "water",
+      "water",
+      "water",
+      "water",
+      "water",
+      "water"
+    ],
+    [
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water",
+      "darkgrass",
+      "water",
+      "water",
+      "water",
+      "water",
+      "meadow",
+      "flowerbed",
+      "dirt",
+      "dirt",
+      "dirt",
+      "flowerbed",
+      "meadow",
+      "water",
+      "water",
+      "darkgrass",
+      "water",
+      "water",
+      "water"
+    ],
+    [
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water",
+      "grass",
+      "meadow",
+      "dirt",
+      "dirt",
+      "dirt",
+      "meadow",
+      "grass",
+      "water",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water"
+    ],
+    [
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water",
+      "grass",
+      "meadow",
+      "dirt",
+      "dirt",
+      "dirt",
+      "meadow",
+      "grass",
+      "water",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water"
+    ],
+    [
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water",
+      "grass",
+      "flowerbed",
+      "dirt",
+      "dirt",
+      "dirt",
+      "flowerbed",
+      "grass",
+      "water",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water"
+    ],
+    [
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water",
+      "darkgrass",
+      "water",
+      "water",
+      "darkgrass",
+      "water",
+      "grass",
+      "flowerbed",
+      "dirt",
+      "dirt",
+      "grass",
+      "flowerbed",
+      "grass",
+      "grass",
+      "grass",
+      "darkgrass",
+      "water",
+      "darkgrass",
+      "water"
+    ],
+    [
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water",
+      "water",
+      "grass",
+      "grass",
+      "grass",
+      "grass",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water"
+    ],
+    [
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water",
+      "grass",
+      "grass",
+      "dirt",
+      "dirt",
+      "dirt",
+      "grass",
+      "grass",
+      "grass",
+      "grass",
+      "grass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water"
+    ],
+    [
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "grass",
+      "dirt",
+      "flowerbed",
+      "dirt",
+      "dirt",
+      "dirt",
+      "flowerbed",
+      "dirt",
+      "grass",
+      "water",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water"
+    ],
+    [
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "darkgrass",
+      "water",
+      "water",
+      "water",
+      "water",
+      "water",
+      "grass",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "dirt",
+      "grass",
+      "water",
+      "water",
+      "water",
+      "darkgrass",
+      "water"
+    ]
+  ],
+  "objects": [
+    {
+      "id": "fence_v",
+      "name": "Fence vertical",
+      "x": 17,
+      "y": 7,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "fence_v",
+      "name": "Fence vertical",
+      "x": 17,
+      "y": 10,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "fence_v",
+      "name": "Fence vertical",
+      "x": 11,
+      "y": 7,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "fence_v",
+      "name": "Fence vertical",
+      "x": 11,
+      "y": 10,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "fence_v",
+      "name": "Fence vertical",
+      "x": 17,
+      "y": 13,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "fence_v",
+      "name": "Fence vertical",
+      "x": 11,
+      "y": 13,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "fence_v",
+      "name": "Fence vertical",
+      "x": 11,
+      "y": 16,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "fence_v",
+      "name": "Fence vertical",
+      "x": 17,
+      "y": 16,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "fence_v",
+      "name": "Fence vertical",
+      "x": 18,
+      "y": 22,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "fence_v",
+      "name": "Fence vertical",
+      "x": 10,
+      "y": 22,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 5,
+      "y": 2,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 7,
+      "y": 2,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 20,
+      "y": 2,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 22,
+      "y": 2,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_willow",
+      "name": "Willow tree",
+      "x": 10,
+      "y": 5,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 3
+      },
+      "access": null
+    },
+    {
+      "id": "tree_willow",
+      "name": "Willow tree",
+      "x": 18,
+      "y": 5,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 3
+      },
+      "access": null
+    },
+    {
+      "id": "tree_willow",
+      "name": "Willow tree",
+      "x": 8,
+      "y": 5,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 3
+      },
+      "access": null
+    },
+    {
+      "id": "tree_willow",
+      "name": "Willow tree",
+      "x": 6,
+      "y": 5,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 3
+      },
+      "access": null
+    },
+    {
+      "id": "tree_willow",
+      "name": "Willow tree",
+      "x": 5,
+      "y": 5,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 3
+      },
+      "access": null
+    },
+    {
+      "id": "tree_willow",
+      "name": "Willow tree",
+      "x": 20,
+      "y": 5,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 3
+      },
+      "access": null
+    },
+    {
+      "id": "tree_willow",
+      "name": "Willow tree",
+      "x": 22,
+      "y": 5,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 3
+      },
+      "access": null
+    },
+    {
+      "id": "tree_willow",
+      "name": "Willow tree",
+      "x": 11,
+      "y": 19,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 3
+      },
+      "access": null
+    },
+    {
+      "id": "bush",
+      "name": "Flower bush",
+      "x": 11,
+      "y": 9,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "bush",
+      "name": "Flower bush",
+      "x": 11,
+      "y": 12,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "bush",
+      "name": "Flower bush",
+      "x": 11,
+      "y": 15,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "bush",
+      "name": "Flower bush",
+      "x": 17,
+      "y": 9,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "bush",
+      "name": "Flower bush",
+      "x": 17,
+      "y": 12,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "bush",
+      "name": "Flower bush",
+      "x": 17,
+      "y": 15,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "bush",
+      "name": "Flower bush",
+      "x": 17,
+      "y": 18,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "bush",
+      "name": "Flower bush",
+      "x": 11,
+      "y": 18,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "bush",
+      "name": "Flower bush",
+      "x": 10,
+      "y": 21,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 22,
+      "y": 1,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 21,
+      "y": 1,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 20,
+      "y": 1,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 22,
+      "y": 0,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 21,
+      "y": 0,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 20,
+      "y": 0,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 19,
+      "y": 0,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 18,
+      "y": 0,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 17,
+      "y": 0,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 16,
+      "y": 0,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 15,
+      "y": 0,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 14,
+      "y": 0,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 12,
+      "y": 0,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 13,
+      "y": 0,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 11,
+      "y": 0,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 10,
+      "y": 0,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 9,
+      "y": 0,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 8,
+      "y": 0,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 7,
+      "y": 0,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 6,
+      "y": 0,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 5,
+      "y": 0,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 4,
+      "y": 0,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 0,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 2,
+      "y": 0,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 1,
+      "y": 0,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 0,
+      "y": 0,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 4,
+      "y": 1,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 1,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 2,
+      "y": 1,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 1,
+      "y": 1,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 0,
+      "y": 1,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 0,
+      "y": 2,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 1,
+      "y": 2,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 2,
+      "y": 2,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 2,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 3,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 2,
+      "y": 3,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 1,
+      "y": 3,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 0,
+      "y": 3,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 0,
+      "y": 4,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 2,
+      "y": 4,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 4,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 2,
+      "y": 4,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 4,
+      "y": 5,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 5,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 5,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 2,
+      "y": 5,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 1,
+      "y": 5,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 0,
+      "y": 5,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 0,
+      "y": 6,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 1,
+      "y": 6,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 2,
+      "y": 6,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 6,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 7,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 1,
+      "y": 7,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 0,
+      "y": 7,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 0,
+      "y": 8,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 1,
+      "y": 8,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 2,
+      "y": 8,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 7,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 9,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 2,
+      "y": 9,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 1,
+      "y": 9,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 0,
+      "y": 10,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 0,
+      "y": 9,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 2,
+      "y": 10,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 10,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 11,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 11,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 2,
+      "y": 11,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 1,
+      "y": 11,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 0,
+      "y": 11,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 1,
+      "y": 12,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 2,
+      "y": 12,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 12,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 0,
+      "y": 12,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 0,
+      "y": 13,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 2,
+      "y": 13,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 13,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 1,
+      "y": 13,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 0,
+      "y": 14,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 0,
+      "y": 14,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 1,
+      "y": 14,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 14,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 2,
+      "y": 14,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 15,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 2,
+      "y": 15,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 1,
+      "y": 16,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 0,
+      "y": 16,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 1,
+      "y": 15,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 0,
+      "y": 15,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 16,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 16,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 2,
+      "y": 17,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 1,
+      "y": 17,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 0,
+      "y": 17,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 17,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 18,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 2,
+      "y": 18,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 0,
+      "y": 18,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 1,
+      "y": 18,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 19,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 2,
+      "y": 19,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 1,
+      "y": 19,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 0,
+      "y": 19,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 20,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 2,
+      "y": 20,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 2,
+      "y": 20,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 0,
+      "y": 20,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 21,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 2,
+      "y": 21,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 1,
+      "y": 21,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 0,
+      "y": 21,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 22,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 22,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 2,
+      "y": 22,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 1,
+      "y": 22,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 0,
+      "y": 22,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 2,
+      "y": 7,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 7,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_pine",
+      "name": "Pine tree",
+      "x": 3,
+      "y": 8,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "plaza_arch",
+      "name": "Plaza entrance arch",
+      "x": 13,
+      "y": 5,
+      "rotated": false,
+      "footprint": {
+        "width": 3,
+        "height": 2
+      },
+      "access": "south"
+    },
+    {
+      "id": "lamp",
+      "name": "Lantern post",
+      "x": 12,
+      "y": 6,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "lamp",
+      "name": "Lantern post",
+      "x": 16,
+      "y": 6,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "mushroom",
+      "name": "Mushrooms",
+      "x": 12,
+      "y": 8,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "mushroom",
+      "name": "Mushrooms",
+      "x": 16,
+      "y": 9,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "mushroom",
+      "name": "Mushrooms",
+      "x": 12,
+      "y": 11,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "mushroom",
+      "name": "Mushrooms",
+      "x": 16,
+      "y": 13,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "mushroom",
+      "name": "Mushrooms",
+      "x": 12,
+      "y": 14,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "mushroom",
+      "name": "Mushrooms",
+      "x": 16,
+      "y": 17,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "mushroom",
+      "name": "Mushrooms",
+      "x": 12,
+      "y": 18,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "mushroom",
+      "name": "Mushrooms",
+      "x": 17,
+      "y": 23,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "mushroom",
+      "name": "Mushrooms",
+      "x": 11,
+      "y": 23,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "home",
+      "name": "Neighbor home",
+      "x": 12,
+      "y": 2,
+      "rotated": false,
+      "footprint": {
+        "width": 4,
+        "height": 4
+      },
+      "access": "south"
+    },
+    {
+      "id": "stump",
+      "name": "Tree stump",
+      "x": 18,
+      "y": 3,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "stump",
+      "name": "Tree stump",
+      "x": 10,
+      "y": 4,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "stump",
+      "name": "Tree stump",
+      "x": 9,
+      "y": 11,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "stump",
+      "name": "Tree stump",
+      "x": 20,
+      "y": 12,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "stump",
+      "name": "Tree stump",
+      "x": 21,
+      "y": 17,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "stump",
+      "name": "Tree stump",
+      "x": 8,
+      "y": 18,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "rock",
+      "name": "Rock cluster",
+      "x": 7,
+      "y": 12,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "rock",
+      "name": "Rock cluster",
+      "x": 6,
+      "y": 18,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "rock",
+      "name": "Rock cluster",
+      "x": 19,
+      "y": 16,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "rock",
+      "name": "Rock cluster",
+      "x": 21,
+      "y": 11,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "tree_cherry",
+      "name": "Cherry tree",
+      "x": 7,
+      "y": 10,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_cherry",
+      "name": "Cherry tree",
+      "x": 19,
+      "y": 10,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_cherry",
+      "name": "Cherry tree",
+      "x": 6,
+      "y": 16,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_cherry",
+      "name": "Cherry tree",
+      "x": 19,
+      "y": 17,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_cherry",
+      "name": "Cherry tree",
+      "x": 6,
+      "y": 20,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "tree_cherry",
+      "name": "Cherry tree",
+      "x": 20,
+      "y": 20,
+      "rotated": false,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "access": null
+    },
+    {
+      "id": "flowerpot",
+      "name": "Flowerpot",
+      "x": 10,
+      "y": 3,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "flowerpot",
+      "name": "Flowerpot",
+      "x": 18,
+      "y": 3,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "flowerpot",
+      "name": "Flowerpot",
+      "x": 10,
+      "y": 6,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "flowerpot",
+      "name": "Flowerpot",
+      "x": 18,
+      "y": 6,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    },
+    {
+      "id": "lamp",
+      "name": "Lamp",
+      "x": 17,
+      "y": 20,
+      "rotated": false,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "access": null
+    }
+  ],
+  "notes": "Designed in Togetherwood Map Builder. Review object collisions and entrance access before importing into the game."
+}

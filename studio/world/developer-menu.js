@@ -26,6 +26,8 @@
         <form method="dialog"><button>Close</button></form>`;
     document.body.append(dialog);
     const regions = [['Village','./'],['Thread & Thistle','plaza/?shop=Thread%20%26%20Thistle'],['Adventure Guild','plaza/?shop=Adventure%20Guild'],['Petal & Fern Salon','plaza/?shop=Petal%20%26%20Fern%20Salon'],['Iris · Moonbell Sanctuary','woods/iris/'],['Hannah · Shroomswamp','swamp/'],['Hannah · Hearth & Hollow','shops/?shop=Hearth%20%26%20Hollow'],['Crystal Cavern','cavern/'],['Deep Woods','woods/'],['Player home','interiors/'], ...['Nursery','Grocery','General Store','Restaurant','Library','Hotel'].map(name=>[name,'shops/?shop='+encodeURIComponent(name)])];
+    regions.splice(regions.findIndex(r=>r[1]==='swamp/')+1,0,['Hannah’s Forest','hannah-forest/']);
+    regions.splice(regions.findIndex(r=>r[1]==='hannah-forest/')+1,0,['Ancient Oak Grove','ancient-oak/']);
     for (const [label,path] of regions) {
         const b=document.createElement('button'); b.textContent=label; b.onclick=()=>go(path,true); dialog.querySelector('#devRegions').append(b);
     }

@@ -51,7 +51,7 @@
     }
     // Reed tufts, mushrooms and lily pads, outside the paths and bridges.
     for(let i=0;i<270;i++){const x=rand()*W,y=rand()*H;if(bridges.some(([a,b,c,d])=>x>a-10&&x<c+10&&y>b-10&&y<d+10))continue;if(!land(x,y)){if(rand()<.3){oval(t,x,y,7,4,'#50785a');poly(t,[[x,y],[x+8,y-3],[x+8,y+3]],'#28535a');rect(t,x-3,y-2,3,1,'#84a673');}}else if(rand()<.65){for(let j=0;j<4;j++){line(t,[[x+j*2,y+4],[x+j*2-3,y-3-rand()*4]],'#4f7049',1);}if(i%4===0){rect(t,x,y-4,2,4,'#d3b68c');oval(t,x+1,y-5,4,2,'#d28e9e');}}}
-    for(let i=0;i<120;i++){const x=rand()*W,y=rand()*H; if(land(x,y)||inBridge(x,y)) continue; if(i%2===0){oval(t,x,y,9,5,'#5f875d'); box(t,x-1,y-1,3,1,'#cfe8b7');} else {oval(t,x,y,6,3,'#7bb3b4');}}
+    for(let i=0;i<120;i++){const x=rand()*W,y=rand()*H; if(land(x,y)||inBridge(x,y)) continue; if(i%2===0){oval(t,x,y,9,5,'#5f875d'); rect(t,x-1,y-1,3,1,'#cfe8b7');} else {oval(t,x,y,6,3,'#7bb3b4');}}
     // Crooked-roof cottage on the north island: original asymmetrical silhouette.
     const cottage=sprite(224,208,c=>{
         oval(c,112,193,104,11,'#30493b88');rect(c,18,169,190,19,'#614e3b');for(let x=22;x<204;x+=13){rect(c,x,171,11,13,'#a1845b');rect(c,x,171,11,1,'#c7a97b');}
@@ -113,4 +113,9 @@
     // Test hook only on localhost; geometry uses exactly the same predicate as gameplay.
     if(['localhost','127.0.0.1'].includes(location.hostname))window.swampGeometry={blocked,targets,player,W,H};
     requestAnimationFrame(frame);
-})();
+})().catch(error=>{
+    // AREA_LOAD_ERROR_V1: never leave an unexplained blank canvas.
+    console.error('Shroomswamp failed to load:',error);
+    const notice=document.getElementById('notice');
+    if(notice)notice.textContent='Shroomswamp could not load: '+(error?.message||String(error))+' — return to Village or reload.';
+});
